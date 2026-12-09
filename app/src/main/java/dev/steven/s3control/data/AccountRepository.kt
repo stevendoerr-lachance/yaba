@@ -15,15 +15,46 @@ import org.json.JSONObject
  * The account side: login, bikes and their keys, sharing. Keys are cached in the [Vault]
  * so the app keeps working when the VanMoof cloud does not.
  */
-class AccountRepository(private val vault: Vault, private val api: VanMoofApi) {
+class AccountRepository(private val vault: VaultStore, private val api: VanMoofApi) {
     private val _vaultError = MutableStateFlow<String?>(null)
     /** Set when the vault could not be read or written; nothing is overwritten while it is set. */
     val vaultError: StateFlow<String?> = _vaultError.asStateFlow()
 
+    private val _readError = MutableStateFlow<String?>(null)
+    /**
+     * Set while the stored keys could not be read at all (the Keystore did not answer when the app started): the empty bike
+     * list is then no "no bikes", and nothing may act on it as if it were. [reload] reads the vault again.
+     */
+    val readError: StateFlow<String?> = _readError.asStateFlow()
+
     private val _contents = MutableStateFlow(
-        runCatching { vault.load() }.getOrElse { _vaultError.value = it.message; Vault.Contents() },
+        runCatching { vault.load() }.getOrElse { failedRead(it); Vault.Contents() },
     )
     val contents: StateFlow<Vault.Contents> = _contents.asStateFlow()
+
+    /**
+     * Reads the vault again after a failed read; true once the keys are there. Does nothing (true) when the first read went
+     * through. Keystore work: not on the main thread.
+     */
+    @Synchronized
+    fun reload(): Boolean {
+        if (_readError.value == null) return true
+        return try {
+            _contents.value = vault.load()
+            _readError.value = null
+            _vaultError.value = null
+            true
+        } catch (e: Exception) {
+            failedRead(e)
+            false
+        }
+    }
+
+    private fun failedRead(e: Throwable) {
+        val message = e.message ?: I18n.get(R.string.core_vault_unavailable)
+        _vaultError.value = message
+        _readError.value = message
+    }
 
     val isLoggedIn: Boolean get() = _contents.value.session != null
 
@@ -134,10 +165,13 @@ class AccountRepository(private val vault: Vault, private val api: VanMoofApi) {
         runCatching { saveOrThrow(transform) }
     }
 
+    @Synchronized
     private fun saveOrThrow(transform: (Vault.Contents) -> Vault.Contents) {
         try {
             _contents.value = vault.update(transform)
             _vaultError.value = null
+            // update() read the vault first, so what is stored now is the real contents.
+            _readError.value = null
         } catch (e: Exception) {
             _vaultError.value = e.message ?: I18n.get(R.string.core_vault_unavailable)
             throw e

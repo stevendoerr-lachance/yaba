@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
@@ -28,6 +29,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import dev.steven.s3control.ui.components.Outbursts
+import dev.steven.s3control.ui.components.ShellBlePrompt
 
 object BlePermissions {
     /** What we need before scanning/connecting on this Android version. */
@@ -50,16 +52,45 @@ object BlePermissions {
         context.getSystemService(LocationManager::class.java)?.let { LocationManagerCompat.isLocationEnabled(it) } == true
 
     /**
-     * Android stops showing the prompt after two refusals. Then no rationale is offered any more although the permission is
-     * missing, and only the app settings page helps. Before the first request the rationale is false as well, which is why
-     * [asked] (the prompt was shown at least once) has to be true, and why a caller asks after the answer came, not while the
-     * prompt is still up ([BleReadiness.permissionResults] counts the answers).
+     * Whether Android would explain the prompt now. It does only between a real refusal and the one after which it stops showing
+     * the prompt; before the first answer, after a prompt that was dismissed and once it stops asking, it is false ([PromptAnswers]).
      */
-    fun permanentlyDenied(activity: Activity, asked: Boolean): Boolean =
-        asked && !granted(activity) && required.none { activity.shouldShowRequestPermissionRationale(it) }
+    fun rationale(context: Context): Boolean {
+        val activity = context.activity() ?: return false
+        return required.any { activity.shouldShowRequestPermissionRationale(it) }
+    }
+
+    private tailrec fun Context.activity(): Activity? = when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.activity()
+        else -> null
+    }
 
     fun notificationsGranted(context: Context) = Build.VERSION.SDK_INT < 33 ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+}
+
+/**
+ * What the answers of the Bluetooth permission prompt said, in order. Android offers no rationale before the first refusal,
+ * after a prompt that was dismissed without an answer (back, a tap outside) and once it no longer shows the prompt at all;
+ * only the order tells these apart. A rationale, before a request or after an answer, means a real refusal ([refused]); an
+ * answer without one after that means Android stops asking (after the second refusal, or with "Don't ask again"). Two
+ * answers in a row without a rationale and nothing before them: the prompt was dismissed twice, or it no longer comes up
+ * because it was refused for good before this was counted. Either way the app settings are the way then ([blocked]).
+ */
+data class PromptAnswers(val refused: Boolean = false, val quiet: Int = 0) {
+    /** The prompt is about to be shown; [rationale] is Android's at that moment. */
+    fun asking(rationale: Boolean): PromptAnswers = if (rationale) copy(refused = true) else this
+
+    /** The prompt answered; [rationale] is Android's right after the answer. */
+    fun next(granted: Boolean, rationale: Boolean): PromptAnswers = when {
+        granted -> PromptAnswers()
+        rationale -> PromptAnswers(refused = true)
+        else -> copy(quiet = quiet + 1)
+    }
+
+    /** Only the app settings can still grant the permission. */
+    val blocked: Boolean get() = quiet >= 2 || (refused && quiet >= 1)
 }
 
 /** Live view of what blocks a connection, re-checked whenever the app comes back to the front. */
@@ -77,8 +108,9 @@ class BleReadiness(
     val ready: Boolean get() = permissionsGranted && bluetoothOn && locationOn
 }
 
+/** [prompt]: where the shell keeps the prompt's answers ([PromptAnswers]); null for a panel that only asks for itself. */
 @Composable
-fun rememberBleReadiness(): BleReadiness {
+fun rememberBleReadiness(prompt: ShellBlePrompt? = null): BleReadiness {
     val context = LocalContext.current
     var granted by remember { mutableStateOf(BlePermissions.granted(context)) }
     var on by remember { mutableStateOf(BlePermissions.bluetoothOn(context)) }
@@ -88,6 +120,8 @@ fun rememberBleReadiness(): BleReadiness {
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         granted = BlePermissions.granted(context)
         on = BlePermissions.bluetoothOn(context)
+        // Before the count goes up, so whoever reacts to the count reads the answer that came with it.
+        prompt?.let { it.answers = it.answers.next(granted, BlePermissions.rationale(context)) }
         results++
         // The prompt is closed again: the bike may call out (it never does behind a permission dialog).
         Outbursts.dialogClosed()
@@ -126,6 +160,7 @@ fun rememberBleReadiness(): BleReadiness {
         permissionsGranted = granted,
         bluetoothOn = on,
         requestPermissions = {
+            prompt?.let { it.answers = it.answers.asking(BlePermissions.rationale(context)) }
             Outbursts.dialogOpened()
             permissionLauncher.launch(BlePermissions.required)
         },

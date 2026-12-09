@@ -665,10 +665,10 @@ private fun SpeedPlusBlock(vm: AppViewModel, s: BikeState, bike: BikeCredentials
                 stringResource(R.string.speedplus_back_to_24),
                 stringResource(R.string.bike_exp_sending),
                 Op.SPEED in s.busy,
-                { vm.bike.setWheelSize(SpeedPlus.WHEEL_24) },
+                { fb.run(SPEEDPLUS_SET, Op.SPEED) { vm.bike.setWheelSize(SpeedPlus.WHEEL_24) } },
                 enabled = parked && Op.SPEED !in s.busy,
             )
-            s.lastCommandError?.let { Text(it, style = S3.type.label, color = c.signal, modifier = Modifier.padding(top = S3.xs)) }
+            BikeFeedbackNote(fb, SPEEDPLUS_SET)
             if (!parked) LampNote(stringResource(R.string.speedplus_error_rolling), Modifier.padding(top = S3.s))
         }
         SpeedPlusView.UNREAD -> {
@@ -697,12 +697,12 @@ private fun SpeedPlusBlock(vm: AppViewModel, s: BikeState, bike: BikeCredentials
             WheelSwitch(
                 selected = s.wheelSize,
                 enabled = s.isReady && parked && Op.SPEED !in s.busy,
-                onSelect = { wheel -> if (wheel != s.wheelSize) vm.bike.setWheelSize(wheel) },
+                onSelect = { wheel -> if (wheel != s.wheelSize) fb.run(SPEEDPLUS_SET, Op.SPEED) { vm.bike.setWheelSize(wheel) } },
             )
             Spacer(Modifier.height(S3.s))
             Text(stringResource(R.string.speedplus_text), style = S3.type.body, color = c.paint)
             Hint(stringResource(R.string.speedplus_odometer), Modifier.padding(top = S3.xs))
-            s.lastCommandError?.let { Text(it, style = S3.type.label, color = c.signal, modifier = Modifier.padding(top = S3.xs)) }
+            BikeFeedbackNote(fb, SPEEDPLUS_SET)
             if (!parked) LampNote(stringResource(R.string.speedplus_error_rolling), Modifier.padding(top = S3.s))
         }
     }
@@ -748,6 +748,9 @@ private fun StockChoice(vm: AppViewModel, s: BikeState, stock: WheelStock, askin
 
 /** The feedback key of Speed++'s own "Laufradgröße lesen": its busy state and error stay in the block. */
 private const val SPEEDPLUS_READ = "speedplus-read"
+
+/** The feedback key of the Speed++ write: its error stays under the switch, and no other command's lands there. */
+private const val SPEEDPLUS_SET = "speedplus-set"
 
 /** "Dein Bike läuft mit der Firmware 1.9.3." and, where it still knows them, which of the two. */
 @Composable

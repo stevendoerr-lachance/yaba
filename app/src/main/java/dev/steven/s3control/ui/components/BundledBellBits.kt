@@ -56,7 +56,10 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.steven.s3control.R
 import dev.steven.s3control.audio.BellConverter
 import dev.steven.s3control.audio.BundledBell
+import dev.steven.s3control.audio.VmSound
 import dev.steven.s3control.ui.theme.S3
+import java.io.File
+import java.io.FileInputStream
 import java.math.BigDecimal
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -93,6 +96,10 @@ class BellPreview internal constructor(context: Context) {
     var playing by mutableStateOf<BundledBell?>(null)
         private set
 
+    /** The archived sound entry ID sounding on the phone right now. */
+    var playingFileId by mutableStateOf<String?>(null)
+        private set
+
     /** The last preview started with media volume at zero, so there was nothing to hear. */
     var muted by mutableStateOf(false)
         private set
@@ -103,6 +110,56 @@ class BellPreview internal constructor(context: Context) {
 
     fun toggle(bell: BundledBell) {
         if (playing == bell) stop() else play(bell)
+    }
+
+    fun toggleFile(id: String, file: File, isVmSound: Boolean) {
+        if (playingFileId == id) stop() else playFile(id, file, isVmSound)
+    }
+
+    fun playFile(id: String, file: File, isVmSound: Boolean) {
+        stop()
+        if (!file.isFile) {
+            failed = true
+            return
+        }
+        val mp = MediaPlayer()
+        val prepared = runCatching {
+            mp.setAudioAttributes(attributes)
+            mp.audioSessionId = audio.generateAudioSessionId()
+            FileInputStream(file).use { fis ->
+                val offset = if (isVmSound) VmSound.HEADER_BYTES.toLong() else 0L
+                val length = (file.length() - offset).coerceAtLeast(0L)
+                mp.setDataSource(fis.fd, offset, length)
+            }
+            mp.prepare()
+            true
+        }.getOrDefault(false)
+        failed = !prepared
+        if (!prepared) {
+            runCatching { mp.release() }
+            return
+        }
+        if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            mp.release()
+            return
+        }
+        mp.setOnCompletionListener { if (player === it) stop() }
+        mp.setOnErrorListener { p, _, _ ->
+            if (player === p) {
+                failed = true
+                stop()
+            }
+            true
+        }
+        muted = audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0
+        if (muted) {
+            runCatching {
+                audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
+            }
+        }
+        player = mp
+        playingFileId = id
+        mp.start()
     }
 
     fun play(bell: BundledBell) {
@@ -143,6 +200,7 @@ class BellPreview internal constructor(context: Context) {
         val p = player ?: return
         player = null
         playing = null
+        playingFileId = null
         p.setOnCompletionListener(null)
         p.setOnErrorListener(null)
         runCatching { p.stop() }
@@ -333,7 +391,7 @@ fun BundledBellRow(
  * in led while the bell sounds; the rest are ghost dots like the top tube's.
  */
 @Composable
-private fun PlayGlyph(playing: Boolean, modifier: Modifier = Modifier) {
+internal fun PlayGlyph(playing: Boolean, modifier: Modifier = Modifier) {
     val c = S3.colors
     val lit = if (playing) c.led else c.fog
     val ghost = c.ledOff
@@ -359,7 +417,7 @@ private val StopColumns = intArrayOf(0, 0b01110, 0b01110, 0b01110, 0)
  * sweeps in from the left like the bike's display.
  */
 @Composable
-private fun BellWave(
+internal fun BellWave(
     frame: MatrixFrame?,
     playing: Boolean,
     progress: () -> Float,

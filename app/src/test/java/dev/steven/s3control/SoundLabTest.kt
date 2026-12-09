@@ -63,10 +63,25 @@ class SoundLabTest {
 
     // --- Clip replace 2.2 ---------------------------------------------------------------------
     private fun fakeVmSound(bytes: Int = 80): ByteArray {
-        val out = ByteArray(bytes)
+        val pcmBytes = (bytes - 72).coerceAtLeast(0)
+        val wavSize = 44 + pcmBytes
+        val out = ByteArray(72 + pcmBytes)
         "VM_SOUND".toByteArray(Charsets.US_ASCII).copyInto(out, 0)
-        "RIFF".toByteArray(Charsets.US_ASCII).copyInto(out, 28)
-        "WAVE".toByteArray(Charsets.US_ASCII).copyInto(out, 36)
+        java.nio.ByteBuffer.wrap(out, 24, 4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(wavSize)
+        val wav = java.nio.ByteBuffer.wrap(out, 28, 44).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        wav.put("RIFF".toByteArray(Charsets.US_ASCII))
+        wav.putInt(36 + pcmBytes)
+        wav.put("WAVE".toByteArray(Charsets.US_ASCII))
+        wav.put("fmt ".toByteArray(Charsets.US_ASCII))
+        wav.putInt(16)
+        wav.putShort(1) // PCM
+        wav.putShort(1) // mono
+        wav.putInt(44_100)
+        wav.putInt(88_200)
+        wav.putShort(2)
+        wav.putShort(16)
+        wav.put("data".toByteArray(Charsets.US_ASCII))
+        wav.putInt(pcmBytes)
         return out
     }
 

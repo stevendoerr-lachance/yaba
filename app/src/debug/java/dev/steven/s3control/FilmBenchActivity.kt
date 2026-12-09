@@ -19,7 +19,7 @@ import dev.steven.s3control.ui.theme.NightRide
 
 /**
  * Debug-only: times the recording of the film's draw commands (no rasterising) over the whole film, per second of the film.
- * adb shell am start -n dev.steven.yaba/dev.steven.s3control.FilmBenchActivity ; adb logcat -s FilmBench
+ * adb shell am start -n dev.steven.yaba.debug/dev.steven.s3control.FilmBenchActivity ; adb logcat -s FilmBench
  */
 class FilmBenchActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -211,6 +211,23 @@ class GuardSequencesTest {
         assertTrue(b.writes.isEmpty())
     }
 
+    @Test
+    fun alreadyWatchingWithRefusedLockRestoresTheMode() = runBlocking {
+        val b = bike(mode = 0, lock = 0, def = 2).apply { acceptLock = false }
+        val r = GuardSequences.arm(b)
+        assertEquals(ArmOutcome.LOCK_REFUSED, r.outcome)
+        assertEquals(b.w(MODE to 1, LOCK to 1, MODE to 0), b.writes)
+    }
+
+    @Test
+    fun silenceOnlyStopsTheSirenWithoutLocking() = runBlocking {
+        val b = bike(mode = 1, lock = 1, def = 3)
+        val rb = GuardSequences.silenceOnly(b)
+        assertEquals(b.w(DEF to 0), b.writes)
+        assertEquals(0, rb.defence)
+        assertEquals(1, rb.writes)
+    }
+
     // --- Re-arm, siren, verify -------------------------------------------------------------------
 
     @Test

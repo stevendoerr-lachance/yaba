@@ -148,7 +148,7 @@ private fun steadyRiding(vm: AppViewModel): StateFlow<Boolean> = synchronized(st
                     emit(true)
                 }
             }
-            .stateIn(vm.viewModelScope, SharingStarted.WhileSubscribed(), false)
+            .stateIn(vm.viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
     }
 }
 

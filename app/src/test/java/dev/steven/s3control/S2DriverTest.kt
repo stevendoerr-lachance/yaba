@@ -4,6 +4,7 @@ import dev.steven.s3control.ble.AlarmStage
 import dev.steven.s3control.ble.BellTone
 import dev.steven.s3control.ble.BikeCipher
 import dev.steven.s3control.ble.BikeFamily
+import dev.steven.s3control.ble.BikeRefusedException
 import dev.steven.s3control.ble.BikeState
 import dev.steven.s3control.ble.BikeStatus
 import dev.steven.s3control.ble.CommandGate
@@ -819,12 +820,26 @@ class S2DriverTest {
 
     @Test
     fun anImplausibleFirstBlockWarnsOfAWrongKeyOncePerLink() = runBlocking {
-        val r = rig()
+        val refused = rig()
+        refused.fake.motorBattery = 200
+        try {
+            refused.connect()
+            fail("an implausible first block outside test mode must refuse the link")
+        } catch (e: BikeRefusedException) {
+            assertEquals(msg(R.string.core_error_s2_wrong_key), e.message)
+        }
+        assertEquals(
+            listOf(msg(R.string.core_log_s2_implausible, 200, 0x47, 0x23)),
+            refused.host.logs.filter { it.first == EventLog.Kind.ALERT }.map { it.second },
+        )
+        assertNull("implausible values never become BikeState", refused.host.state.battery)
+
+        val r = rig(testMode = true)
         r.fake.motorBattery = 200
         val c = r.connect()
         val alerts = { r.host.logs.filter { it.first == EventLog.Kind.ALERT }.map { it.second } }
         assertEquals(listOf(msg(R.string.core_log_s2_implausible, 200, 0x47, 0x23)), alerts())
-        assertEquals("shown clamped, after the warning", 100, r.host.state.battery)
+        assertNull("never applied in test mode either", r.host.state.battery)
         r.fake.speed = 99
         c.poll(0)
         assertEquals("once per link", 1, alerts().size)

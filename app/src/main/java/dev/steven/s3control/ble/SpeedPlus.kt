@@ -149,8 +149,23 @@ enum class SpeedPlusView {
  * Per bike (by MAC): the wheel size YABA first read, before it ever wrote one, or a later 28″ read (the key is the bare MAC, as since 1.0); the
  * size it read last (for the greyed switch while not connected); and the owner's answer to the question.
  */
-class SpeedPlusStore(context: Context) {
-    private val prefs = context.getSharedPreferences("speedplus", Context.MODE_PRIVATE)
+class SpeedPlusStore internal constructor(
+    private val readInt: (String) -> Int?,
+    private val writeBatch: (Map<String, Int?>) -> Unit,
+) {
+    constructor(context: Context) : this(
+        readInt = { key ->
+            context.getSharedPreferences("speedplus", Context.MODE_PRIVATE)
+                .getInt(key, -1).takeIf { v -> v >= 0 }
+        },
+        writeBatch = { updates ->
+            val edit = context.getSharedPreferences("speedplus", Context.MODE_PRIVATE).edit()
+            for ((k, v) in updates) {
+                if (v == null) edit.remove(k) else edit.putInt(k, v)
+            }
+            edit.apply()
+        },
+    )
 
     fun stock(bike: BikeCredentials?, deviceModel: String?, current: Int?): WheelStock {
         val mac = bike?.normalizedMac
@@ -160,13 +175,12 @@ class SpeedPlusStore(context: Context) {
     /** Every read: the first one is kept ([SpeedPlus.firstReadAfter]: a 28″ read replaces a 24″ one), the last one is written only when it changed. */
     fun rememberRead(bike: BikeCredentials?, value: Int) {
         val mac = bike?.normalizedMac ?: return
-        val edit = prefs.edit()
-        var changed = false
+        val updates = LinkedHashMap<String, Int?>()
         val first = get(mac)
         val nextFirst = SpeedPlus.firstReadAfter(first, value)
-        if (nextFirst != first) { edit.putInt(mac, nextFirst); changed = true }
-        if (get(lastKey(mac)) != value) { edit.putInt(lastKey(mac), value); changed = true }
-        if (changed) edit.apply()
+        if (nextFirst != first) updates[mac] = nextFirst
+        if (get(lastKey(mac)) != value) updates[lastKey(mac)] = value
+        if (updates.isNotEmpty()) writeBatch(updates)
     }
 
     fun lastRead(bike: BikeCredentials?): Int? = bike?.normalizedMac?.let { get(lastKey(it)) }
@@ -174,18 +188,32 @@ class SpeedPlusStore(context: Context) {
     /** The owner's "28″ (S3)" or "24″ (X3)"; null forgets it. */
     fun setAnswer(bike: BikeCredentials?, wheel: Int?) {
         val mac = bike?.normalizedMac ?: return
-        if (wheel == null) prefs.edit().remove(answerKey(mac)).apply() else prefs.edit().putInt(answerKey(mac), wheel).apply()
+        writeBatch(mapOf(answerKey(mac) to wheel))
     }
 
     /** Forgets the reads of [bike] (the debug demos start from a known store). */
     fun forgetReads(bike: BikeCredentials?) {
         val mac = bike?.normalizedMac ?: return
-        prefs.edit().remove(mac).remove(lastKey(mac)).apply()
+        writeBatch(mapOf(mac to null, lastKey(mac) to null))
     }
 
-    private fun get(key: String?): Int? = key?.let { prefs.getInt(it, -1).takeIf { v -> v >= 0 } }
+    private fun get(key: String?): Int? = key?.let(readInt)
 
     private fun lastKey(mac: String) = "last:$mac"
 
     private fun answerKey(mac: String) = "stock:$mac"
+
+    companion object {
+        internal fun inMemory(): SpeedPlusStore {
+            val mem = HashMap<String, Int>()
+            return SpeedPlusStore(
+                readInt = { mem[it] },
+                writeBatch = { updates ->
+                    for ((k, v) in updates) {
+                        if (v == null) mem.remove(k) else mem[k] = v
+                    }
+                },
+            )
+        }
+    }
 }

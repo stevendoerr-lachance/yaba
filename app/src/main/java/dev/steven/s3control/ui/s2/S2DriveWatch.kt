@@ -78,7 +78,14 @@ object S2DriveWatch {
     /** False until the stored list is loaded; a removal before that is applied to the stored list too. */
     private var loaded = false
     private val pendingRemovals = ArrayList<(S2ErrorCatcher.Hit) -> Boolean>()
+    /**
+     * The list the saver writes next. Set only under [lock], from the list as it is at that moment: a block caught on
+     * the Default dispatcher must not overwrite a "Clear" from the main thread with the list from before it.
+     */
     private val toSave = MutableStateFlow<List<S2ErrorCatcher.Hit>?>(null)
+
+    /** What the saver writes next (null before anything changed); for the tests. */
+    internal val pendingSave: List<S2ErrorCatcher.Hit>? get() = toSave.value
 
     /** Starts watching [graph]'s bike. Idempotent; the first call wins. */
     fun attach(context: Context, graph: AppGraph) = attach(context, graph.bike, graph.log, graph.scope, graph.recorder)
@@ -130,7 +137,7 @@ object S2DriveWatch {
             }
             if (changed) {
                 publish()
-                toSave.value = synchronized(lock) { catcher.hits }
+                synchronized(lock) { toSave.value = catcher.hits }
             }
             toSave.collect { hits ->
                 if (hits != null) runCatching { save(file, hits) }
@@ -141,17 +148,16 @@ object S2DriveWatch {
 
     /** One status block (also the debug demo's). */
     internal fun offer(block: S2Block) {
-        val caught: Boolean
         synchronized(lock) {
-            caught = catcher.offer(block.atMillis, block.frame, block.mac)
+            val caught = catcher.offer(block.atMillis, block.frame, block.mac)
             if (block.pushed) pushed++ else polled++
             val prev = previous
             val changed = if (prev == null) emptySet() else block.frame.changedBytes(prev).toSet()
             changed.forEach { changes[it]++ }
             previous = block.frame
             _state.value = snapshot(block, changed)
+            if (caught) toSave.value = catcher.hits
         }
-        if (caught) toSave.value = catcher.hits
     }
 
     private fun snapshot(last: S2Block?, changed: Set<Int>): State = State(
@@ -178,20 +184,19 @@ object S2DriveWatch {
         synchronized(lock) {
             if (!loaded) pendingRemovals += { true }
             catcher.clear()
+            toSave.value = emptyList()
         }
         publish()
-        toSave.value = emptyList()
     }
 
     /** Drops the episodes [which] matches (one bike's, or the debug demo's) and keeps the rest and the counters. */
     fun clearHits(which: (S2ErrorCatcher.Hit) -> Boolean) {
-        val left = synchronized(lock) {
+        synchronized(lock) {
             if (!loaded) pendingRemovals += which
             catcher.remove(which)
-            catcher.hits
+            toSave.value = catcher.hits
         }
         publish()
-        toSave.value = left
     }
 
     /** The hits of the bike [mac] (with those stored before hits carried a bike); all of them without a bike. */

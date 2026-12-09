@@ -17,6 +17,9 @@ class GuardStore(context: Context) {
 
     val sirenImmediate: Boolean get() = prefs.getBoolean(K_SIREN, true)
 
+    /** MAC whose ALARM_MODE (5524) YABA switched on before an offline end or mid-arm process death; restored on next READY link. */
+    val cleanupAlarmModeMac: String? get() = prefs.getString(K_CLEANUP_MODE_MAC, null)
+
     fun load(): StoredGuard = StoredGuard(
         armed = prefs.getBoolean(K_ARMED, false),
         mac = prefs.getString(K_MAC, null),
@@ -67,11 +70,20 @@ class GuardStore(context: Context) {
 
     fun setSirenImmediate(on: Boolean) = prefs.edit().putBoolean(K_SIREN, on).apply()
 
-    /** The Wache is off: everything but "Sirene sofort" goes. */
     @SuppressLint("ApplySharedPref")
-    fun clear() {
+    fun setCleanupAlarmModeMac(mac: String?) {
+        prefs.edit().apply {
+            if (mac == null) remove(K_CLEANUP_MODE_MAC) else putString(K_CLEANUP_MODE_MAC, mac)
+        }.commit()
+    }
+
+    /** The Wache is off: everything but "Sirene sofort" (and any owed 5524 restore) goes. */
+    @SuppressLint("ApplySharedPref")
+    fun clear(keepCleanupMac: String? = cleanupAlarmModeMac) {
         val siren = sirenImmediate
-        prefs.edit().clear().putBoolean(K_SIREN, siren).commit()
+        prefs.edit().clear().putBoolean(K_SIREN, siren).apply {
+            if (keepCleanupMac != null) putString(K_CLEANUP_MODE_MAC, keepCleanupMac)
+        }.commit()
     }
 
     private fun SharedPreferences.long(key: String): Long? = if (contains(key)) getLong(key, 0L) else null
@@ -98,5 +110,6 @@ class GuardStore(context: Context) {
         private const val K_WRITES = "autoWrites"
         private const val K_LOCK_OWED = "lockOwed"
         private const val K_HOLD = "holdWrites"
+        private const val K_CLEANUP_MODE_MAC = "cleanupAlarmModeMac"
     }
 }

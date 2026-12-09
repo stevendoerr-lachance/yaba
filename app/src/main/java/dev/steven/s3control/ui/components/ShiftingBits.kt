@@ -189,6 +189,8 @@ fun ShiftSection(
     val invalidOnBike = customOnBike && !currentValid
     val gear = if (ready) s.gear else null
     val checkFailed = ready && s.shiftCheck != null && s.shiftCheck != ShiftCheck.OK
+    // The marker runs on the bike's own speed, the frame its points and the limit are in (not the real one Speed++ shows).
+    val bikeKmh = ShiftRules.bikeKmh(s)
 
     // Which row was tapped, so it can show "Sending" at its end while the write runs.
     var pendingRow by rememberSaveable { mutableIntStateOf(-1) }
@@ -351,7 +353,7 @@ fun ShiftSection(
                             values = if (selected) points.short() else null,
                             sending = busy && pendingRow == index,
                             currentGear = gear,
-                            speedKmh = s.speedKmh,
+                            speedKmh = bikeKmh,
                             limitKmh = limit,
                         )
                         if (index == axisAfter) axis()
@@ -364,7 +366,7 @@ fun ShiftSection(
                             customPoints != null -> stringResource(R.string.shift_reason_custom)
                             else -> stringResource(R.string.shift_custom_empty)
                         }
-                        val notes = if (invalidOnBike && current != null) conflictNotes(current, violations) else emptyList()
+                        val notes = if (invalidOnBike) conflictNotes(current!!, violations) else emptyList()
                         val editAction = stringResource(if (editorOpen) R.string.shift_edit_close_action else R.string.shift_edit_action)
                         val editLabel = stringResource(
                             when {
@@ -390,7 +392,7 @@ fun ShiftSection(
                             showConflicts = invalidOnBike,
                             sending = busy && pendingRow == custom,
                             currentGear = gear,
-                            speedKmh = s.speedKmh,
+                            speedKmh = bikeKmh,
                             limitKmh = limit,
                             actions = if (canEdit) listOf(CustomAccessibilityAction(editAction) { toggleEditor(); true }) else emptyList(),
                             trailing = { EditToggle(editLabel, expanded = editorOpen, enabled = canEdit, onClick = { toggleEditor() }) },
@@ -434,6 +436,11 @@ fun ShiftSection(
                         selected = Handle.entries.getOrNull(selectedHandle),
                         onSelect = { h -> selectedHandle = h?.ordinal ?: -1 },
                     )
+                }
+                if (s.speedFactor != 1f && current != null) {
+                    // With the wheel setting changed the bike's speed is not the real one: name what that does to a point.
+                    Spacer(Modifier.height(S3.m))
+                    Hint(stringResource(R.string.shift_speedplus_note, current.up34, ShiftRules.realKmh(current.up34, s.speedFactor)))
                 }
                 Spacer(Modifier.height(S3.m))
                 Hint(stringResource(R.string.shift_ease_off))

@@ -24,6 +24,7 @@
     <string name="logview_ride_share_title">Fahrtprotokoll teilen</string>
     <string name="logview_ride_live">Diese Datei wird gerade geschrieben. YABA liest sie alle %1$d Sekunden neu.</string>
     <string name="logview_ride_partial">Die letzte Zeile wurde beim Schreiben abgeschnitten und fehlt in der Ansicht.</string>
+    <string name="logview_ride_no_stop">Die Aufzeichnung bricht %1$s ab, ohne gestoppt worden zu sein: YABA wurde beendet, während das Fahrtprotokoll lief (von Android, einem Akkusparmodus oder durch einen Absturz). Das Ende kam vom Handy, nicht vom Bike.</string>
     <plurals name="logview_ride_skipped">
         <item quantity="one">%d Zeile gehört nicht zum Fahrtprotokoll und fehlt in der Ansicht.</item>
         <item quantity="other">%d Zeilen gehören nicht zum Fahrtprotokoll und fehlen in der Ansicht.</item>

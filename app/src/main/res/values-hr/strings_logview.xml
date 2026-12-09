@@ -22,6 +22,7 @@
     <string name="logview_ride_share_title">Podijeli zapisnik vožnje</string>
     <string name="logview_ride_live">Ova se datoteka upravo zapisuje. YABA je ponovno čita svakih %1$d sekundi.</string>
     <string name="logview_ride_partial">Posljednji je redak prekinut tijekom zapisivanja i nije prikazan.</string>
+    <string name="logview_ride_no_stop">Zapis se prekida %1$s, a da nije zaustavljen: YABA je zatvorena dok je zapisnik vožnje radio (Android, štednja baterije ili rušenje aplikacije). Kraj je došao s mobitela, ne s bicikla.</string>
     <plurals name="logview_ride_skipped">
         <item quantity="one">%d redak ne pripada zapisniku vožnje i nije prikazan.</item>
         <item quantity="few">%d retka ne pripadaju zapisniku vožnje i nisu prikazana.</item>

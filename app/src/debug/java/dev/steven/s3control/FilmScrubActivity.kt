@@ -18,7 +18,7 @@ import dev.steven.s3control.ui.theme.S3Theme
 
 /**
  * Debug-only: draws one frame of the opening film.
- * adb shell am start -n dev.steven.yaba/dev.steven.s3control.FilmScrubActivity --ef t 4380 [--ez day true]
+ * adb shell am start -n dev.steven.yaba.debug/dev.steven.s3control.FilmScrubActivity --ef t 4380 [--ez day true]
  *   [--ez half true] [--ez slot true] [--ez lockup true] [--ez strip true] [--ez noouch true]
  * half = the stage is the left half of the window (a half-opened fold); slot = a Welcome-like tube slot to land on.
  */

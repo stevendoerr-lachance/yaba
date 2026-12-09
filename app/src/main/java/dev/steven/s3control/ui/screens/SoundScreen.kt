@@ -1,10 +1,13 @@
 package dev.steven.s3control.ui.screens
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -19,14 +22,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -54,12 +60,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.steven.s3control.AppViewModel
 import dev.steven.s3control.BellJob
 import dev.steven.s3control.R
+import dev.steven.s3control.audio.ArchiveKind
 import dev.steven.s3control.audio.BellConverter
 import dev.steven.s3control.audio.BellSlotRecord
 import dev.steven.s3control.audio.BundledBell
+import dev.steven.s3control.audio.ClipSlot
 import dev.steven.s3control.ble.BellTone
 import dev.steven.s3control.ble.BikeFamily
 import dev.steven.s3control.ble.BikeState
+import dev.steven.s3control.ble.LabProtocol
 import dev.steven.s3control.ble.Op
 import dev.steven.s3control.ble.SOUNDS
 import dev.steven.s3control.ble.Sound
@@ -80,6 +89,7 @@ import dev.steven.s3control.ui.components.QuietButton
 import dev.steven.s3control.ui.components.ScreenTitle
 import dev.steven.s3control.ui.components.SectionTitle
 import dev.steven.s3control.ui.components.SlotRow
+import dev.steven.s3control.ui.components.SoundArchiveSection
 import dev.steven.s3control.ui.components.SoundGroupHeader
 import dev.steven.s3control.ui.components.SoundLab
 import dev.steven.s3control.ui.components.SoundPad
@@ -101,8 +111,10 @@ import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Where a command was started, so its error shows next to that control. */
@@ -128,13 +140,15 @@ fun SoundScreen(vm: AppViewModel, wide: Boolean, modifier: Modifier = Modifier) 
     val uploading = state.upload != null || Op.UPLOAD in state.busy
     // A Sound-Lab clip on its way: the bike takes one transfer at a time, so the bell waits.
     val clipSending = rememberClipSending(vm)
+    val soundRun by vm.soundRunState.collectAsStateWithLifecycle()
     val bellSending = uploading && !clipSending
+    val linkBusy = uploading || clipSending || soundRun.running
     val gutter = if (wide) S3.l else S3.gutter
     // One preview on the phone for the whole screen: a bell started in one chooser stops the one before.
     val preview = rememberBellPreview()
 
-    // A one-minute BLE transfer should not die because the screen went dark.
-    KeepScreenOn(uploading)
+    // A one-minute BLE transfer or microphone recording run should not die because the screen went dark.
+    KeepScreenOn(linkBusy)
 
     Column(
         modifier
@@ -168,22 +182,27 @@ fun SoundScreen(vm: AppViewModel, wide: Boolean, modifier: Modifier = Modifier) 
             Hint(stringResource(R.string.sound_bell_hint))
             if (FamilyGate.bellTones(gate)) {
                 Spacer(Modifier.height(S3.m))
-                BellTiles(vm, state, slot, uploading || clipSending, customUploaded = job is BellJob.Uploaded, feedback)
+                BellTiles(vm, state, slot, linkBusy, customUploaded = job is BellJob.Uploaded, feedback)
             }
             if (FamilyGate.customBell(gate)) {
                 Spacer(Modifier.height(S3.l))
-                CustomBell(vm, state, job, slot, wide, uploading, bellSending, clipSending, feedback, preview)
+                CustomBell(vm, state, job, slot, wide, linkBusy, bellSending, clipSending || soundRun.running, feedback, preview)
             }
             above = true
         }
         if (FamilyGate.soundboard(gate)) {
             if (above) Spacer(Modifier.height(S3.xl))
-            SoundBoardSection(vm, state, uploading || clipSending, feedback)
+            SoundBoardSection(vm, state, linkBusy, feedback)
             above = true
         }
         if (FamilyGate.soundLab(gate)) {
             if (above) Spacer(Modifier.height(S3.xl))
-            SoundLab(vm, state, wide, bellUploading = bellSending, preview = preview)
+            SoundLab(vm, state, wide, bellUploading = bellSending || soundRun.running, preview = preview)
+            above = true
+        }
+        if (FamilyGate.soundLab(gate) || FamilyGate.customBell(gate)) {
+            if (above) Spacer(Modifier.height(S3.xl))
+            SoundArchiveSection(vm, state, wide, uploading = uploading || clipSending, preview = preview)
         }
     }
 }
@@ -370,14 +389,45 @@ private fun CustomBell(
     val context = LocalContext.current
     val locale = appLocale()
     val kept by vm.keptBells.collectAsStateWithLifecycle()
+    val archiveItems by vm.archiveItems.collectAsStateWithLifecycle()
+    val bellSlotState by vm.bellSlotState.collectAsStateWithLifecycle()
+    val activeMac by vm.activeBikeMac.collectAsStateWithLifecycle()
+    val archiveRevision by vm.soundArchive.revision.collectAsStateWithLifecycle()
+    val soundRun by vm.soundRunState.collectAsStateWithLifecycle()
     val guardOn = vm.guardState.collectAsStateWithLifecycle().value.active
+    val hasOriginalBellBackup by produceState(true, activeMac, archiveRevision) {
+        value = withContext(Dispatchers.IO) {
+            runCatching { vm.soundArchive.hasOriginalBackup(activeMac, ClipSlot.BELL_SOUND_ID) }.getOrDefault(false)
+        }
+    }
     var chooserOpen by rememberSaveable { mutableStateOf(false) }
+    var confirmOverwrite by remember { mutableStateOf(false) }
+    var pendingRecordBeforeUpload by remember { mutableStateOf(false) }
     LaunchedEffect(job) { if (job !is BellJob.Idle) chooserOpen = false }
     val fallbackName = stringResource(R.string.sound_audio_file)
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) vm.convertBell(uri, displayName(context, uri, fallbackName))
     }
-    val pick: () -> Unit = { runCatching { picker.launch("audio/*") } }
+    val pick: () -> Unit = { runCatching { picker.launch(arrayOf("audio/*", "application/octet-stream")) } }
+    val doUpload: () -> Unit = { feedback.run(CustomArea, Op.UPLOAD) { vm.uploadBell() } }
+    val micPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val run = pendingRecordBeforeUpload
+        pendingRecordBeforeUpload = false
+        if (granted && run) {
+            preview.stop()
+            vm.soundRunner.recordSingle(ClipSlot.BELL_SOUND_ID) { doUpload() }
+        }
+    }
+    val recordThenUpload: () -> Unit = {
+        val hasMic = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (hasMic) {
+            preview.stop()
+            vm.soundRunner.recordSingle(ClipSlot.BELL_SOUND_ID) { doUpload() }
+        } else {
+            pendingRecordBeforeUpload = true
+            runCatching { micPermLauncher.launch(Manifest.permission.RECORD_AUDIO) }
+        }
+    }
     val canChoose = !uploading && job !is BellJob.Converting
     val foghorn = BellTone.FOGHORN.label
     val ownName = stringResource(R.string.sound_custom_sound_name)
@@ -386,12 +436,20 @@ private fun CustomBell(
         chooserOpen = true
     }
     val maxSeconds = BellConverter.MAX_SECONDS.toInt()
+    val damagedId = bellSlotState?.damagedId?.takeIf { bellSlotState?.empty == true }
+    val damagedName = remember(archiveItems, damagedId) {
+        damagedId?.let { id -> archiveItems.firstOrNull { it.id == id }?.name }
+    } ?: ownName
 
     Hairline()
     SlotRow(
         name = ownName,
-        caption = slot?.let { stringResource(R.string.soundlab_clip_custom, it.name, dateText(it.sentAt, locale)) }
-            ?: stringResource(R.string.sound_custom_row_none, foghorn),
+        caption = when {
+            bellSlotState?.empty == true -> stringResource(R.string.soundlab_clip_empty)
+            slot != null -> stringResource(R.string.soundlab_clip_custom, slot.name, dateText(slot.sentAt, locale))
+            else -> stringResource(R.string.sound_custom_row_none, foghorn)
+        },
+        captionColor = if (bellSlotState?.empty == true) c.signal else c.fog,
         onPlay = {
             feedback.run(CustomArea, Op.SOUND) {
                 vm.bike.play(Sound(BellTone.FOGHORN.code, slot?.name ?: ownName, SoundGroup.HORN))
@@ -445,6 +503,44 @@ private fun CustomBell(
             )
             Hint(stringResource(R.string.sound_custom_keep_close))
         } else if (chooserOpen && job is BellJob.Idle) {
+            val keptChoices = if (archiveItems.isNotEmpty()) {
+                val keptUnsent = stringResource(R.string.soundlab_clip_history_unsent)
+                val dumpDetail = stringResource(R.string.archive_kind_dump)
+                val recDetail = stringResource(R.string.archive_kind_recorded)
+                val s6Detail = stringResource(R.string.archive_kind_s6)
+                val ordered = remember(archiveItems) {
+                    archiveItems.sortedWith(
+                        compareByDescending<dev.steven.s3control.audio.ArchiveItem> {
+                            it.soundId == ClipSlot.BELL_SOUND_ID || it.dumpSlot == ClipSlot.BELL_SOUND_ID
+                        }.thenByDescending { maxOf(it.lastSentAt, it.firstSeenAt) },
+                    )
+                }
+                ordered.map { item ->
+                    val detail = when {
+                        item.lastSentAt > 0 -> stringResource(R.string.soundlab_clip_history_line, dateText(item.lastSentAt, locale))
+                        item.kind == ArchiveKind.DUMP -> dumpDetail
+                        item.kind == ArchiveKind.RECORDED -> recDetail
+                        item.sourceTag == "S6" -> s6Detail
+                        else -> keptUnsent
+                    }
+                    KeptSound(
+                        id = item.id,
+                        name = item.name,
+                        detail = detail,
+                        wave = MatrixFrame(item.wave24),
+                    )
+                }
+            } else {
+                // Keep all entries (including slot?.keptId) so the current bell can also be re-sent.
+                kept.map { k ->
+                    KeptSound(
+                        id = k.id,
+                        name = k.name,
+                        detail = stringResource(R.string.soundlab_clip_history_line, dateText(k.sentAt, locale)),
+                        wave = k.wave?.let(::MatrixFrame),
+                    )
+                }
+            }
             SoundSourceChooser(
                 preview = preview,
                 slotName = foghorn,
@@ -452,20 +548,27 @@ private fun CustomBell(
                 onPick = pick,
                 onBundled = { bell, name -> vm.convertBell(bell.uri(context), name, bell.keepLevel, bell.name) },
                 note = pluralStringResource(R.plurals.sound_custom_intro, maxSeconds, maxSeconds),
-                kept = kept.filter { it.id != slot?.keptId }.map { k ->
-                    KeptSound(
-                        id = k.id,
-                        name = k.name,
-                        detail = stringResource(R.string.soundlab_clip_history_line, dateText(k.sentAt, locale)),
-                        wave = k.wave?.let(::MatrixFrame),
-                    )
-                },
+                kept = keptChoices,
                 onKept = { vm.chooseKeptBell(it.id) },
                 onBike = slot?.bundledId?.let { id -> BundledBell.entries.firstOrNull { it.name == id } },
             )
         } else {
             when (job) {
-                BellJob.Idle -> Unit
+                BellJob.Idle -> {
+                    if (damagedId != null) {
+                        Text(stringResource(R.string.archive_heal_bell_title), style = S3.type.bodyStrong, color = c.lamp)
+                        Spacer(Modifier.height(S3.xs))
+                        Hint(stringResource(R.string.archive_heal_bell_text, damagedName))
+                        Spacer(Modifier.height(S3.m))
+                        QuietButton(
+                            stringResource(R.string.archive_heal_bell_action, damagedName),
+                            onClick = { feedback.run(CustomArea, Op.UPLOAD) { vm.healDamagedBell() } },
+                            enabled = state.isReady && !sendBlocked && !LabProtocol.isMovingOrButtonHeld(state) && !guardOn,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        if (guardOn) Hint(stringResource(R.string.guard_core_error_active), Modifier.padding(top = S3.s)) else SendReason(state, sendBlocked)
+                    }
+                }
 
                 BellJob.Converting -> {
                     LinearProgressIndicator(Modifier.fillMaxWidth(), color = c.led, trackColor = c.rib)
@@ -478,8 +581,14 @@ private fun CustomBell(
                     Spacer(Modifier.height(S3.l))
                     BigButton(
                         stringResource(R.string.sound_custom_send),
-                        onClick = { feedback.run(CustomArea, Op.UPLOAD) { vm.uploadBell() } },
-                        enabled = state.isReady && !sendBlocked && !state.moving && !guardOn,
+                        onClick = {
+                            if (!hasOriginalBellBackup) {
+                                confirmOverwrite = true
+                            } else {
+                                doUpload()
+                            }
+                        },
+                        enabled = state.isReady && !sendBlocked && !LabProtocol.isMovingOrButtonHeld(state) && !guardOn,
                     )
                     // While the Wache is active the controller refuses the upload (it pauses polling for minutes).
                     if (guardOn) Hint(stringResource(R.string.guard_core_error_active), Modifier.padding(top = S3.s)) else SendReason(state, sendBlocked)
@@ -516,9 +625,9 @@ private fun CustomBell(
                         BigButton(
                             stringResource(R.string.sound_custom_resend),
                             onClick = { feedback.run(CustomArea, Op.UPLOAD) { vm.retryBell() } },
-                            enabled = state.isReady && !sendBlocked && !state.moving,
+                            enabled = state.isReady && !sendBlocked && !LabProtocol.isMovingOrButtonHeld(state) && !guardOn,
                         )
-                        SendReason(state, sendBlocked)
+                        if (guardOn) Hint(stringResource(R.string.guard_core_error_active), Modifier.padding(top = S3.s)) else SendReason(state, sendBlocked)
                         Spacer(Modifier.height(S3.s))
                     } else {
                         Text(job.message, style = S3.type.bodyStrong, color = c.signal)
@@ -529,13 +638,48 @@ private fun CustomBell(
             }
         }
     }
-    val hasBody = sending || (chooserOpen && job is BellJob.Idle) || job !is BellJob.Idle
+    val hasBody = sending || (chooserOpen && job is BellJob.Idle) || job !is BellJob.Idle || (!chooserOpen && damagedId != null)
     if (hasBody) {
         Spacer(Modifier.height(S3.s))
         body()
         Spacer(Modifier.height(S3.l))
     }
     Hairline()
+
+    if (confirmOverwrite && job is BellJob.Ready) {
+        val canRecordFirst = state.isReady && LabProtocol.isParked(state) && !guardOn && !sendBlocked && !soundRun.running
+        AlertDialog(
+            onDismissRequest = { confirmOverwrite = false },
+            title = { Text(stringResource(R.string.archive_bell_confirm_title), style = S3.type.section, color = c.paint) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(S3.s)) {
+                    Text(stringResource(R.string.archive_bell_confirm_text, foghorn), style = S3.type.body, color = c.paint)
+                    if (canRecordFirst) {
+                        Spacer(Modifier.height(S3.xs))
+                        QuietButton(
+                            stringResource(R.string.archive_record_first_action),
+                            onClick = {
+                                confirmOverwrite = false
+                                recordThenUpload()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton({
+                    confirmOverwrite = false
+                    doUpload()
+                }) { Text(stringResource(R.string.soundlab_clip_confirm_ok), style = S3.type.bodyStrong, color = c.lamp) }
+            },
+            dismissButton = {
+                TextButton({ confirmOverwrite = false }) {
+                    Text(stringResource(R.string.soundlab_clip_cancel), style = S3.type.bodyStrong, color = c.paint)
+                }
+            },
+        )
+    }
 }
 
 /** Why sending waits, in one line under the button; nothing when it may go. */
@@ -543,7 +687,7 @@ private fun CustomBell(
 private fun SendReason(state: BikeState, sendBlocked: Boolean) {
     val reason = when {
         !state.isReady -> R.string.sound_custom_connect_first
-        state.moving -> R.string.sound_send_standstill
+        LabProtocol.isMovingOrButtonHeld(state) -> R.string.sound_send_standstill
         sendBlocked -> R.string.sound_custom_wait_transfer
         else -> null
     } ?: return
@@ -668,6 +812,13 @@ private fun SoundBoardSection(
                                     Hint(stringResource(R.string.sound_board_alarm_warning), color = c.lamp)
                                     Spacer(Modifier.height(S3.s))
                                 }
+                                if (group == SoundGroup.SIGNAL) {
+                                    Hint(
+                                        stringResource(R.string.archive_findmy_standstill),
+                                        color = if (state.moving) c.lamp else c.fog,
+                                    )
+                                    Spacer(Modifier.height(S3.s))
+                                }
                                 Column(verticalArrangement = Arrangement.spacedBy(PadGap)) {
                                     sounds.chunked(columns).forEach { row ->
                                         Row(
@@ -675,11 +826,12 @@ private fun SoundBoardSection(
                                             horizontalArrangement = Arrangement.spacedBy(PadGap),
                                         ) {
                                             row.forEach { sound ->
+                                                val padEnabled = if (sound.id == 0x05) enabled && !state.moving else enabled
                                                 SoundPad(
                                                     label = sound.label,
                                                     emoji = sound.emoji,
                                                     onClick = { feedback.run(group, Op.SOUND) { vm.bike.play(sound) } },
-                                                    enabled = enabled,
+                                                    enabled = padEnabled,
                                                     modifier = Modifier.weight(1f).fillMaxHeight(),
                                                 )
                                             }

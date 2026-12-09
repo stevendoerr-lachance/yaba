@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileWriter
 import java.time.Instant
+import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -44,6 +45,10 @@ import java.util.Locale
  * leaves the three empty, also with the GPS switch on, so its logs and its logger service stay as they were. These
  * columns stand before `message`, which stays the last and always quoted column; readers go by header name.
  * The message carries the event's code after its kind ([messageOf]), so a viewer colours it by meaning.
+ *
+ * `time` is the phone's local time with milliseconds and its UTC offset ("2026-10-27T02:30:00.000+01:00"), so an hour
+ * that repeats when the clocks go back, or a change of time zone during a recording, stays in order ([rowTime]).
+ * Logs from before carry no offset and read in the phone's zone as before.
  */
 class RideRecorder(
     private val context: Context,
@@ -81,7 +86,7 @@ class RideRecorder(
         // Throws (e.g. ForegroundServiceStartNotAllowedException) before anything is marked active.
         ContextCompat.startForegroundService(context, Intent(context, RideLoggerService::class.java))
         val now = System.currentTimeMillis()
-        val file = File(dir, "ride-${FILE_TS.format(Instant.ofEpochMilli(now))}.csv")
+        val file = File(dir, "ride-${FILE_TS.format(Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()))}.csv")
         val w = FileWriter(file, true)
         // Machine-readable: stable English column names and row types, never translated.
         w.write(CSV_HEADER + "\n")
@@ -110,7 +115,7 @@ class RideRecorder(
             if (e.kind == EventLog.Kind.ALERT || e.kind == EventLog.Kind.ERROR) _status.update { it.copy(incidents = it.incidents + 1) }
             if (e.kind == EventLog.Kind.MARK) _status.update { it.copy(marks = it.marks + 1) }
         }
-        log.add(EventLog.Kind.INFO, I18n.get(R.string.core_log_ride_started), file.name)
+        log.add(EventLog.Kind.INFO, I18n.get(R.string.core_log_ride_started), file.name, EventLog.Code.LOGGER_STARTED)
         job = scope.launch(Dispatchers.IO) {
             while (isActive) {
                 appendLine(System.currentTimeMillis(), ROW_SAMPLE, bike.state.value, "")
@@ -122,7 +127,7 @@ class RideRecorder(
 
     fun stop() {
         if (!_status.value.active) return
-        log.add(EventLog.Kind.INFO, I18n.get(R.string.core_log_ride_stopped))
+        log.add(EventLog.Kind.INFO, I18n.get(R.string.core_log_ride_stopped), code = EventLog.Code.LOGGER_STOPPED)
         job?.cancel(); job = null
         log.sink = null
         bike.requestPoll(POLL_OWNER, null)
@@ -169,7 +174,7 @@ class RideRecorder(
     private fun appendLine(at: Long, type: String, s: BikeState, message: String) {
         val s2 = s2Frame(s)
         val row = listOf(
-            ROW_TS.format(Instant.ofEpochMilli(at)),
+            rowTime(at),
             type,
             s.link.name,
             s.status?.name ?: "",
@@ -222,7 +227,15 @@ class RideRecorder(
         private const val POLL_OWNER = "ride-logger"
         private const val POLL_MS = 1_500L
 
-        private val FILE_TS: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneId.systemDefault())
-        private val ROW_TS: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS").withZone(ZoneId.systemDefault())
+        /** The file name: local time in the zone of the moment the recording starts. */
+        private val FILE_TS: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
+        private val ROW_TS: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSXXX")
+
+        /**
+         * The `time` of a row at [atMillis]: local time in [zone] with its offset. The zone is looked up for every row,
+         * not once per process, so a change of time zone while the app runs is written as it happens.
+         */
+        internal fun rowTime(atMillis: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+            ROW_TS.format(OffsetDateTime.ofInstant(Instant.ofEpochMilli(atMillis), zone))
     }
 }

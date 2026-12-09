@@ -65,4 +65,5 @@
     <string name="core_error_s2_pair_mismatch">S2 postavlja regiju i razinu zajedno, a sada javlja %3$s km/h na razini %4$s umjesto %1$d km/h na razini %2$d. Provjeri obje postavke.</string>
     <string name="core_log_s2_implausible">S2 blok statusa ima nemoguće vrijednosti (baterija %1$d %%, modul %2$d %%, brzina %3$d): je li ključ bicikla ispravan?</string>
     <string name="core_detail_s2_frame_implausible">Promijenjeni bajtovi: %1$s. Nemoguće vrijednosti: je li ključ ispravan?</string>
+    <string name="core_error_s2_wrong_key">Ključ ne odgovara: S2 odgovara vrijednostima koje nijedan bicikl ne šalje. Ponovno dodaj bicikl u garaži s ispravnim ključem ili ga ponovno učitaj.</string>
 </resources>

@@ -603,7 +603,7 @@ private class RideHeadInfo(val file: File, val load: RideLoad, val startedAt: Lo
 
 /**
  * The date of the ride as the heading ("Sa. 17.10., 15:37 Uhr"), then the notes about the file itself (live, cut,
- * folded, skipped). The file name stays in the share subject.
+ * ended without a stop, folded, skipped). The file name stays in the share subject.
  */
 @Composable
 private fun RideHead(h: RideHeadInfo, log: RideLog?, fmt: LogFmt, buttons: (@Composable RowScope.() -> Unit)?) {
@@ -634,6 +634,9 @@ private fun RideHead(h: RideHeadInfo, log: RideLog?, fmt: LogFmt, buttons: (@Com
         is RideLoad.Done -> if (log != null) {
             val notes = buildList {
                 if (log.partialTail && !h.live) add(stringResource(R.string.logview_ride_partial))
+                // Started by this logger and never stopped: the app was closed under it, not by the rider.
+                val end = log.endMillis
+                if (log.endsWithoutStop && !h.live && end != null) add(stringResource(R.string.logview_ride_no_stop, fmt.at(end)))
                 if (log.skippedLines > 0) add(pluralStringResource(R.plurals.logview_ride_skipped, log.skippedLines, log.skippedLines))
                 if (log.sampleStride > 1) add(stringResource(R.string.logview_ride_folded, log.sampleStride))
             }

@@ -29,7 +29,7 @@ import dev.steven.s3control.ui.theme.S3Theme
 /**
  * Debug-only: the handoff check. mode=tube draws a dark BikeTube (what the first screen shows behind the film),
  * mode=film draws the film's last frame (17,060 ms) into that tube's measured rect. The two screenshots must match
- * in the tube's rectangle. adb shell am start -n dev.steven.yaba/dev.steven.s3control.HandoffCheckActivity --es mode tube|film [--ez day true]
+ * in the tube's rectangle. adb shell am start -n dev.steven.yaba.debug/dev.steven.s3control.HandoffCheckActivity --es mode tube|film [--ez day true]
  */
 class HandoffCheckActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

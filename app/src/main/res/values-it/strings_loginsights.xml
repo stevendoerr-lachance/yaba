@@ -46,6 +46,10 @@
         <item quantity="other">Unito da %d letture</item>
     </plurals>
     <string name="loginsights_archive_span">Dal %1$s al %2$s, secondo l’orologio della bici</string>
+    <plurals name="loginsights_archive_clock_unset">
+        <item quantity="one">%d voce risale a prima che l’orologio della bici fosse impostato. Non ha una data, quindi tragitti e orari la escludono.</item>
+        <item quantity="other">%d voci risalgono a prima che l’orologio della bici fosse impostato. Non hanno una data, quindi tragitti e orari le escludono.</item>
+    </plurals>
     <string name="loginsights_archive_empty">Su questo telefono non è ancora salvata alcuna riga di misura.</string>
     <string name="loginsights_archive_hint">Ogni lettura resta sul telefono. YABA le unisce, così restano anche i tragitti che la bici ha già sovrascritto nella sua memoria da 128\u00A0KB.</string>
     <string name="loginsights_archive_read">Leggi il registro ora</string>
@@ -141,15 +145,21 @@
         <item quantity="many">Il cambio non ha trovato la sua posizione %d volte. Fai controllare il cambio, per favore.</item>
         <item quantity="other">Il cambio non ha trovato la sua posizione %d volte. Fai controllare il cambio, per favore.</item>
     </plurals>
+    <plurals name="loginsights_shift_window">
+        <item quantity="one">Contato sull’ultimo giorno del registro (%1$d), dal %2$s. Le voci qui sotto risalgono più indietro.</item>
+        <item quantity="other">Contato sugli ultimi %1$d giorni del registro, dal %2$s. Le voci qui sotto risalgono più indietro.</item>
+    </plurals>
     <string name="loginsights_shift_retries">Nuovi tentativi</string>
     <string name="loginsights_shift_retries_hint">Un rapporto non è entrato al primo tentativo.</string>
     <string name="loginsights_shift_per_hour">%s per ora di guida</string>
     <string name="loginsights_shift_position">Errori di posizione</string>
     <string name="loginsights_shift_position_hint">Il cambio non ha trovato la sua posizione.</string>
+    <string name="loginsights_shift_last_position">L’ultima volta il %s</string>
     <string name="loginsights_shift_off">Cambio spento</string>
     <string name="loginsights_shift_off_hint">Di solito il normale spegnimento dopo una pausa.</string>
     <string name="loginsights_shift_zero">Calibrazioni del punto zero</string>
     <string name="loginsights_shift_zero_hint">Il cambio cerca il suo punto zero, di solito dopo l’accensione.</string>
+    <string name="loginsights_shift_total">Intero registro salvato: nuovi tentativi %1$d, errori di posizione %2$d.</string>
     <string name="loginsights_shift_by_gear">Nuovi tentativi per rapporto</string>
     <string name="loginsights_shift_gear">Rapporto\u00A0%d</string>
     <string name="loginsights_shift_by_gear_cd">Nuovi tentativi per rapporto. Rapporto\u00A01: %1$d, rapporto\u00A02: %2$d, rapporto\u00A03: %3$d, rapporto\u00A04: %4$d.</string>

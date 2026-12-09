@@ -1,11 +1,14 @@
 package dev.steven.s3control.ui.components
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.view.View
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -61,12 +64,22 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.steven.s3control.AppViewModel
 import dev.steven.s3control.R
+import dev.steven.s3control.audio.ArchiveItem
+import dev.steven.s3control.audio.ArchiveKind
 import dev.steven.s3control.audio.BellConvertException
 import dev.steven.s3control.audio.BellConverter
 import dev.steven.s3control.audio.BundledBell
+import dev.steven.s3control.audio.Clip
+import dev.steven.s3control.audio.ClipFailReason
+import dev.steven.s3control.audio.ClipJob
+import dev.steven.s3control.audio.ClipJobs
+import dev.steven.s3control.audio.ClipLoadException
 import dev.steven.s3control.audio.ClipSlot
+import dev.steven.s3control.audio.SlotState
+import dev.steven.s3control.audio.SoundSetJob
 import dev.steven.s3control.ble.BikeState
 import dev.steven.s3control.ble.LabOp
+import dev.steven.s3control.ble.LabProtocol
 import dev.steven.s3control.ble.LabState
 import dev.steven.s3control.ble.Op
 import dev.steven.s3control.ble.SOUNDS
@@ -74,21 +87,14 @@ import dev.steven.s3control.ble.Sound
 import dev.steven.s3control.ble.SoundGroup
 import dev.steven.s3control.ble.SoundTiers
 import dev.steven.s3control.ui.theme.S3
-import java.io.ByteArrayOutputStream
-import java.io.File
 import java.text.DateFormat
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Date
 import java.util.Locale
-import java.util.Properties
-import java.util.zip.CRC32
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -134,12 +140,13 @@ fun SoundLab(
     }
 }
 
-/** True while a clip goes to the bike: the bell upload and the sound board stay quiet meanwhile. */
+/** True while a clip or sound set goes to the bike: the bell upload and the sound board stay quiet meanwhile. */
 @Composable
 fun rememberClipSending(vm: AppViewModel): Boolean {
     val lab by vm.labState.collectAsStateWithLifecycle()
     val job by ClipJobs.job.collectAsStateWithLifecycle()
-    return job is ClipJob.Sending || LabOp.CLIP in lab.busy
+    val setJob by ClipJobs.setJob.collectAsStateWithLifecycle()
+    return job is ClipJob.Sending || setJob is SoundSetJob.Running || LabOp.CLIP in lab.busy
 }
 
 // --- Volume per sound (5572) ----------------------------------------------------------------------
@@ -406,6 +413,9 @@ private fun TierGroup(
             Modifier.fillMaxWidth().padding(top = S3.xs, bottom = S3.l),
             verticalArrangement = Arrangement.spacedBy(S3.m),
         ) {
+            if (group == SoundGroup.SIGNAL) {
+                Hint(stringResource(R.string.archive_fmn_tiers_note))
+            }
             sounds.forEach { sound ->
                 key(sound.id) {
                     val tier = shown.tierOf(sound.id)
@@ -573,268 +583,6 @@ private fun TierLadder(
 
 // --- Replaceable clips (OAD filetype 0x0D..0x13) ----------------------------------------------------
 
-/** A clip in the bike's format (VM_SOUND, canonical WAV), ready to go into a slot. */
-private class Clip(val bytes: ByteArray, val name: String, val seconds: Float, val sampleRate: Int, val trimmed: Boolean) {
-    val wave: MatrixFrame by lazy { waveformFrame(bytes, 36) }
-}
-
-private enum class FailReason { READ, STORE, UPLOAD }
-
-/** Where the one clip job stands. Process-wide, so a transfer outlives a trip to another screen. */
-private sealed interface ClipJob {
-    val slot: ClipSlot?
-
-    data object Idle : ClipJob {
-        override val slot: ClipSlot? get() = null
-    }
-
-    class Choosing(override val slot: ClipSlot) : ClipJob
-    class Converting(override val slot: ClipSlot, val name: String) : ClipJob
-    class Ready(override val slot: ClipSlot, val clip: Clip) : ClipJob
-
-    /** [touched]: the bike took the metadata, so the slot is erased until the file arrives in full. */
-    class Sending(override val slot: ClipSlot, val clip: Clip, val progress: Float, val touched: Boolean) : ClipJob
-    class Sent(override val slot: ClipSlot, val clip: Clip) : ClipJob
-
-    /** [progress] is set only when the slot was already erased; [detail] is the raw cause. */
-    class Failed(
-        override val slot: ClipSlot,
-        val clip: Clip?,
-        val reason: FailReason,
-        val progress: Float?,
-        val detail: String?,
-    ) : ClipJob
-}
-
-private object ClipJobs {
-    val job = MutableStateFlow<ClipJob>(ClipJob.Idle)
-    /** Bumped whenever the local archive changes, so the slot list reloads. */
-    val revision = MutableStateFlow(0)
-}
-
-/** One file YABA sent (or was about to send) to a slot, kept on the phone. */
-private class ArchiveEntry(
-    val id: String,
-    val name: String,
-    val seconds: Float,
-    /** Last complete transfer, 0 if it never arrived in full. */
-    val sentAt: Long,
-    val file: File,
-    val wave: MatrixFrame?,
-)
-
-/** What YABA knows about a slot: the file it holds (null = factory sound), every kept file, erased or not. */
-private class SlotRecord(val current: ArchiveEntry?, val history: List<ArchiveEntry>, val empty: Boolean)
-
-/**
- * The phone-side copy of every clip YABA sends: `files/soundlab/<slot>/<crc>.vms` plus a properties
- * file with its name, and `slot.properties` with what the slot holds. A file is written here before
- * the transfer starts; the bike cannot read a slot back, so this is the only way back to it.
- */
-private class ClipArchive(context: Context) {
-    private val root = File(context.filesDir, "soundlab")
-
-    private fun dir(slot: ClipSlot) = File(root, slot.name.lowercase(Locale.ROOT))
-    private fun slotFile(slot: ClipSlot) = File(dir(slot), "slot.properties")
-
-    fun load(): Map<ClipSlot, SlotRecord> = ClipSlot.entries.associateWith { slot ->
-        val d = dir(slot)
-        val entries = d.listFiles { f -> f.name.endsWith(".vms") }.orEmpty().map { f ->
-            val id = f.nameWithoutExtension
-            val meta = readProps(File(d, "$id.properties"))
-            ArchiveEntry(
-                id = id,
-                name = meta.getProperty("name") ?: id,
-                seconds = meta.getProperty("seconds")?.toFloatOrNull() ?: 0f,
-                sentAt = meta.getProperty("sentAt")?.toLongOrNull() ?: 0L,
-                file = f,
-                wave = runCatching { waveformFrame(f.readBytes(), BELL_WAVE_COLUMNS) }.getOrNull(),
-            )
-        }.sortedWith(compareByDescending<ArchiveEntry> { it.sentAt }.thenByDescending { it.file.lastModified() })
-        val st = readProps(slotFile(slot))
-        // A pending mark left behind means the app died mid-transfer: the slot is erased.
-        val pending = !st.getProperty("pending").isNullOrEmpty()
-        val current = st.getProperty("current")?.let { id -> entries.firstOrNull { it.id == id } }
-        SlotRecord(
-            current = if (pending) null else current,
-            history = entries,
-            empty = pending || st.getProperty("empty") == "true",
-        )
-    }
-
-    /** Keeps [clip] on the phone and marks the slot as being written. Returns the file's id. */
-    fun keep(slot: ClipSlot, clip: Clip): String {
-        val d = dir(slot)
-        if (!d.isDirectory && !d.mkdirs()) error("cannot create ${d.path}")
-        val id = String.format(Locale.ROOT, "%08x", CRC32().apply { update(clip.bytes) }.value)
-        val file = File(d, "$id.vms")
-        if (!file.isFile || file.length() != clip.bytes.size.toLong()) writeAtomically(file, clip.bytes)
-        val metaFile = File(d, "$id.properties")
-        val meta = readProps(metaFile)
-        meta.setProperty("name", clip.name)
-        meta.setProperty("seconds", clip.seconds.toString())
-        writeProps(metaFile, meta)
-        val st = readProps(slotFile(slot))
-        st.setProperty("pending", id)
-        writeProps(slotFile(slot), st)
-        return id
-    }
-
-    /** After a transfer: [ok] makes [id] the slot's file; a failure after the erase leaves the slot empty. */
-    fun finish(slot: ClipSlot, id: String, ok: Boolean, touched: Boolean) {
-        val st = readProps(slotFile(slot))
-        st.remove("pending")
-        if (ok) {
-            st.setProperty("current", id)
-            st.setProperty("empty", "false")
-            val metaFile = File(dir(slot), "$id.properties")
-            val meta = readProps(metaFile)
-            meta.setProperty("sentAt", System.currentTimeMillis().toString())
-            writeProps(metaFile, meta)
-        } else if (touched) {
-            st.remove("current")
-            st.setProperty("empty", "true")
-        }
-        writeProps(slotFile(slot), st)
-    }
-
-    private fun readProps(f: File): Properties = Properties().apply {
-        if (f.isFile) runCatching { f.inputStream().use { load(it) } }
-    }
-
-    private fun writeProps(f: File, p: Properties) {
-        val tmp = File(f.parentFile, f.name + ".tmp")
-        tmp.outputStream().use { p.store(it, null) }
-        if (!tmp.renameTo(f)) {
-            f.delete()
-            if (!tmp.renameTo(f)) error("cannot write ${f.path}")
-        }
-    }
-
-    private fun writeAtomically(f: File, bytes: ByteArray) {
-        val tmp = File(f.parentFile, f.name + ".tmp")
-        tmp.writeBytes(bytes)
-        if (!tmp.renameTo(f)) {
-            f.delete()
-            if (!tmp.renameTo(f)) error("cannot write ${f.path}")
-        }
-    }
-}
-
-private class ClipLoadException(message: String) : Exception(message)
-
-/**
- * A picked file as a clip. A file that already is a VM_SOUND clip (a factory file, say) goes to the
- * bike unchanged; anything else takes the bell's conversion.
- */
-private suspend fun loadPicked(context: Context, uri: Uri, name: String): Clip {
-    val raw = withContext(Dispatchers.IO) { readVmSound(context, uri) }
-    if (raw != null) return vmClip(context, raw, name)
-    val result = BellConverter.convert(context, uri)
-    return Clip(result.file, name, result.seconds, result.sampleRate, result.trimmed)
-}
-
-private suspend fun loadBundled(context: Context, bell: BundledBell, name: String): Clip {
-    val result = BellConverter.convert(context, bell.uri(context))
-    return Clip(result.file, name, result.seconds, result.sampleRate, result.trimmed)
-}
-
-private suspend fun loadKept(context: Context, entry: ArchiveEntry): Clip {
-    val bytes = withContext(Dispatchers.IO) { entry.file.readBytes() }
-    return vmClip(context, bytes, entry.name)
-}
-
-/** The whole file if it starts with the VM_SOUND magic, else null (read stops past the slot size). */
-private fun readVmSound(context: Context, uri: Uri): ByteArray? {
-    val input = context.contentResolver.openInputStream(uri) ?: throw ClipLoadException(context.getString(R.string.soundlab_clip_read_failed))
-    return input.use { s ->
-        val magic = ByteArray(8)
-        var n = 0
-        while (n < magic.size) {
-            val r = s.read(magic, n, magic.size - n)
-            if (r < 0) break
-            n += r
-        }
-        if (n < magic.size || String(magic, Charsets.US_ASCII) != "VM_SOUND") return@use null
-        val out = ByteArrayOutputStream()
-        out.write(magic)
-        val buf = ByteArray(16 * 1024)
-        while (out.size() <= ClipSlot.MAX_CLIP_BYTES) {
-            val r = s.read(buf)
-            if (r < 0) break
-            out.write(buf, 0, r)
-        }
-        out.toByteArray()
-    }
-}
-
-/** Checks a VM_SOUND file the way the bike will (magic, WAV, size) and reads its length from the header. */
-private fun vmClip(context: Context, bytes: ByteArray, name: String): Clip {
-    if (bytes.size > ClipSlot.MAX_CLIP_BYTES) {
-        throw ClipLoadException(context.getString(R.string.soundlab_clip_too_big, ClipSlot.MAX_CLIP_BYTES / 1000))
-    }
-    if (!ClipSlot.looksLikeVmSound(bytes)) throw ClipLoadException(context.getString(R.string.soundlab_clip_not_wav))
-    // WAV header starts at byte 28: sample rate at +24, byte rate at +28, data length at +40.
-    val rate = le32(bytes, 52)
-    val byteRate = le32(bytes, 56)
-    val dataLen = if (bytes.size >= 72) le32(bytes, 68) else 0
-    val seconds = if (byteRate > 0) dataLen.toFloat() / byteRate else 0f
-    return Clip(bytes, name, seconds, rate, trimmed = false)
-}
-
-private fun le32(b: ByteArray, off: Int): Int =
-    (b[off].toInt() and 0xFF) or ((b[off + 1].toInt() and 0xFF) shl 8) or
-        ((b[off + 2].toInt() and 0xFF) shl 16) or ((b[off + 3].toInt() and 0xFF) shl 24)
-
-/**
- * Keeps the clip on the phone, then sends it. The transfer runs in the lab's scope; only keeping the
- * file is tied to the screen, and the job is reset to Ready if the screen goes before that is done.
- * A file that cannot be kept is not sent.
- */
-private fun startUpload(vm: AppViewModel, archive: ClipArchive, ready: ClipJob.Ready, scope: CoroutineScope) {
-    val slot = ready.slot
-    val clip = ready.clip
-    ClipJobs.job.value = ClipJob.Sending(slot, clip, 0f, touched = false)
-    scope.launch {
-        val kept = try {
-            withContext(Dispatchers.IO) { archive.keep(slot, clip) }
-        } catch (e: CancellationException) {
-            ClipJobs.job.value = ready
-            throw e
-        } catch (e: Exception) {
-            null
-        }
-        if (kept == null) {
-            ClipJobs.job.value = ClipJob.Failed(slot, clip, FailReason.STORE, null, null)
-            return@launch
-        }
-        ClipJobs.revision.update { it + 1 }
-        vm.lab.uploadClip(
-            slot,
-            clip.bytes,
-            onProgress = { p ->
-                // The first progress report comes right after the bike took the metadata.
-                ClipJobs.job.update { j -> if (j is ClipJob.Sending && j.slot == slot) ClipJob.Sending(slot, clip, p, true) else j }
-            },
-            onDone = { ok ->
-                val last = ClipJobs.job.value as? ClipJob.Sending
-                val touched = last?.touched == true
-                runCatching { archive.finish(slot, kept, ok, touched) }
-                ClipJobs.revision.update { it + 1 }
-                ClipJobs.job.value = if (ok) {
-                    ClipJob.Sent(slot, clip)
-                } else {
-                    ClipJob.Failed(
-                        slot, clip, FailReason.UPLOAD,
-                        progress = last?.progress?.takeIf { touched },
-                        detail = vm.labState.value.error,
-                    )
-                }
-            },
-        )
-    }
-}
-
 @Composable
 private fun ClipSection(vm: AppViewModel, state: BikeState, wide: Boolean, bellUploading: Boolean, preview: BellPreview) {
     val c = S3.colors
@@ -842,15 +590,48 @@ private fun ClipSection(vm: AppViewModel, state: BikeState, wide: Boolean, bellU
     val app = context.applicationContext
     val scope = rememberCoroutineScope()
     val job by ClipJobs.job.collectAsStateWithLifecycle()
-    val revision by ClipJobs.revision.collectAsStateWithLifecycle()
-    val archive = remember(app) { ClipArchive(app) }
-    val records by produceState(emptyMap<ClipSlot, SlotRecord>(), archive, revision) {
-        value = withContext(Dispatchers.IO) { runCatching { archive.load() }.getOrDefault(emptyMap()) }
+    val setJob by ClipJobs.setJob.collectAsStateWithLifecycle()
+    val activeMac by vm.activeBikeMac.collectAsStateWithLifecycle()
+    val archiveRevision by vm.soundArchive.revision.collectAsStateWithLifecycle()
+    val archiveItems by vm.archiveItems.collectAsStateWithLifecycle()
+    val guardOn = vm.guardState.collectAsStateWithLifecycle().value.active
+    val soundRun by vm.soundRunState.collectAsStateWithLifecycle()
+    val slotStates by produceState(emptyMap<ClipSlot, SlotState>(), activeMac, archiveRevision) {
+        value = withContext(Dispatchers.IO) { runCatching { vm.soundArchive.clipSlots(activeMac) }.getOrDefault(emptyMap()) }
+    }
+    val backedUpIds by produceState(emptySet<Int>(), activeMac, archiveRevision) {
+        value = withContext(Dispatchers.IO) {
+            ClipSlot.entries.map { it.soundId }
+                .filter { id -> runCatching { vm.soundArchive.hasOriginalBackup(activeMac, id) }.getOrDefault(false) }
+                .toSet()
+        }
     }
     val feedback = rememberCommandFeedback(vm.bike)
     var confirm by remember { mutableStateOf<ClipJob.Ready?>(null) }
+    var pendingRecordFirst by remember { mutableStateOf<ClipJob.Ready?>(null) }
     val fallbackName = stringResource(R.string.sound_audio_file)
     val locale = currentLabLocale()
+    val otherBusy = bellUploading || setJob is SoundSetJob.Running || soundRun.running
+
+    val send: (ClipJob.Ready) -> Unit = { ready -> ClipJobs.startUpload(vm, ready, vm.appScope) }
+    val micPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val ready = pendingRecordFirst
+        pendingRecordFirst = null
+        if (granted && ready != null) {
+            preview.stop()
+            vm.soundRunner.recordSingle(ready.slot.soundId) { send(ready) }
+        }
+    }
+    val recordThenSend: (ClipJob.Ready) -> Unit = { ready ->
+        val hasMic = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (hasMic) {
+            preview.stop()
+            vm.soundRunner.recordSingle(ready.slot.soundId) { send(ready) }
+        } else {
+            pendingRecordFirst = ready
+            runCatching { micPermLauncher.launch(Manifest.permission.RECORD_AUDIO) }
+        }
+    }
 
     val load: (ClipSlot, String, suspend () -> Clip) -> Unit = { slot, name, block ->
         ClipJobs.job.value = ClipJob.Converting(slot, name)
@@ -865,7 +646,7 @@ private fun ClipSection(vm: AppViewModel, state: BikeState, wide: Boolean, bellU
                 // Only our own and the converter's messages are written for people; anything else
                 // (a decoder or provider exception) gets the plain "could not be read".
                 val message = if (e is ClipLoadException || e is BellConvertException) e.message else null
-                ClipJobs.job.value = ClipJob.Failed(slot, null, FailReason.READ, null, message)
+                ClipJobs.job.value = ClipJob.Failed(slot, null, ClipFailReason.READ, null, message)
             }
         }
     }
@@ -873,10 +654,9 @@ private fun ClipSection(vm: AppViewModel, state: BikeState, wide: Boolean, bellU
         val slot = (ClipJobs.job.value as? ClipJob.Choosing)?.slot
         if (uri != null && slot != null) {
             val name = displayName(context, uri, fallbackName)
-            load(slot, name) { loadPicked(app, uri, name) }
+            load(slot, name) { ClipJobs.loadPicked(app, uri, name) }
         }
     }
-    val send: (ClipJob.Ready) -> Unit = { ready -> startUpload(vm, archive, ready, scope) }
     val cancelText = stringResource(R.string.soundlab_clip_cancel)
     val replaceText = stringResource(R.string.soundlab_clip_replace)
 
@@ -889,22 +669,26 @@ private fun ClipSection(vm: AppViewModel, state: BikeState, wide: Boolean, bellU
     ClipSlot.entries.forEach { slot ->
         key(slot) {
             val slotName = SOUNDS.firstOrNull { it.id == slot.soundId }?.label ?: slot.name
-            val record = records[slot]
-            val current = record?.current
+            val slotState = slotStates[slot]
+            val current = slotState?.current
             val open = job.slot == slot
-            val busyElsewhere = job is ClipJob.Sending || job is ClipJob.Converting
+            val busyElsewhere = job is ClipJob.Sending || job is ClipJob.Converting || setJob is SoundSetJob.Running
             val play = { feedback.run(slot, Op.SOUND) { vm.bike.play(Sound(slot.soundId, slotName, SoundGroup.SIGNAL)) } }
             val close = { preview.stop(); ClipJobs.job.value = ClipJob.Idle }
             SlotRow(
                 name = slotName,
                 caption = when {
-                    record?.empty == true -> stringResource(R.string.soundlab_clip_empty)
-                    current != null -> stringResource(R.string.soundlab_clip_custom, current.name, dateText(current.sentAt, locale))
+                    slotState?.empty == true -> stringResource(R.string.soundlab_clip_empty)
+                    current != null -> stringResource(
+                        R.string.soundlab_clip_custom,
+                        current.name,
+                        dateText(slotState.sentAt.takeIf { it > 0L } ?: current.lastSentAt.takeIf { it > 0L } ?: current.firstSeenAt, locale),
+                    )
                     else -> stringResource(R.string.soundlab_clip_factory)
                 },
-                captionColor = if (record?.empty == true) c.signal else c.fog,
+                captionColor = if (slotState?.empty == true) c.signal else c.fog,
                 onPlay = play,
-                playEnabled = state.isReady && !bellUploading && job !is ClipJob.Sending,
+                playEnabled = state.isReady && !otherBusy && job !is ClipJob.Sending,
             ) {
                 when {
                     // A transfer cannot be called back, and a conversion lands on its own.
@@ -940,16 +724,18 @@ private fun ClipSection(vm: AppViewModel, state: BikeState, wide: Boolean, bellU
                     ClipEditor(
                         job = job,
                         slotName = slotName,
-                        record = record,
+                        slotState = slotState,
+                        archiveItems = archiveItems,
                         state = state,
                         wide = wide,
-                        bellUploading = bellUploading,
+                        otherBusy = otherBusy,
+                        guardOn = guardOn,
                         preview = preview,
-                        onBundled = { bell, name -> load(slot, name) { loadBundled(app, bell, name) } },
-                        onKept = { entry -> load(slot, entry.name) { loadKept(app, entry) } },
+                        onBundled = { bell, name -> load(slot, name) { ClipJobs.loadBundled(app, bell, name) } },
+                        onKept = { entry -> load(slot, entry.name) { ClipJobs.loadFromArchive(app, entry) } },
                         onPick = { runCatching { picker.launch(arrayOf("audio/*", "application/octet-stream")) } },
                         onSend = { ready ->
-                            val factory = record == null || (record.current == null && !record.empty)
+                            val factory = slotState == null || slotState.isFactory
                             if (factory) confirm = ready else send(ready)
                         },
                         onRetry = { clip -> send(ClipJob.Ready(slot, clip)) },
@@ -964,15 +750,27 @@ private fun ClipSection(vm: AppViewModel, state: BikeState, wide: Boolean, bellU
 
     confirm?.let { ready ->
         val slotName = SOUNDS.firstOrNull { it.id == ready.slot.soundId }?.label ?: ready.slot.name
+        val canRecordFirst = ready.slot.soundId !in backedUpIds &&
+            state.isReady && LabProtocol.isParked(state) && !guardOn && !otherBusy
         AlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(stringResource(R.string.soundlab_clip_confirm_title), style = S3.type.section, color = c.paint) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(S3.s)) {
                     Text(stringResource(R.string.soundlab_clip_confirm_text, slotName), style = S3.type.body, color = c.paint)
-                    // The factory tone cannot be recovered (the bike has no read path for clip slots, and there
-                    // is no bundled copy), so say so plainly before the first replacement of a factory slot.
+                    // The factory tone cannot be read back over BLE; offer a 1-tap mic take right here if not archived yet.
                     Text(stringResource(R.string.labx_clip_factory_warning), style = S3.type.body, color = c.lamp)
+                    if (canRecordFirst) {
+                        Spacer(Modifier.height(S3.xs))
+                        QuietButton(
+                            stringResource(R.string.archive_record_first_action),
+                            onClick = {
+                                confirm = null
+                                recordThenSend(ready)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             },
             confirmButton = {
@@ -994,13 +792,15 @@ private fun ClipSection(vm: AppViewModel, state: BikeState, wide: Boolean, bellU
 private fun ClipEditor(
     job: ClipJob,
     slotName: String,
-    record: SlotRecord?,
+    slotState: SlotState?,
+    archiveItems: List<ArchiveItem>,
     state: BikeState,
     wide: Boolean,
-    bellUploading: Boolean,
+    otherBusy: Boolean,
+    guardOn: Boolean,
     preview: BellPreview,
     onBundled: (BundledBell, String) -> Unit,
-    onKept: (ArchiveEntry) -> Unit,
+    onKept: (ArchiveItem) -> Unit,
     onPick: () -> Unit,
     onSend: (ClipJob.Ready) -> Unit,
     onRetry: (Clip) -> Unit,
@@ -1013,18 +813,30 @@ private fun ClipEditor(
         ClipJob.Idle -> {}
 
         is ClipJob.Choosing -> {
-            val history = record?.history.orEmpty().filter { it.id != record?.current?.id }
+            // Offer sounds from the shared Klang-Archiv (prioritising entries for this slot, and allowing re-sending the current one).
+            val ordered = remember(archiveItems, job.slot) {
+                archiveItems.sortedWith(
+                    compareByDescending<ArchiveItem> { it.soundId == job.slot.soundId || it.dumpSlot == job.slot.soundId }
+                        .thenByDescending { maxOf(it.lastSentAt, it.firstSeenAt) },
+                )
+            }
             val keptDetail = stringResource(R.string.soundlab_clip_history_unsent)
-            val kept = history.map { entry ->
+            val dumpDetail = stringResource(R.string.archive_kind_dump)
+            val recDetail = stringResource(R.string.archive_kind_recorded)
+            val s6Detail = stringResource(R.string.archive_kind_s6)
+            val kept = ordered.map { entry ->
+                val detail = when {
+                    entry.lastSentAt > 0 -> stringResource(R.string.soundlab_clip_history_line, dateText(entry.lastSentAt, locale))
+                    entry.kind == ArchiveKind.DUMP -> dumpDetail
+                    entry.kind == ArchiveKind.RECORDED -> recDetail
+                    entry.sourceTag == "S6" -> s6Detail
+                    else -> keptDetail
+                }
                 KeptSound(
                     id = entry.id,
                     name = entry.name,
-                    detail = if (entry.sentAt > 0) {
-                        stringResource(R.string.soundlab_clip_history_line, dateText(entry.sentAt, locale))
-                    } else {
-                        keptDetail
-                    },
-                    wave = entry.wave,
+                    detail = detail,
+                    wave = MatrixFrame(entry.wave24),
                 )
             }
             SoundSourceChooser(
@@ -1033,14 +845,15 @@ private fun ClipEditor(
                 enabled = true,
                 onPick = onPick,
                 onBundled = onBundled,
-                note = if (record == null || (record.current == null && !record.empty)) {
+                note = if (slotState == null || slotState.isFactory) {
                     stringResource(R.string.soundlab_clip_factory_note)
                 } else {
                     null
                 },
                 pickHint = stringResource(R.string.soundlab_clip_pick_hint),
                 kept = kept,
-                onKept = { k -> history.firstOrNull { it.id == k.id }?.let(onKept) },
+                onKept = { k -> ordered.firstOrNull { it.id == k.id }?.let(onKept) },
+                onBike = slotState?.bundledId?.let { id -> BundledBell.entries.firstOrNull { it.name == id } },
             )
         }
 
@@ -1056,7 +869,8 @@ private fun ClipEditor(
             clip = job.clip,
             slotName = slotName,
             state = state,
-            bellUploading = bellUploading,
+            otherBusy = otherBusy,
+            guardOn = guardOn,
             onSend = { onSend(job) },
             onOther = onChooseAgain,
         )
@@ -1094,9 +908,10 @@ private fun ClipEditor(
 
         is ClipJob.Failed -> {
             val text = when (job.reason) {
-                FailReason.READ -> job.detail ?: stringResource(R.string.soundlab_clip_read_failed)
-                FailReason.STORE -> stringResource(R.string.soundlab_clip_store_failed)
-                FailReason.UPLOAD -> {
+                ClipFailReason.READ -> job.detail ?: stringResource(R.string.soundlab_clip_read_failed)
+                ClipFailReason.STORE -> stringResource(R.string.soundlab_clip_store_failed)
+                ClipFailReason.BLOCKED -> job.detail ?: stringResource(R.string.sound_custom_wait_transfer)
+                ClipFailReason.UPLOAD -> {
                     val p = job.progress
                     if (p != null) {
                         stringResource(R.string.soundlab_clip_failed_at, (p * 100).toInt().coerceIn(0, 99), slotName)
@@ -1106,7 +921,7 @@ private fun ClipEditor(
                 }
             }
             Text(text, style = S3.type.bodyStrong, color = c.signal)
-            if (job.reason == FailReason.UPLOAD) {
+            if (job.reason == ClipFailReason.UPLOAD) {
                 job.detail?.let {
                     Spacer(Modifier.height(S3.xs))
                     Hint(it)
@@ -1118,9 +933,9 @@ private fun ClipEditor(
                 BigButton(
                     stringResource(R.string.soundlab_clip_retry),
                     onClick = { onRetry(clip) },
-                    enabled = state.isReady && !bellUploading && !state.moving,
+                    enabled = state.isReady && !otherBusy && !LabProtocol.isMovingOrButtonHeld(state) && !guardOn,
                 )
-                SendBlockedReason(state, bellUploading)
+                SendBlockedReason(state, otherBusy, guardOn)
                 Spacer(Modifier.height(S3.s))
             }
             QuietButton(stringResource(R.string.sound_custom_other_file), onClick = onChooseAgain, modifier = Modifier.fillMaxWidth())
@@ -1130,12 +945,13 @@ private fun ClipEditor(
 
 /** Why a send waits, in one line under its button; nothing when it may go. */
 @Composable
-private fun SendBlockedReason(state: BikeState, bellUploading: Boolean) {
+private fun SendBlockedReason(state: BikeState, otherBusy: Boolean, guardOn: Boolean) {
     val c = S3.colors
     val reason = when {
         !state.isReady -> R.string.sound_custom_connect_first
-        state.moving -> R.string.sound_send_standstill
-        bellUploading -> R.string.soundlab_clip_wait_bell
+        guardOn -> R.string.guard_core_error_active
+        LabProtocol.isMovingOrButtonHeld(state) -> R.string.sound_send_standstill
+        otherBusy -> R.string.soundlab_clip_wait_bell
         else -> null
     } ?: return
     Spacer(Modifier.height(S3.s))
@@ -1148,7 +964,8 @@ private fun ReadyClip(
     clip: Clip,
     slotName: String,
     state: BikeState,
-    bellUploading: Boolean,
+    otherBusy: Boolean,
+    guardOn: Boolean,
     onSend: () -> Unit,
     onOther: () -> Unit,
 ) {
@@ -1193,16 +1010,17 @@ private fun ReadyClip(
         )
     }
     Spacer(Modifier.height(S3.l))
+    val canSend = state.isReady && !otherBusy && !LabProtocol.isMovingOrButtonHeld(state) && !guardOn
     BigButton(
         stringResource(R.string.soundlab_clip_send, slotName),
         onClick = onSend,
-        enabled = state.isReady && !bellUploading && !state.moving,
+        enabled = canSend,
     )
-    if (state.isReady && !state.moving && !bellUploading) {
+    if (canSend) {
         Spacer(Modifier.height(S3.s))
         Hint(stringResource(R.string.soundlab_clip_keep_close))
     } else {
-        SendBlockedReason(state, bellUploading)
+        SendBlockedReason(state, otherBusy, guardOn)
     }
     Spacer(Modifier.height(S3.m))
     QuietButton(stringResource(R.string.sound_custom_other_file), onClick = onOther, modifier = Modifier.fillMaxWidth())

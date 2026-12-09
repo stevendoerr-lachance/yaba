@@ -75,7 +75,7 @@
     </plurals>
     <string name="s2diag_hit_meta">%1$s, %2$d\u00A0км/ч, батарея %3$d\u00A0%%, модуль %4$d\u00A0%%</string>
     <plurals name="s2diag_hit_blocks">
-        <item quantity="one">Сообщено в %1$d блоке состояния.</item>
+        <item quantity="one">Сообщено в %1$d блоке состояния, до %2$s.</item>
         <item quantity="few">Сообщено в %1$d блоках состояния, до %2$s.</item>
         <item quantity="many">Сообщено в %1$d блоках состояния, до %2$s.</item>
         <item quantity="other">Сообщено в %1$d блоках состояния, до %2$s.</item>

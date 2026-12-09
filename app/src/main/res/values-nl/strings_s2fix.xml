@@ -19,10 +19,10 @@
     <string name="s2fix_offroad_hint">Laat zien of de S2 regio 2 aanneemt. Alleen met de fiets op de standaard, en zet je regio meteen daarna terug.</string>
     <string name="s2fix_offroad_reports">De fiets meldt %1$d\u00A0km/u.</string>
     <string name="s2fix_offroad_send">37\u00A0km/u testen</string>
-    <string name="s2fix_offroad_back">Terug naar 25\u00A0km/u</string>
+    <string name="s2fix_offroad_back">Terug naar %1$d\u00A0km/u</string>
     <string name="s2fix_offroad_standstill">Alleen bij stilstand.</string>
     <string name="s2fix_offroad_confirm_title">37\u00A0km/u versturen?</string>
-    <string name="s2fix_offroad_confirm_text">Op de openbare weg is 37\u00A0km/u niet toegestaan. YABA verstuurt het alleen zodat je ziet of de S2 het aanneemt. Laat de fiets op de standaard staan en zet je regio meteen daarna terug.</string>
+    <string name="s2fix_offroad_confirm_text">YABA verstuurt 37\u00A0km/u alleen zodat je ziet of de S2 het aanneemt. Laat de fiets op de standaard staan en zet je regio meteen daarna terug.</string>
     <string name="s2fix_offroad_confirm_send">Versturen</string>
     <string name="s2fix_offroad_confirm_cancel">Annuleren</string>
     <string name="s2fix_garage_switch_title">Overstappen op %1$s?</string>

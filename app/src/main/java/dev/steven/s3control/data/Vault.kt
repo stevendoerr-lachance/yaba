@@ -17,6 +17,15 @@ import javax.crypto.spec.GCMParameterSpec
 /** The vault blob exists but cannot be read right now (Keystore hiccup). Nothing must be saved over it. */
 class VaultUnavailableException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
+/** What [AccountRepository] needs of the [Vault]; a test hands in its own. */
+interface VaultStore {
+    /** The stored contents; throws [VaultUnavailableException] while they cannot be read, and may be called again then. */
+    fun load(): Vault.Contents
+
+    /** Applies the transform to the last good contents and stores the result; throws instead of writing over an unreadable vault. */
+    fun update(transform: (Vault.Contents) -> Vault.Contents): Vault.Contents
+}
+
 /**
  * Bike keys and the API session, encrypted with an AES-GCM key that never leaves
  * the Android Keystore. The VanMoof password itself is never stored.
@@ -25,7 +34,7 @@ class VaultUnavailableException(message: String, cause: Throwable? = null) : Exc
  * [VaultUnavailableException]; a blob that is permanently unreadable (wrong tag, key gone) is
  * copied to "blob.unreadable" before the vault starts over.
  */
-class Vault(context: Context) {
+class Vault(context: Context) : VaultStore {
     private val prefs = context.getSharedPreferences("vault", Context.MODE_PRIVATE)
     @Volatile private var cached: Contents? = null
 
@@ -36,7 +45,7 @@ class Vault(context: Context) {
     )
 
     @Synchronized
-    fun load(): Contents {
+    override fun load(): Contents {
         cached?.let { return it }
         val blob = prefs.getString(KEY_BLOB, null) ?: return Contents().also { cached = it }
         var lastError: Exception? = null
@@ -81,7 +90,7 @@ class Vault(context: Context) {
     }
 
     /** Applies [transform] to the last good contents; throws instead of writing over an unreadable vault. */
-    fun update(transform: (Contents) -> Contents): Contents = synchronized(this) {
+    override fun update(transform: (Contents) -> Contents): Contents = synchronized(this) {
         transform(load()).also { save(it) }
     }
 

@@ -22,6 +22,7 @@
     <string name="logview_ride_share_title">Поделиться записью поездки</string>
     <string name="logview_ride_live">Этот файл сейчас записывается. YABA перечитывает его каждые %1$d секунд.</string>
     <string name="logview_ride_partial">Последняя строка была обрезана при записи и не показана.</string>
+    <string name="logview_ride_no_stop">Запись обрывается %1$s, хотя её не останавливали: YABA была закрыта, пока шла запись поездок (системой Android, экономией заряда или из-за сбоя). Конец пришёл от телефона, а не от велосипеда.</string>
     <plurals name="logview_ride_skipped">
         <item quantity="one">%d строка не относится к записи поездки и не показана.</item>
         <item quantity="few">%d строки не относятся к записи поездки и не показаны.</item>

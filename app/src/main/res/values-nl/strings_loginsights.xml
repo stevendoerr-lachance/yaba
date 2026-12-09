@@ -43,6 +43,10 @@
         <item quantity="other">Samengevoegd uit %d uitlezingen</item>
     </plurals>
     <string name="loginsights_archive_span">Van %1$s tot %2$s, volgens de klok van de fiets</string>
+    <plurals name="loginsights_archive_clock_unset">
+        <item quantity="one">%d regel is van voordat de klok van de fiets gezet was. Hij heeft geen datum, dus ritten en tijden laten hem weg.</item>
+        <item quantity="other">%d regels zijn van voordat de klok van de fiets gezet was. Ze hebben geen datum, dus ritten en tijden laten ze weg.</item>
+    </plurals>
     <string name="loginsights_archive_empty">Op deze telefoon is nog geen meetregel bewaard.</string>
     <string name="loginsights_archive_hint">Elke uitlezing blijft op de telefoon. YABA voegt ze samen, zodat ook ritten bewaard blijven die de fiets in zijn geheugen van 128 KB al heeft overschreven.</string>
     <string name="loginsights_archive_read">Logboek nu uitlezen</string>
@@ -135,15 +139,21 @@
         <item quantity="one">De shifter vond %d keer zijn positie niet. Laat de schakeling nakijken.</item>
         <item quantity="other">De shifter vond %d keer zijn positie niet. Laat de schakeling nakijken.</item>
     </plurals>
+    <plurals name="loginsights_shift_window">
+        <item quantity="one">Geteld over de laatste %1$d dag van het logboek, sinds %2$s. De regels hieronder gaan verder terug.</item>
+        <item quantity="other">Geteld over de laatste %1$d dagen van het logboek, sinds %2$s. De regels hieronder gaan verder terug.</item>
+    </plurals>
     <string name="loginsights_shift_retries">Schakelherhalingen</string>
     <string name="loginsights_shift_retries_hint">Een versnelling kwam niet bij de eerste poging aan.</string>
     <string name="loginsights_shift_per_hour">%s per rijuur</string>
     <string name="loginsights_shift_position">Positiefouten</string>
     <string name="loginsights_shift_position_hint">De shifter vond zijn positie niet.</string>
+    <string name="loginsights_shift_last_position">Laatst op %s</string>
     <string name="loginsights_shift_off">Shifter uitgeschakeld</string>
     <string name="loginsights_shift_off_hint">Meestal het gewone uitschakelen na een rustpauze.</string>
     <string name="loginsights_shift_zero">Nulpuntkalibraties</string>
     <string name="loginsights_shift_zero_hint">De shifter zoekt zijn nulpunt, meestal na het inschakelen.</string>
+    <string name="loginsights_shift_total">Heel het bewaarde logboek: schakelherhalingen %1$d, positiefouten %2$d.</string>
     <string name="loginsights_shift_by_gear">Herhalingen per versnelling</string>
     <string name="loginsights_shift_gear">Versnelling\u00A0%d</string>
     <string name="loginsights_shift_by_gear_cd">Herhalingen per versnelling. Versnelling\u00A01: %1$d, versnelling\u00A02: %2$d, versnelling\u00A03: %3$d, versnelling\u00A04: %4$d.</string>

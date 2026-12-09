@@ -72,6 +72,26 @@ object BikeLogParser {
 
     data class DeepSleepEvent(val epoch: Long, val soc: Int?, val wakeups: Int?)
 
+    enum class SoundLogKind { PLAYED, BLE_TRIGGER, AUDIO_STOPPED }
+
+    /**
+     * Mainware sound & Apple Find My log line (`audiotask` / `states.c`):
+     *  - `"SOUND_S<0-9A-V> vol <d>"` (sometimes preceded by an inner `"DD/HH:MM:SS "` timestamp),
+     *    where `0..9` -> `'0'..'9'` and `10..31` -> `'A'..'V'` (`0x05` = `SOUND_S5`, `0x0A` = `SOUND_SA`,
+     *    `0x0E` = `SOUND_SE`, `0x18` = `SOUND_SO`, `0x1B..0x1E` = `SOUND_SR..SOUND_SU` Apple Find My).
+     *  - `"CMD_BLE_SOUND_PLAY"` and `"CMD_AUDIO_STOPPED"`.
+     */
+    data class SoundEvent(
+        val epoch: Long,
+        val kind: SoundLogKind,
+        val soundId: Int?,
+        val volume: Int?,
+        val raw: String,
+    ) {
+        val isAlarm: Boolean get() = soundId in ALARM_SOUND_IDS
+        val isFindMy: Boolean get() = soundId in FIND_MY_SOUND_IDS
+    }
+
     data class ParsedLog(
         val telemetry: List<Telemetry>,
         val derate: List<DerateEvent>,
@@ -84,13 +104,19 @@ object BikeLogParser {
         val boots: List<Long>,
         /** Lines that matched no known shape (kept verbatim for the raw view). */
         val unparsed: List<String>,
+        val sounds: List<SoundEvent> = emptyList(),
     ) {
         /** Only the plausible telemetry rows (battery present), oldest first. */
         val validTelemetry: List<Telemetry> get() = telemetry.filter { it.valid }
 
+        /** Stamped lines that were read into one of the lists (every one but [unparsed]). */
+        val entries: Int
+            get() = telemetry.size + derate.size + shifter.size + wake.size + deepSleep.size + motorErrors.size +
+                selfTests.size + boots.size + sounds.size
+
         val span: LongRange?
             get() {
-                val all = telemetry.map { it.epoch } + derate.map { it.epoch } + wake.map { it.epoch }
+                val all = telemetry.map { it.epoch } + derate.map { it.epoch } + wake.map { it.epoch } + sounds.map { it.epoch }
                 val min = all.minOrNull() ?: return null
                 return min..(all.maxOrNull() ?: min)
             }
@@ -107,6 +133,18 @@ object BikeLogParser {
     private val WAKE_REASON = Regex("""Wake Reason: (.+)""")
     private val WAKE_COUNTER = Regex("""Wake counter (\d+) of (\d+), type (\d+)""")
     private val DEEP_SLEEP = Regex("""BleDeepSleep soc (-?\d+) wakeups (\d+)""")
+    private val INNER_STAMP = Regex("""^\d{2}/\d{2}:\d{2}:\d{2}\s+""")
+    private val SOUND_PLAY = Regex("""^SOUND_S([0-9A-Za-z])\s+vol\s+(-?\d+)""")
+    private val ALARM_SOUND_IDS = setOf(0x0E, 0x0F, 0x1A)
+    private val FIND_MY_SOUND_IDS = setOf(0x05, 0x1B, 0x1C, 0x1D, 0x1E)
+
+    /** Decodes mainware's base-36 `SOUND_S<c>` character (`'0'..'9'` -> `0..9`, `'A'..'V'` -> `10..31`). */
+    fun decodeSoundCode(ch: Char): Int? = when (ch) {
+        in '0'..'9' -> ch - '0'
+        in 'A'..'V' -> 10 + (ch - 'A')
+        in 'a'..'v' -> 10 + (ch - 'a')
+        else -> null
+    }
 
     fun parse(text: String): ParsedLog {
         val telemetry = ArrayList<Telemetry>()
@@ -118,6 +156,7 @@ object BikeLogParser {
         val selfTests = ArrayList<SelfTestEvent>()
         val boots = ArrayList<Long>()
         val unparsed = ArrayList<String>()
+        val sounds = ArrayList<SoundEvent>()
 
         for (rawLine in text.split('\n')) {
             val line = rawLine.trim('\r', ' ', '\u0000', '￿')
@@ -180,10 +219,29 @@ object BikeLogParser {
                 }
                 msg.startsWith("Diag ok") -> selfTests.add(SelfTestEvent(epoch, true))
                 msg.startsWith("Diag fail") -> selfTests.add(SelfTestEvent(epoch, false))
-                else -> unparsed.add(line)
+                else -> {
+                    val clean = INNER_STAMP.find(msg)?.let { msg.substring(it.range.last + 1) } ?: msg
+                    val sm = SOUND_PLAY.find(clean)
+                    when {
+                        sm != null -> {
+                            val id = decodeSoundCode(sm.groupValues[1][0])
+                            val vol = sm.groupValues[2].toIntOrNull()
+                            if (id != null) {
+                                sounds.add(SoundEvent(epoch, SoundLogKind.PLAYED, id, vol, clean))
+                            } else {
+                                unparsed.add(line)
+                            }
+                        }
+                        clean.startsWith("CMD_BLE_SOUND_PLAY") ->
+                            sounds.add(SoundEvent(epoch, SoundLogKind.BLE_TRIGGER, null, null, clean))
+                        clean.startsWith("CMD_AUDIO_STOPPED") ->
+                            sounds.add(SoundEvent(epoch, SoundLogKind.AUDIO_STOPPED, null, null, clean))
+                        else -> unparsed.add(line)
+                    }
+                }
             }
         }
-        return ParsedLog(telemetry, derate, shifter, wake, deepSleep, motorErrors, selfTests, boots, unparsed)
+        return ParsedLog(telemetry, derate, shifter, wake, deepSleep, motorErrors, selfTests, boots, unparsed, sounds)
     }
 
     private fun parseTelemetry(epoch: Long, body: String): Telemetry {

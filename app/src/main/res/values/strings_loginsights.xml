@@ -46,6 +46,10 @@
         <item quantity="other">Merged from %d downloads</item>
     </plurals>
     <string name="loginsights_archive_span">From %1$s to %2$s, by the bike’s clock</string>
+    <plurals name="loginsights_archive_clock_unset">
+        <item quantity="one">%d entry is from before the bike’s clock was set. It has no date, so rides and times leave it out.</item>
+        <item quantity="other">%d entries are from before the bike’s clock was set. They have no date, so rides and times leave them out.</item>
+    </plurals>
     <string name="loginsights_archive_empty">No measurement line is saved on this phone yet.</string>
     <string name="loginsights_archive_hint">Every download stays on the phone. YABA merges them, so rides the bike has already overwritten in its 128 KB memory are kept.</string>
     <string name="loginsights_archive_read">Read log now</string>
@@ -142,15 +146,21 @@
         <item quantity="one">The shifter lost its position %d time. Please have the shifting checked.</item>
         <item quantity="other">The shifter lost its position %d times. Please have the shifting checked.</item>
     </plurals>
+    <plurals name="loginsights_shift_window">
+        <item quantity="one">Counted over the last %1$d day of the log, since %2$s. The entries below go back further.</item>
+        <item quantity="other">Counted over the last %1$d days of the log, since %2$s. The entries below go back further.</item>
+    </plurals>
     <string name="loginsights_shift_retries">Shift retries</string>
     <string name="loginsights_shift_retries_hint">A gear did not engage on the first attempt.</string>
     <string name="loginsights_shift_per_hour">%s per riding hour</string>
     <string name="loginsights_shift_position">Position errors</string>
     <string name="loginsights_shift_position_hint">The shifter could not find its position.</string>
+    <string name="loginsights_shift_last_position">Last on %s</string>
     <string name="loginsights_shift_off">Shifter switched off</string>
     <string name="loginsights_shift_off_hint">Usually the normal switch-off after a rest.</string>
     <string name="loginsights_shift_zero">Zero-point calibrations</string>
     <string name="loginsights_shift_zero_hint">The shifter looks for its zero point, usually after power-on.</string>
+    <string name="loginsights_shift_total">Whole saved log: retries %1$d, position errors %2$d.</string>
     <string name="loginsights_shift_by_gear">Retries by gear</string>
     <string name="loginsights_shift_gear">Gear\u00A0%d</string>
     <string name="loginsights_shift_by_gear_cd">Retries by gear. Gear\u00A01: %1$d, gear\u00A02: %2$d, gear\u00A03: %3$d, gear\u00A04: %4$d.</string>

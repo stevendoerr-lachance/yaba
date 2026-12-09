@@ -67,6 +67,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
@@ -76,6 +78,7 @@ import dev.steven.s3control.R
 import dev.steven.s3control.ble.Link
 import dev.steven.s3control.ble.Op
 import dev.steven.s3control.ui.cockpit.CockpitScreen
+import dev.steven.s3control.ui.components.BigButton
 import dev.steven.s3control.ui.components.LocalShellBle
 import dev.steven.s3control.ui.components.LocalShellBlePrompt
 import dev.steven.s3control.ui.components.LocalShellCommands
@@ -118,7 +121,11 @@ import kotlin.math.roundToInt
 @Composable
 fun AppRoot(vm: AppViewModel) {
     val vault by vm.vault.collectAsStateWithLifecycle()
+    val vaultReadError by vm.vaultReadError.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (vaultReadError != null) vm.retryVaultRead()
+    }
     // Only a connected bike's faults light the Diagnose tab; a list kept from earlier is no alarm.
     val faultsFlow = remember(vm) { vm.bikeState.map { it.isReady && it.faults.isNotEmpty() }.distinctUntilChanged() }
     val hasFaults by faultsFlow.collectAsStateWithLifecycle(
@@ -162,13 +169,15 @@ fun AppRoot(vm: AppViewModel) {
     // decided: it counts as done when it has a bike (the owner), and that is written down once. A person who removes every bike
     // later starts again with the welcome and, once a key is back, with Bluetooth access, the search and the unlock.
     val onboardingDone = settings.onboardingDone ?: hasBikes
-    LaunchedEffect(Unit) {
-        if (settings.onboardingDone == null) vm.updateSettings { it.copy(onboardingDone = hasBikes) }
+    LaunchedEffect(vaultReadError) {
+        if (vaultReadError == null && settings.onboardingDone == null) vm.updateSettings { it.copy(onboardingDone = hasBikes) }
     }
-    LaunchedEffect(hasBikes, settings.onboardingDone) {
-        if (!hasBikes && settings.onboardingDone == true) vm.updateSettings { it.copy(onboardingDone = false) }
+    LaunchedEffect(hasBikes, settings.onboardingDone, vaultReadError) {
+        if (vaultReadError == null && !hasBikes && settings.onboardingDone == true) {
+            vm.updateSettings { it.copy(onboardingDone = false) }
+        }
     }
-    val inOnboarding = !hasBikes || !onboardingDone
+    val inOnboarding = vaultReadError == null && (!hasBikes || !onboardingDone)
 
     val navigator = remember {
         Navigator(
@@ -266,6 +275,19 @@ fun AppRoot(vm: AppViewModel) {
             }
             val viewing = logView
             when {
+                vaultReadError != null && !hasBikes -> Box(
+                    Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.safeDrawing)
+                        .padding(horizontal = if (wide) S3.l else S3.gutter, vertical = S3.xl),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(Modifier.widthIn(max = 440.dp).fillMaxWidth()) {
+                        Text(stringResource(R.string.core_vault_unreadable), style = S3.type.body, color = S3.colors.paint)
+                        Spacer(Modifier.height(S3.l))
+                        BigButton(stringResource(R.string.core_server_retry), onClick = { vm.retryVaultRead() })
+                    }
+                }
                 inOnboarding -> Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                     WelcomeScreen(vm, wide, layoutInfo, readiness, onboardingDone, Modifier.fillMaxSize())
                 }

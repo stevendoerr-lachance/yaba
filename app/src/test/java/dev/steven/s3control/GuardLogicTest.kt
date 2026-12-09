@@ -1053,6 +1053,33 @@ class GuardLogicTest {
         assertEquals(A + 1_000, s.lastSirenAt)
     }
 
+    @Test
+    fun silenceWhileRollingStopsOnlyTheSirenAndReArmsOnceParked() {
+        val r = watching()
+        r.see(snap(A + 1_000, defence = 3, speed = 18))
+        val s = r.feed(GuardInput.Silence(A + 2_000))
+        assertEquals(listOf(GuardAction.RunRearm(owner = true, silenceOnly = true)), s.rearms())
+        val afterSilence = r.feed(done(A + 2_800, SequenceKind.REARM, rb(0, lock = 0, writes = 1)))
+        // Still rolling at 18 km/h: no automatic lock or re-arm yet.
+        assertTrue(afterSilence.none { it is GuardAction.RunRearm || it == GuardAction.RunRelock })
+        assertTrue(r.m.lockOwed)
+        assertTrue(r.m.needRearm)
+        // Once the bike stops rolling, automatic() puts the lock back and re-arms.
+        val stopped = r.see(snap(A + 8_000, defence = 0, lock = LockState.UNLOCKED, speed = 0))
+        assertTrue(GuardAction.RunRelock in stopped)
+    }
+
+    @Test
+    fun retryWatchWhileRollingDefersUntilParked() {
+        val r = armed(ArmOutcome.UNCONFIRMED)
+        r.see(snap(A, defence = 1, speed = 15))
+        val retry = r.feed(GuardInput.RetryWatch(A + 500))
+        assertTrue("must not lock a moving bike", retry.rearms().isEmpty())
+        assertTrue(r.m.needRearm)
+        val parked = r.see(snap(A + 2_000, defence = 1, speed = 0))
+        assertEquals(listOf(GuardAction.RunRearm(owner = false)), parked.rearms())
+    }
+
     private companion object {
         const val T0 = 1_000_000_000L
 

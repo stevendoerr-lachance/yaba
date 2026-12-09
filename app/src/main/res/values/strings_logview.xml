@@ -24,6 +24,7 @@
     <string name="logview_ride_share_title">Share ride log</string>
     <string name="logview_ride_live">This file is being written right now. YABA reads it again every %1$d seconds.</string>
     <string name="logview_ride_partial">The last line was cut off while being written and is left out.</string>
+    <string name="logview_ride_no_stop">The recording breaks off %1$s without being stopped: YABA was closed while the ride logger ran (by Android, a battery saver or a crash). The end came from the phone, not from the bike.</string>
     <plurals name="logview_ride_skipped">
         <item quantity="one">%d line is not part of a ride log and is left out.</item>
         <item quantity="other">%d lines are not part of a ride log and are left out.</item>

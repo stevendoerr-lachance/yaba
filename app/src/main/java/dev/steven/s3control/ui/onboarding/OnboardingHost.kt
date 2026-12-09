@@ -1,6 +1,5 @@
 package dev.steven.s3control.ui.onboarding
 
-import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -158,14 +157,15 @@ internal fun OnboardingHost(vm: AppViewModel, env: OnboardingEnv, readiness: Ble
         sideName = next?.name
     }
 
-    BackHandler(enabled = shownStep != Step.Welcome || changingKey) {
+    val hasInnerBack = (shownStep in setOf(Step.SignIn, Step.ImportChoose, Step.ImportPaste, Step.Manual)) ||
+        (shownStep == Step.Welcome && changingKey)
+    BackHandler(enabled = hasInnerBack) {
         when (shownStep) {
             Step.SignIn -> { autofill?.cancel(); toSide(null) }
             Step.ImportChoose -> toSide(null)
             Step.ImportPaste, Step.Manual -> toSide(Side.ImportChoose)
             Step.Welcome -> { changingKey = false; toSide(null) }
-            // The key is stored already: there is nothing to go back to. The app goes to the background, as it would at home.
-            Step.Permission, Step.Find, Step.Wheel, Step.Unlock -> (context as? Activity)?.moveTaskToBack(true)
+            else -> Unit
         }
     }
 
@@ -209,6 +209,7 @@ internal fun OnboardingHost(vm: AppViewModel, env: OnboardingEnv, readiness: Ble
                     vm, env, s, clock,
                     onUnlockStarted = { unlockStarted = true },
                     onDone = { celebrated = true },
+                    unlockStarted = unlockStarted,
                 )
             }
         }

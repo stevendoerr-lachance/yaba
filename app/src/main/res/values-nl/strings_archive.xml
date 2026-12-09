@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Geluidsarchief, flashdump- en S6-import, microfoonopname, geluidssets en geluidslogboek. -->
+<resources>
+    <string name="archive_title">Archief</string>
+    <string name="archive_hint">Elk geluid dat YABA verzendt, opneemt of importeert blijft op deze telefoon bewaard zonder automatisch opruimen, klaar om te beluisteren, als ZIP te delen of naar een plek te sturen.</string>
+    <string name="archive_empty">Er staan nog geen geluiden in het archief op deze telefoon. Neem de geluiden van je fiets op of importeer een VM_SOUND-, WAV-, S6-audiopakket of flashdump.</string>
+    <plurals name="archive_summary_count">
+        <item quantity="one">%1$d\u00A0geluid · %2$s</item>
+        <item quantity="other">%1$d\u00A0geluiden · %2$s</item>
+    </plurals>
+    <string name="archive_size_kb">%1$d\u00A0kB</string>
+    <string name="archive_size_mb">%1$s\u00A0MB</string>
+
+    <string name="archive_kind_recorded">Microfoonopname</string>
+    <string name="archive_kind_dump">Origineel uit flashdump</string>
+    <string name="archive_kind_s6">VanMoof\u00A0S6</string>
+    <string name="archive_kind_cc0">Geluidsset</string>
+    <string name="archive_kind_sent">Verzonden</string>
+    <string name="archive_kind_imported">Geïmporteerd</string>
+    <string name="archive_row_meta">%1$s · %2$s</string>
+    <string name="archive_send_action">Verzenden</string>
+    <string name="archive_delete_action">Verwijderen</string>
+    <string name="archive_send_sheet_title">Doel op de fiets voor “%1$s”</string>
+    <string name="archive_send_bell_slot">Beltoon (vervangt “%1$s”)</string>
+    <string name="archive_more">Meer geluiden tonen</string>
+
+    <!-- Import & ZIP-back-up -->
+    <string name="archive_import_button">Bestand of flashdump importeren</string>
+    <string name="archive_import_hint">Leest VM_SOUND, WAV, S6-audiopakketten, ZIP-back-ups en 64\u00A0MB SPI-flashdumps. Een flashdump wordt nooit gekopieerd en sleutelgebieden worden niet gelezen.</string>
+    <string name="archive_export_zip">Archief als ZIP delen</string>
+    <string name="archive_save_zip">ZIP opslaan</string>
+    <string name="archive_export_subject">YABA Geluidsarchief</string>
+    <plurals name="archive_imported_ok">
+        <item quantity="one">%1$d\u00A0geluid toegevoegd aan het archief.</item>
+        <item quantity="other">%1$d\u00A0geluiden toegevoegd aan het archief.</item>
+    </plurals>
+    <plurals name="archive_imported_dump">
+        <item quantity="one">%1$d\u00A0fabrieksgeluid uit de flashdump gelezen.</item>
+        <item quantity="other">%1$d\u00A0fabrieksgeluiden uit de flashdump gelezen.</item>
+    </plurals>
+    <plurals name="archive_imported_s6">
+        <item quantity="one">%1$d\u00A0geluid uit het S6-audiopakket geïmporteerd.</item>
+        <item quantity="other">%1$d\u00A0geluiden uit het S6-audiopakket geïmporteerd.</item>
+    </plurals>
+    <string name="archive_import_failed">Er zijn geen leesbare fietsgeluiden gevonden in dit bestand.</string>
+    <string name="archive_saved_zip_ok">Archief opgeslagen als ZIP.</string>
+
+    <!-- Microfoonopname -->
+    <string name="archive_run_title">Geluiden van de fiets opnemen</string>
+    <string name="archive_run_hint">Bij stilstand speelt YABA de dagelijkse signalen één voor één af en neemt ze op met de microfoon van je telefoon. Alarmen en Apple Find\u00A0My-tonen worden nooit automatisch afgespeeld.</string>
+    <string name="archive_run_include_loud">Ook de 6 luide bellen en claxons opnemen</string>
+    <plurals name="archive_run_start">
+        <item quantity="one">%1$d\u00A0geluid opnemen</item>
+        <item quantity="other">%1$d\u00A0geluiden opnemen</item>
+    </plurals>
+    <string name="archive_run_stop">Opname stoppen</string>
+    <string name="archive_run_progress">Neemt “%1$s” op (%2$d van %3$d)</string>
+    <string name="archive_run_single_progress">Neemt “%1$s” op…</string>
+    <string name="archive_run_keep_quiet">Houd je telefoon dicht bij de bovenbuis. Bij stoppen eindigt de reeks; het geluid dat al speelt klinkt op de fiets nog uit.</string>
+    <plurals name="archive_run_done">
+        <item quantity="one">%1$d\u00A0opname bewaard.</item>
+        <item quantity="other">%1$d\u00A0opnamen bewaard.</item>
+    </plurals>
+    <string name="archive_run_done_notes">%1$d\u00A0zonder hoorbaar signaal, %2$d\u00A0gedempt overgeslagen.</string>
+    <string name="archive_run_disturbed">Opname gestopt omdat de fiets bewoog of een knop werd ingedrukt. Voltooide opnamen zijn bewaard.</string>
+    <string name="archive_run_tube_cd">Geluidsopname %1$d van %2$d</string>
+    <string name="archive_mic_perm_allow">Microfoon toestaan</string>
+    <string name="archive_mic_perm_settings">Microfoon toestaan in app-instellingen</string>
+    <string name="archive_mic_perm_hint">YABA heeft toegang tot de microfoon nodig om de luidspreker van je fiets op te nemen. Er wordt alleen geluisterd terwijl je een opname start.</string>
+
+    <!-- Overschrijfbeveiliging, Find My bij stilstand & zelfherstel -->
+    <string name="archive_record_first_action">Eerst opnemen</string>
+    <string name="archive_bell_confirm_title">Huidige beltoon overschrijven</string>
+    <string name="archive_bell_confirm_text">YABA heeft nog geen opname van het geluid dat nu op “%1$s” staat. Je kunt het nu eerst met de microfoon opnemen voordat het nieuwe bestand wordt verzonden.</string>
+    <string name="archive_findmy_standstill">De zoektoon zet de fiets vijf seconden in de Find\u00A0My-status en kan alleen bij stilstand worden afgespeeld.</string>
+    <string name="archive_fmn_tiers_note">Op een S3 met Apple Find\u00A0My gebruikt de firmware de Find\u00A0My-tonen ook voor koppelen, in- en uitschakelen (2× aan-uitknop terwijl ontgrendeld) en ontkoppelen (5× aan-uitknop).</string>
+    <string name="archive_heal_bell_title">Eigen beltoon onvolledig</string>
+    <string name="archive_heal_bell_text">De laatste overdracht van “%1$s” werd afgebroken. YABA heeft je stuurbel tijdelijk op Ding-Dong gezet zodat hij hoorbaar blijft.</string>
+    <string name="archive_heal_bell_action">“%1$s” opnieuw verzenden</string>
+
+    <!-- Geluidssets -->
+    <string name="archive_sets_title">Geluidssets</string>
+    <string name="archive_sets_hint">Vijf op elkaar afgestemde tonen voor bel, sluiten, openen, starten en uitschakelen in één reeks. Elk bestand wordt eerst in het archief bewaard.</string>
+    <string name="archive_set_crystal_name">Kristal</string>
+    <string name="archive_set_crystal_desc">Heldere harmonische belklanken</string>
+    <string name="archive_set_analog_name">Analoog</string>
+    <string name="archive_set_analog_desc">Warme studio-impulsen</string>
+    <string name="archive_set_gracht_name">Gracht</string>
+    <string name="archive_set_gracht_desc">Klassieke messing fietsbel met boventonen</string>
+    <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
+    <string name="archive_set_s6_desc">Samengesteld uit je geïmporteerde S6-geluiden</string>
+    <string name="archive_set_send">Set verzenden</string>
+    <string name="archive_set_sending">Verzendt %1$s: “%2$s” (%3$d/%4$d, %5$d%%)</string>
+    <string name="archive_set_done">Geluidsset “%1$s” (%2$d\u00A0geluiden) overgedragen.</string>
+    <string name="archive_set_failed">Geluidsset “%1$s” stopte na %2$d van %3$d\u00A0geluiden.</string>
+
+    <!-- Geluids- en Find My-geschiedenis in logboek -->
+    <string name="archive_log_title">Geluiden &amp; Find\u00A0My in logboek</string>
+    <string name="archive_log_intro">De fiets registreert elk afgespeeld geluid met zijn volumeniveau, inclusief alarmen en Apple Find\u00A0My-signalen tijdens het parkeren.</string>
+    <string name="archive_log_none">Er staan nog geen geluidsgebeurtenissen in het opgeslagen logboek.</string>
+    <string name="archive_log_vol">niveau\u00A0%1$d</string>
+    <string name="archive_log_ble_play">Geactiveerd via Bluetooth</string>
+    <string name="archive_log_stopped">Geluidsuitvoer gestopt</string>
+    <string name="archive_log_tag_alarm">Alarm</string>
+    <string name="archive_log_tag_findmy">Apple Find\u00A0My</string>
+    <string name="archive_log_fmn_pair">Find\u00A0My gekoppeld</string>
+    <string name="archive_log_fmn_off">Find\u00A0My uitgeschakeld</string>
+    <string name="archive_log_fmn_on">Find\u00A0My ingeschakeld</string>
+    <string name="archive_log_fmn_locate">Find\u00A0My luide zoektoon</string>
+    <plurals name="archive_log_summary">
+        <item quantity="one">%1$d\u00A0geluid geregistreerd</item>
+        <item quantity="other">%1$d\u00A0geluiden geregistreerd</item>
+    </plurals>
+    <plurals name="archive_log_summary_alarms">
+        <item quantity="one">%1$d\u00A0alarm</item>
+        <item quantity="other">%1$d\u00A0alarmen</item>
+    </plurals>
+    <plurals name="archive_log_summary_findmy">
+        <item quantity="one">%1$d\u00A0Find\u00A0My-signaal</item>
+        <item quantity="other">%1$d\u00A0Find\u00A0My-signalen</item>
+    </plurals>
+</resources>

@@ -21,10 +21,10 @@
     <string name="s2fix_offroad_hint">Показывает, принимает ли S2 регион 2. Только когда велосипед на подставке, и сразу после этого верни свой регион.</string>
     <string name="s2fix_offroad_reports">Велосипед сообщает %1$d\u00A0км/ч.</string>
     <string name="s2fix_offroad_send">Проверить 37\u00A0км/ч</string>
-    <string name="s2fix_offroad_back">Вернуть 25\u00A0км/ч</string>
+    <string name="s2fix_offroad_back">Вернуть %1$d\u00A0км/ч</string>
     <string name="s2fix_offroad_standstill">Только на месте.</string>
     <string name="s2fix_offroad_confirm_title">Отправить 37\u00A0км/ч?</string>
-    <string name="s2fix_offroad_confirm_text">На дорогах общего пользования 37\u00A0км/ч запрещены. YABA отправляет это значение только для того, чтобы ты увидел, принимает ли его S2. Оставь велосипед на подставке и сразу после этого верни свой регион.</string>
+    <string name="s2fix_offroad_confirm_text">YABA отправляет значение 37\u00A0км/ч только для того, чтобы ты увидел, принимает ли его S2. Оставь велосипед на подставке и сразу после этого верни свой регион.</string>
     <string name="s2fix_offroad_confirm_send">Отправить</string>
     <string name="s2fix_offroad_confirm_cancel">Отмена</string>
     <string name="s2fix_garage_switch_title">Переключить на %1$s?</string>

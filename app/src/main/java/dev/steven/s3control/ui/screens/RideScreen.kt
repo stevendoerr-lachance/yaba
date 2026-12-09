@@ -59,6 +59,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.steven.s3control.AppViewModel
 import dev.steven.s3control.R
+import dev.steven.s3control.audio.ClipJob
+import dev.steven.s3control.audio.ClipJobs
+import dev.steven.s3control.audio.SoundSetJob
 import dev.steven.s3control.ble.AlarmStage
 import dev.steven.s3control.ble.BikeFamily
 import dev.steven.s3control.ble.BikeState
@@ -70,6 +73,7 @@ import dev.steven.s3control.ble.LightMode
 import dev.steven.s3control.ble.Link
 import dev.steven.s3control.ble.LockState
 import dev.steven.s3control.ble.Op
+import dev.steven.s3control.ble.SoundRunState
 import dev.steven.s3control.ble.SpeedLimit
 import dev.steven.s3control.ble.SpeedPlus
 import dev.steven.s3control.ble.SpeedPlusView
@@ -122,6 +126,7 @@ import dev.steven.s3control.ui.components.rememberHaptics
 import dev.steven.s3control.ui.components.rememberOutburstStage
 import dev.steven.s3control.ui.components.rememberReducedMotion
 import dev.steven.s3control.ui.components.skipOnTouch
+import dev.steven.s3control.ui.components.soundRunTubeFrame
 import dev.steven.s3control.ui.theme.LocalS3Palette
 import dev.steven.s3control.ui.theme.S3
 import dev.steven.s3control.ui.theme.S3Palette
@@ -207,20 +212,28 @@ internal fun BikeHeroPanel(
     // The Wache owns the bike while it is active (the guard design 7.2 to 7.4): tube, header and lever are its. S3 only.
     val guardState by vm.guardState.collectAsStateWithLifecycle()
     val guard = guardState.takeIf { it.active && FamilyGate.guard(gate) }
+    val soundRunState by vm.soundRunState.collectAsStateWithLifecycle()
+    val activeSoundRun = soundRunState.takeIf { it.running }
+    val clipJob by ClipJobs.job.collectAsStateWithLifecycle()
+    val setJob by ClipJobs.setJob.collectAsStateWithLifecycle()
+    val clipUpload = (clipJob as? ClipJob.Sending)?.progress ?: (setJob as? SoundSetJob.Running)?.stepProgress
 
     // The top tube shows the state; now and then it calls out a Dutch word first (see rememberHeroMoments).
     val res = LocalContext.current.resources
     val config = LocalConfiguration.current
-    val view = remember(s.link, s.speedKmh, s.charging, s.battery, s.faults, s.lock, s.upload, s.busy, bleReady, config, guard?.phase) {
-        tubeView(s, bleReady, res, guard?.phase)
+    val view = remember(
+        s.link, s.speedKmh, s.charging, s.battery, s.faults, s.lock, s.upload, s.busy,
+        bleReady, config, guard?.phase, activeSoundRun, clipUpload,
+    ) {
+        tubeView(s, bleReady, res, guard?.phase, activeSoundRun, clipUpload)
     }
     val unlockClock = remember { UnlockClock() }
-    // Theft is a serious moment: while the Wache is active the tube calls nothing out and the bike is never "not found".
-    val moments = rememberHeroMoments(vm, s, view, bike, bleReady, unlockClock, suppressed = guard != null)
+    // Theft is a serious moment: while the Wache or a live mic recording is active the tube calls nothing out.
+    val moments = rememberHeroMoments(vm, s, view, bike, bleReady, unlockClock, suppressed = guard != null || activeSoundRun != null)
     // After more than 12 seconds without an answer the tube settles on the Bluetooth glyph: "?" for a bike that
     // is simply not found, the search word when the VanMoof app probably holds the connection.
     val shown = if (moments.notFound) notFoundView(res, moments.vanMoofApp, view) else view
-    val stage = rememberOutburstStage(calm = shown.frame, cue = moments.cue, blocked = !bleReady || guard != null)
+    val stage = rememberOutburstStage(calm = shown.frame, cue = moments.cue, blocked = !bleReady || guard != null || activeSoundRun != null)
     GuardAlarmHaptics(guard)
     val openCockpit = rememberCockpitOpener(vm)
     val heroOffer = rememberHeroCockpitOffer(vm)
@@ -232,6 +245,27 @@ internal fun BikeHeroPanel(
     DisposableEffect(ready) {
         if (ready) lastReadyAt = System.currentTimeMillis()
         onDispose { if (ready) lastReadyAt = System.currentTimeMillis() }
+    }
+
+    // Shipping-mode warning outside the cockpit (BRAND Block 7): two reject pulses 300 ms apart, short message while
+    // moving, full recovery guidance after stopping until a healthy non-shipping connection returns.
+    val haptics = dev.steven.s3control.ui.components.rememberHaptics()
+    val reducedMotion = dev.steven.s3control.ui.components.rememberReducedMotion()
+    var shippingAtMillis by rememberSaveable { mutableLongStateOf(0L) }
+    LaunchedEffect(s.shippingImminent) {
+        if (s.shippingImminent) {
+            if (shippingAtMillis == 0L) shippingAtMillis = System.currentTimeMillis()
+            if (!reducedMotion) {
+                haptics.reject()
+                kotlinx.coroutines.delay(300)
+                haptics.reject()
+            }
+        }
+    }
+    LaunchedEffect(s.isReady, s.shippingImminent, s.status) {
+        if (s.isReady && !s.shippingImminent && s.status != BikeStatus.SHIPPING && s.status != null) {
+            shippingAtMillis = 0L
+        }
     }
 
     // Faults count only from a bike that is connected; a list kept from earlier is one quiet line.
@@ -267,6 +301,24 @@ internal fun BikeHeroPanel(
 
         Spacer(Modifier.height(S3.l))
         HeroTube(shown, stage, lightsOn = s.light == LightMode.ON)
+
+        if (s.shippingImminent || (shippingAtMillis > 0L && (!s.isReady || s.status == BikeStatus.SHIPPING))) {
+            Spacer(Modifier.height(S3.l))
+            if (s.shippingImminent && s.moving) {
+                ShellNotice(
+                    title = stringResource(R.string.shell_ride_shipping_title),
+                    text = stringResource(R.string.shell_ride_shipping_text),
+                )
+            } else {
+                val atText = remember(shippingAtMillis, config) {
+                    java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(shippingAtMillis))
+                }
+                ShellNotice(
+                    title = stringResource(R.string.shell_ride_shipping_after_title),
+                    text = stringResource(R.string.shell_ride_shipping_after_text, atText),
+                )
+            }
+        }
 
         // What it takes to get connected stands right under the tube, with its one action.
         when {
@@ -683,7 +735,14 @@ internal fun guardArmedFrame(word: String): MatrixFrame =
  * The matrix shows at most 40 columns (5 per letter, 3 for I and 1, 1 between), so every frame
  * here fits without a marquee: short words from the matrix_ resources, glyphs and numbers.
  */
-private fun tubeView(s: BikeState, bleReady: Boolean, res: Resources, guardPhase: GuardPhase? = null): RideTubeView {
+private fun tubeView(
+    s: BikeState,
+    bleReady: Boolean,
+    res: Resources,
+    guardPhase: GuardPhase? = null,
+    soundRun: SoundRunState? = null,
+    clipUpload: Float? = null,
+): RideTubeView {
     val battery = s.battery
     val percent = if (battery != null) "$battery%" else "--%"
     if (!bleReady && s.link != Link.READY) {
@@ -698,7 +757,7 @@ private fun tubeView(s: BikeState, bleReady: Boolean, res: Resources, guardPhase
         Link.READY -> {
             val speed = s.speedKmh ?: 0
             val faults = s.faults
-            val upload = s.upload?.takeIf { Op.UPLOAD in s.busy }
+            val upload = s.upload?.takeIf { Op.UPLOAD in s.busy } ?: clipUpload
             when {
                 speed >= 1 -> speedView(speed, res)
                 // A sound on its way to the bike: the bell and how far it is (29 columns move at most 29 times).
@@ -710,6 +769,16 @@ private fun tubeView(s: BikeState, bleReady: Boolean, res: Resources, guardPhase
                         res.getString(R.string.shell_tube_upload_cd, (fraction * 100).roundToInt()),
                     )
                 }
+                // A live microphone recording run on the parked bike: bell + 24-col level meter + 7-col progress bar (40 cols).
+                soundRun != null && soundRun.running -> RideTubeView(
+                    soundRunTubeFrame(soundRun),
+                    RideTubeTone.LED,
+                    res.getString(
+                        R.string.archive_run_tube_cd,
+                        (soundRun.currentIndex + 1).coerceAtLeast(1),
+                        soundRun.totalPlanned.coerceAtLeast(1),
+                    ),
+                )
                 s.charging == true -> RideTubeView(
                     MatrixFrame.text("${MatrixFont.BOLT} $percent"),
                     RideTubeTone.LED,

@@ -4,7 +4,9 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,7 +25,9 @@ import dev.steven.s3control.R
 import dev.steven.s3control.ble.BikeState
 import dev.steven.s3control.ble.LockState
 import dev.steven.s3control.ble.Op
+import dev.steven.s3control.ui.FamilyGate
 import dev.steven.s3control.ui.components.BigButton
+import dev.steven.s3control.ui.components.Hint
 import dev.steven.s3control.ui.components.MatrixFont
 import dev.steven.s3control.ui.components.MatrixFrame
 import dev.steven.s3control.ui.components.Moment
@@ -62,6 +66,7 @@ internal fun UnlockStep(
     clock: UnlockClock,
     onUnlockStarted: () -> Unit,
     onDone: () -> Unit,
+    unlockStarted: Boolean = false,
 ) {
     val feedback = rememberBikeFeedback(vm)
     val moments = rememberUnlockMoments(s, clock)
@@ -77,6 +82,7 @@ internal fun UnlockStep(
             feedback.run("unlock", Op.UNLOCK) { vm.bike.unlock() }
         },
         onDone = onDone,
+        unlockStarted = unlockStarted,
     )
 }
 
@@ -95,8 +101,9 @@ internal fun UnlockView(
     error: String?,
     onUnlock: () -> Unit,
     onDone: () -> Unit,
+    unlockStarted: Boolean = false,
 ) {
-    val unlocked = s.isReady && s.lock == LockState.UNLOCKED && note != null
+    val unlocked = s.isReady && s.lock == LockState.UNLOCKED && (note != null || unlockStarted)
 
     var waitOver by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -157,10 +164,13 @@ internal fun UnlockView(
             modifier = Modifier.coverUntilSentence(stage, Moment.Relief).writtenIn { sentence.value },
             strongModifier = Modifier.writtenIn { ride.value },
         )
+    } else if (unlocked) {
+        BodySpec(stringResource(if (FamilyGate.rollToUnlock(s)) R.string.s2ui_lock_by_foot else R.string.onb_unlock_text))
     } else {
         BodySpec(stringResource(R.string.onb_unlock_text))
     }
 
+    val showRollHint = !unlocked && error == null && FamilyGate.rollToUnlock(s) && s.lock == LockState.LOCKED
     val spec = FrameSpec(
         paneTitle = title,
         title = TitleSpec(title),
@@ -182,6 +192,10 @@ internal fun UnlockView(
                     lockedAccent = S3.colors.led,
                     onProgress = { slide = it },
                 )
+                if (showRollHint) {
+                    Spacer(Modifier.height(S3.s))
+                    Hint(stringResource(R.string.s2ui_roll_to_unlock))
+                }
             }
         },
         status = { StatusLine(error) },

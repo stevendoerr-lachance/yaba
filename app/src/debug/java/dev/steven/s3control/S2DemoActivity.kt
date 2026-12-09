@@ -26,7 +26,7 @@ import kotlin.math.roundToLong
  * Every screen then shows what an S2 gets (the S2 plan A1, B6): no shifting, no sounds, no Bike-Lab, the
  * module battery, the error code in the S2 table, the S2 diagnosis entry, the cockpit with its error-code lamp.
  *
- * adb shell am start -S -n dev.steven.yaba/dev.steven.s3control.S2DemoActivity --es mode ready|riding|cockpit|offline|clear
+ * adb shell am start -S -n dev.steven.yaba.debug/dev.steven.s3control.S2DemoActivity --es mode ready|riding|cockpit|offline|clear
  *   [--ei code N] [--ez test true|false]
  * (-S stops the app first: without it a running app's task only comes to the front and the demo does not run.)
  *
@@ -43,6 +43,10 @@ class S2DemoActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val graph = (application as S3App).graph
+        if (!intent.getBooleanExtra("force", false) && graph.account.contents.value.bikes.any { it.fromAccount }) {
+            finish()
+            return
+        }
         val mode = intent.getStringExtra("mode") ?: "ready"
         val demoPrefs = getSharedPreferences("s2demo", MODE_PRIVATE)
         if (mode == "clear") {

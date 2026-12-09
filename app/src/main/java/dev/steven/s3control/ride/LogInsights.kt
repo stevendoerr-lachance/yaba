@@ -33,10 +33,18 @@ object LogInsights {
     const val SPEED_MATCH_SECONDS = 45L
     /** A wake "led to a ride" when a ride starts within this window after it. */
     const val WAKE_RIDE_WINDOW_SECONDS = 600L
-    /** Earliest epoch treated as a set clock (2017-07-14); below it the bike clock was never set. */
+    /**
+     * Earliest epoch treated as a set clock (2017-07-14); below it the bike clock was never set. Such entries cannot
+     * sit on a day or in a ride: [analyze] leaves them out and counts them ([Insights.clockUnset]).
+     */
     const val PLAUSIBLE_EPOCH = 1_500_000_000L
     /** The seek is offered only this long after the download it relies on. */
     const val SEEK_MAX_AGE_SECONDS = 600L
+    /**
+     * The shifter's verdict counts this many days back from the newest entry of the log, so one old position error
+     * (from a shifter since replaced, say) does not stay red for ever. The list keeps every entry.
+     */
+    const val SHIFT_WINDOW_DAYS = 30
 
     // --- Rides -------------------------------------------------------------------------------------
 
@@ -294,8 +302,12 @@ object LogInsights {
 
     data class ShiftEntry(val event: ShifterEvent, val speedKmh: Double?)
 
+    /**
+     * The counts, the verdict and the per-hour figure cover the window from [windowStartEpoch] on; [entries] and the
+     * totals cover the whole log.
+     */
     data class ShifterHealth(
-        /** Oldest first. */
+        /** Every entry of the log, oldest first. */
         val entries: List<ShiftEntry>,
         val retries: Int,
         val positionErrors: Int,
@@ -303,7 +315,17 @@ object LogInsights {
         val zeroCal: Int,
         /** Retries per requested gear, index 0..3 = gear 1..4. */
         val retriesByGear: List<Int>,
+        /** Riding time of the rides that start in the window. */
         val rideSeconds: Long,
+        /**
+         * [SHIFT_WINDOW_DAYS] before the newest entry of the log; null when the log holds nothing older, so the window
+         * is the whole log.
+         */
+        val windowStartEpoch: Long? = null,
+        val totalRetries: Int = retries,
+        val totalPositionErrors: Int = positionErrors,
+        /** The newest position error of the whole log. */
+        val lastPositionErrorEpoch: Long? = null,
     ) {
         val verdict: Verdict
             get() = when {
@@ -318,6 +340,14 @@ object LogInsights {
 
     fun shifterHealth(log: ParsedLog, rides: List<Ride>): ShifterHealth {
         val rows = dedupe(log.validTelemetry).sortedBy { it.epoch }
+        // The window ends at the newest entry of the log, not at the phone's today: a log read a month late still counts.
+        val newest = listOfNotNull(
+            rows.lastOrNull()?.epoch, log.shifter.maxOfOrNull { it.epoch }, log.derate.maxOfOrNull { it.epoch },
+        ).maxOrNull()
+        val from = newest?.let { it - SHIFT_WINDOW_DAYS * 86_400L }
+        val oldest = listOfNotNull(rows.firstOrNull()?.epoch, log.shifter.minOfOrNull { it.epoch }, log.derate.minOfOrNull { it.epoch }).minOrNull()
+        val windowStart = from?.takeIf { oldest != null && oldest < it }
+        val recent = if (windowStart == null) log.shifter else log.shifter.filter { it.epoch >= windowStart }
         val epochs = rows.map { it.epoch }
         fun speedNear(epoch: Long): Double? {
             if (epochs.isEmpty()) return null
@@ -327,17 +357,21 @@ object LogInsights {
             return best?.takeIf { abs(it.epoch - epoch) <= SPEED_MATCH_SECONDS }?.speedKmh
         }
         val byGear = IntArray(4)
-        log.shifter.filter { it.kind == ShifterEventKind.GEAR_RETRY }.forEach { e ->
+        recent.filter { it.kind == ShifterEventKind.GEAR_RETRY }.forEach { e ->
             e.gear?.takeIf { it in 1..4 }?.let { byGear[it - 1]++ }
         }
         return ShifterHealth(
             entries = log.shifter.map { ShiftEntry(it, speedNear(it.epoch)) },
-            retries = log.shifter.count { it.kind == ShifterEventKind.GEAR_RETRY },
-            positionErrors = log.shifter.count { it.kind == ShifterEventKind.POSITION_ERROR },
-            shifterOff = log.shifter.count { it.kind == ShifterEventKind.SHIFTER_OFF },
-            zeroCal = log.shifter.count { it.kind == ShifterEventKind.ZERO_CAL },
+            retries = recent.count { it.kind == ShifterEventKind.GEAR_RETRY },
+            positionErrors = recent.count { it.kind == ShifterEventKind.POSITION_ERROR },
+            shifterOff = recent.count { it.kind == ShifterEventKind.SHIFTER_OFF },
+            zeroCal = recent.count { it.kind == ShifterEventKind.ZERO_CAL },
             retriesByGear = byGear.toList(),
-            rideSeconds = rides.sumOf { it.durationSeconds },
+            rideSeconds = rides.filter { windowStart == null || it.startEpoch >= windowStart }.sumOf { it.durationSeconds },
+            windowStartEpoch = windowStart,
+            totalRetries = log.shifter.count { it.kind == ShifterEventKind.GEAR_RETRY },
+            totalPositionErrors = log.shifter.count { it.kind == ShifterEventKind.POSITION_ERROR },
+            lastPositionErrorEpoch = log.shifter.filter { it.kind == ShifterEventKind.POSITION_ERROR }.maxOfOrNull { it.epoch },
         )
     }
 
@@ -473,6 +507,8 @@ object LogInsights {
         val lines: Int,
         val firstEpoch: Long?,
         val lastEpoch: Long?,
+        /** Entries stamped before the bike's clock was set ([PLAUSIBLE_EPOCH]), left out of everything above. */
+        val clockUnset: Int = 0,
     ) {
         /** The newest plausible battery temperature in the log, with its time. */
         val latestBatTemp: Pair<Long, Double>?
@@ -486,17 +522,37 @@ object LogInsights {
     }
 
     fun analyze(text: String): Insights {
-        val log = BikeLogParser.parse(text)
+        val parsed = BikeLogParser.parse(text)
+        // A line from before the bike's clock was set says 1970: it cannot sit on a day, in a ride or in a window.
+        val log = withClockSet(parsed)
         val rides = rides(log)
-        val stamped = log.validTelemetry.map { it.epoch } + log.derate.map { it.epoch }
+        val stamped = log.validTelemetry.map { it.epoch } + log.derate.map { it.epoch } + log.sounds.map { it.epoch }
+        val tl = wakeTimeline(text, rides)
         return Insights(
             log = log,
             rides = rides,
-            wakes = wakeTimeline(text, rides),
+            wakes = WakeTimeline(tl.wakes.filter { it.epoch >= PLAUSIBLE_EPOCH }, tl.deepSleeps.filter { it.epoch >= PLAUSIBLE_EPOCH }),
             shifter = shifterHealth(log, rides),
             lines = text.count { it == '\n' } + if (text.isNotEmpty() && !text.endsWith('\n')) 1 else 0,
             firstEpoch = stamped.minOrNull(),
             lastEpoch = stamped.maxOrNull(),
+            clockUnset = parsed.entries - log.entries,
+        )
+    }
+
+    /** [log] without the entries stamped before the bike's clock was set. */
+    internal fun withClockSet(log: ParsedLog): ParsedLog {
+        fun ok(epoch: Long) = epoch >= PLAUSIBLE_EPOCH
+        return log.copy(
+            telemetry = log.telemetry.filter { ok(it.epoch) },
+            derate = log.derate.filter { ok(it.epoch) },
+            shifter = log.shifter.filter { ok(it.epoch) },
+            wake = log.wake.filter { ok(it.epoch) },
+            deepSleep = log.deepSleep.filter { ok(it.epoch) },
+            motorErrors = log.motorErrors.filter { ok(it.epoch) },
+            selfTests = log.selfTests.filter { ok(it.epoch) },
+            boots = log.boots.filter { ok(it) },
+            sounds = log.sounds.filter { ok(it.epoch) },
         )
     }
 

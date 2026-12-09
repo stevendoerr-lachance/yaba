@@ -172,7 +172,17 @@ private fun ShareContent(vm: AppViewModel, shares: SharesState, bikeId: Long) {
     var confirmation by remember { mutableStateOf<String?>(null) }
     var toEnd by remember { mutableStateOf<Share?>(null) }
 
-    LaunchedEffect(bikeId) { vm.loadShares() }
+    LaunchedEffect(bikeId) {
+        toEnd = null
+        vm.loadShares()
+    }
+    // Only this bike's own list (see sharesFor). When the list held is the bike before's (its slow load landed last), this bike's
+    // is loaded again; the effect reads the view model's state when it runs, so the load the bike change started is not doubled.
+    val own = sharesFor(shares.shares, bikeId)
+    LaunchedEffect(bikeId, own == null && shares.shares != null) {
+        val now = vm.shares.value
+        if (!now.loading && now.error == null && now.shares != null && sharesFor(now.shares, bikeId) == null) vm.loadShares()
+    }
 
     // The view model reports a running op via `loading`; once it settles, say what happened.
     LaunchedEffect(action, shares.loading, shares.error) {
@@ -310,7 +320,7 @@ private fun ShareContent(vm: AppViewModel, shares: SharesState, bikeId: Long) {
 
     Spacer(Modifier.height(S3.xl))
     ShareList(
-        shares = shares,
+        shares = shares.copy(shares = own),
         listError = shares.error?.takeIf { !errorAtForm },
         onEnd = { toEnd = it },
         onReload = {
@@ -347,6 +357,13 @@ private fun ShareContent(vm: AppViewModel, shares: SharesState, bikeId: Long) {
         )
     }
 }
+
+/**
+ * The invitations to show, and to end, under [bikeId]: only a list of this bike's own. The view model keeps the last list
+ * after a failed load and lets a slow load for the bike before finish, so the list it holds can be the previous bike's; that
+ * one is never shown here (an invitation is ended by its id alone, whatever bike it is for). An empty list names no bike.
+ */
+internal fun sharesFor(list: List<Share>?, bikeId: Long): List<Share>? = list?.takeIf { l -> l.all { it.bikeId == bikeId } }
 
 @Composable
 private fun ShareList(

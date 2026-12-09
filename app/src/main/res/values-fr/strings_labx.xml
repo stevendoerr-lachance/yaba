@@ -39,4 +39,13 @@
 
     <!-- Sound-Lab: factory clip cannot be recovered -->
     <string name="labx_clip_factory_warning">Le son d’usine ne peut pas être relu depuis le vélo. Une fois remplacé, il est perdu pour de bon\u00A0; YABA ne peut pas le restaurer. Garde une copie toi-même si tu veux le récupérer.</string>
+
+    <!-- Clock sync fallback, self-test reasons, lamp override across reconnects -->
+    <string name="labx_error_clock_restored">Le vélo n’a pris l’heure dans aucun ordre d’octets\u00A0; YABA a donc remis son horloge à l’heure d’avant.</string>
+    <string name="labx_error_clock_untouched">Le vélo n’a pas pris l’heure. Son horloge est inchangée.</string>
+    <string name="labx_selftest_block_failed">Autotest non lancé\u00A0: le téléchargement du journal a échoué. Rien n’a été envoyé au vélo.</string>
+    <string name="labx_selftest_block_incomplete">Autotest non lancé\u00A0: le téléchargement s’est arrêté avant le dernier bloc, les lignes les plus anciennes ne sont donc pas encore enregistrées.</string>
+    <string name="labx_selftest_block_not_saved">Autotest non lancé\u00A0: le journal n’a pas pu être enregistré sur le téléphone.</string>
+    <string name="labx_selftest_block_stale">Autotest non lancé\u00A0: le journal est enregistré, mais l’onglet «\u00A0Vélo\u00A0» n’était pas ouvert à la fin du téléchargement. Relance l’autotest si tu le veux encore.</string>
+    <string name="labx_lamps_overridden">Ton réglage des lampes reste en vigueur, même après une reconnexion. Il prend fin avec «\u00A0Réinitialiser les lampes\u00A0» ou un vrai changement sur le vélo\u00A0: mode d’éclairage, verrouillage ou alarme.</string>
 </resources>

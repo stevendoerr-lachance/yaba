@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sound archive, SPI dump & S6 import, microphone recording run, sound sets, and bike-log sound history. -->
+<resources>
+    <string name="archive_title">Archive</string>
+    <string name="archive_hint">Every sound YABA sends, records or imports stays on this phone without automatic pruning, ready to preview, share as a ZIP or send to any slot.</string>
+    <string name="archive_empty">No sounds archived on this phone yet. Record your bike’s sounds or import a VM_SOUND, WAV, S6 audio bundle or SPI flash dump.</string>
+    <plurals name="archive_summary_count">
+        <item quantity="one">%1$d\u00A0sound · %2$s</item>
+        <item quantity="other">%1$d\u00A0sounds · %2$s</item>
+    </plurals>
+    <string name="archive_size_kb">%1$d\u00A0kB</string>
+    <string name="archive_size_mb">%1$s\u00A0MB</string>
+
+    <string name="archive_kind_recorded">Mic recording</string>
+    <string name="archive_kind_dump">Original from flash dump</string>
+    <string name="archive_kind_s6">VanMoof\u00A0S6</string>
+    <string name="archive_kind_cc0">Sound set</string>
+    <string name="archive_kind_sent">Sent</string>
+    <string name="archive_kind_imported">Imported</string>
+    <string name="archive_row_meta">%1$s · %2$s</string>
+    <string name="archive_send_action">Send</string>
+    <string name="archive_delete_action">Delete</string>
+    <string name="archive_send_sheet_title">Target slot for “%1$s”</string>
+    <string name="archive_send_bell_slot">Bell tone (replaces “%1$s”)</string>
+    <string name="archive_more">Show more sounds</string>
+
+    <!-- Import & ZIP backup -->
+    <string name="archive_import_button">Import file or flash dump</string>
+    <string name="archive_import_hint">Reads VM_SOUND, WAV, VanMoof\u00A0S6 audio packs, ZIP backups and 64\u00A0MB SPI flash dumps. A flash dump is never copied and key regions are never read.</string>
+    <string name="archive_export_zip">Share archive as ZIP</string>
+    <string name="archive_save_zip">Save ZIP</string>
+    <string name="archive_export_subject">YABA Sound Archive</string>
+    <plurals name="archive_imported_ok">
+        <item quantity="one">%1$d\u00A0sound added to the archive.</item>
+        <item quantity="other">%1$d\u00A0sounds added to the archive.</item>
+    </plurals>
+    <plurals name="archive_imported_dump">
+        <item quantity="one">Extracted %1$d\u00A0factory sound from the flash dump.</item>
+        <item quantity="other">Extracted %1$d\u00A0factory sounds from the flash dump.</item>
+    </plurals>
+    <plurals name="archive_imported_s6">
+        <item quantity="one">Imported %1$d\u00A0sound from the S6 audio bundle.</item>
+        <item quantity="other">Imported %1$d\u00A0sounds from the S6 audio bundle.</item>
+    </plurals>
+    <string name="archive_import_failed">No readable bike sounds were found in that file.</string>
+    <string name="archive_saved_zip_ok">Archive saved as ZIP.</string>
+
+    <!-- Microphone recording run -->
+    <string name="archive_run_title">Record sounds from bike</string>
+    <string name="archive_run_hint">While parked, YABA plays the everyday signals one by one and records each one with the phone microphone. Alarms and Apple Find\u00A0My tones are never triggered automatically.</string>
+    <string name="archive_run_include_loud">Also record the 6 loud bells and horns</string>
+    <plurals name="archive_run_start">
+        <item quantity="one">Record %1$d\u00A0sound</item>
+        <item quantity="other">Record %1$d\u00A0sounds</item>
+    </plurals>
+    <string name="archive_run_stop">Stop recording</string>
+    <string name="archive_run_progress">Recording “%1$s” (%2$d of %3$d)</string>
+    <string name="archive_run_single_progress">Recording “%1$s”…</string>
+    <string name="archive_run_keep_quiet">Hold the phone close to the top tube. Stopping ends the run; the sound already playing finishes on the bike.</string>
+    <plurals name="archive_run_done">
+        <item quantity="one">Saved %1$d\u00A0recording.</item>
+        <item quantity="other">Saved %1$d\u00A0recordings.</item>
+    </plurals>
+    <string name="archive_run_done_notes">%1$d\u00A0without audible signal, %2$d\u00A0muted skipped.</string>
+    <string name="archive_run_disturbed">Recording stopped because the bike moved or a button was pressed. Completed takes were kept.</string>
+    <string name="archive_run_tube_cd">Sound recording %1$d of %2$d</string>
+    <string name="archive_mic_perm_allow">Allow microphone</string>
+    <string name="archive_mic_perm_settings">Allow microphone in app settings</string>
+    <string name="archive_mic_perm_hint">YABA needs microphone access to record your bike’s speaker. It listens only while you run a recording.</string>
+
+    <!-- Pre-overwrite protection, Find My gating & self-healing bell -->
+    <string name="archive_record_first_action">Record first</string>
+    <string name="archive_bell_confirm_title">Overwrite current bell slot</string>
+    <string name="archive_bell_confirm_text">YABA does not have a recording of the sound currently stored in “%1$s”. You can record it with the microphone right now before sending the new file.</string>
+    <string name="archive_findmy_standstill">The locate tone puts the bike into its Find\u00A0My state for five seconds and can only be played while parked.</string>
+    <string name="archive_fmn_tiers_note">On an S3 with Apple Find\u00A0My, the firmware also uses the Find\u00A0My tones for pairing, toggling on or off (double-press power while unlocked) and unpairing (5× power press).</string>
+    <string name="archive_heal_bell_title">Custom bell transfer incomplete</string>
+    <string name="archive_heal_bell_text">The last transfer of “%1$s” broke off. YABA switched your handlebar bell to Ding-Dong in the meantime so it stays audible.</string>
+    <string name="archive_heal_bell_action">Resend “%1$s”</string>
+
+    <!-- Sound sets -->
+    <string name="archive_sets_title">Sound sets</string>
+    <string name="archive_sets_hint">Five matched tones for bell, lock, unlock, startup and shutdown in one queued transfer. Every file is stored in your archive first.</string>
+    <string name="archive_set_crystal_name">Crystal</string>
+    <string name="archive_set_crystal_desc">Clear harmonic bell chimes</string>
+    <string name="archive_set_analog_name">Analog</string>
+    <string name="archive_set_analog_desc">Warm studio synth pulses</string>
+    <string name="archive_set_gracht_name">Canal</string>
+    <string name="archive_set_gracht_desc">Classic brass bicycle bell overtones</string>
+    <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
+    <string name="archive_set_s6_desc">Assembled from your imported S6 sounds</string>
+    <string name="archive_set_send">Send set</string>
+    <string name="archive_set_sending">Sending %1$s: “%2$s” (%3$d/%4$d, %5$d%%)</string>
+    <string name="archive_set_done">Sound set “%1$s” (%2$d\u00A0sounds) transferred.</string>
+    <string name="archive_set_failed">Sound set “%1$s” stopped after %2$d of %3$d\u00A0sounds.</string>
+
+    <!-- Bike-log sound & Apple Find My history -->
+    <string name="archive_log_title">Sounds &amp; Find\u00A0My in log</string>
+    <string name="archive_log_intro">The bike logs every played sound with its volume level, including alarms and Apple Find\u00A0My signals while parked.</string>
+    <string name="archive_log_none">No sound events appear in the saved log yet.</string>
+    <string name="archive_log_vol">level\u00A0%1$d</string>
+    <string name="archive_log_ble_play">Triggered over Bluetooth</string>
+    <string name="archive_log_stopped">Audio output stopped</string>
+    <string name="archive_log_tag_alarm">Alarm</string>
+    <string name="archive_log_tag_findmy">Apple Find\u00A0My</string>
+    <string name="archive_log_fmn_pair">Find\u00A0My paired</string>
+    <string name="archive_log_fmn_off">Find\u00A0My switched off</string>
+    <string name="archive_log_fmn_on">Find\u00A0My switched on</string>
+    <string name="archive_log_fmn_locate">Find\u00A0My loud locate</string>
+    <plurals name="archive_log_summary">
+        <item quantity="one">%1$d\u00A0sound logged</item>
+        <item quantity="other">%1$d\u00A0sounds logged</item>
+    </plurals>
+    <plurals name="archive_log_summary_alarms">
+        <item quantity="one">%1$d\u00A0alarm</item>
+        <item quantity="other">%1$d\u00A0alarms</item>
+    </plurals>
+    <plurals name="archive_log_summary_findmy">
+        <item quantity="one">%1$d\u00A0Find\u00A0My signal</item>
+        <item quantity="other">%1$d\u00A0Find\u00A0My signals</item>
+    </plurals>
+</resources>

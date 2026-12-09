@@ -61,10 +61,11 @@ object BellConverter {
         Result(file, rate, seconds, trimmed)
     }
 
-    /** mooovy's rule: keep the source rate if it fits, else the first standard rate that fits. */
+    /** mooovy's rule: keep the source rate if it fits (including the 72-byte VM_SOUND+WAV header), else the first standard rate that fits. */
     fun bestSampleRate(seconds: Float, currentRate: Int): Int {
-        if (currentRate * 2 * seconds < MAX_FILE_BYTES) return currentRate
-        return SAMPLE_RATES.firstOrNull { it * 2 * seconds < MAX_FILE_BYTES } ?: SAMPLE_RATES.last()
+        val payloadLimit = MAX_FILE_BYTES - VmSound.MIN_BYTES
+        if (currentRate * 2 * seconds < payloadLimit) return currentRate
+        return SAMPLE_RATES.firstOrNull { it * 2 * seconds < payloadLimit } ?: SAMPLE_RATES.last()
     }
 
     fun wav(samples: ShortArray, rate: Int): ByteArray {
@@ -181,6 +182,27 @@ object BellConverter {
                         var acc = 0
                         repeat(ch) { acc += ((buf.get().toInt() and 0xFF) - 128) shl 8 }
                         add((acc / ch).toShort())
+                    }
+                }
+                AudioFormat.ENCODING_PCM_24BIT_PACKED -> {
+                    val frameBytes = ch * 3
+                    while (buf.remaining() >= frameBytes) {
+                        var acc = 0
+                        repeat(ch) {
+                            buf.get() // LSB discarded; top 16 bits form signed 16-bit PCM
+                            val mid = buf.get().toInt() and 0xFF
+                            val hi = buf.get().toInt()
+                            acc += mid or (hi shl 8)
+                        }
+                        add((acc / ch).toShort())
+                    }
+                }
+                AudioFormat.ENCODING_PCM_32BIT -> {
+                    val ib = buf.asIntBuffer()
+                    while (ib.remaining() >= ch) {
+                        var acc = 0L
+                        repeat(ch) { acc += (ib.get() shr 16) }
+                        add((acc / ch).coerceIn(-32768L, 32767L).toInt().toShort())
                     }
                 }
                 else -> {

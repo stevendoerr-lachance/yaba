@@ -58,7 +58,7 @@ import dev.steven.s3control.ui.components.rememberOutburstStage
 import dev.steven.s3control.ui.theme.S3
 import dev.steven.s3control.ui.theme.S3Theme
 
-/** Debug-only gallery of the design-system components. adb shell am start -n dev.steven.s3control/.ComponentGalleryActivity --ez light false */
+/** Debug-only gallery of the design-system components. adb shell am start -n dev.steven.yaba.debug/dev.steven.s3control.ComponentGalleryActivity --ez light false */
 class ComponentGalleryActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()

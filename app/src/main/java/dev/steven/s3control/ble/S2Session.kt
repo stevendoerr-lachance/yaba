@@ -12,19 +12,25 @@ import java.util.UUID
  */
 interface GattPort {
     val isReady: Boolean
+    val mtu: Int get() = 23
     fun hasService(service: UUID): Boolean
     fun hasCharacteristic(service: UUID, characteristic: UUID): Boolean
     fun properties(service: UUID, characteristic: UUID): Int
     suspend fun read(service: UUID, characteristic: UUID): ByteArray
     suspend fun write(service: UUID, characteristic: UUID, value: ByteArray, withResponse: Boolean)
     suspend fun enableNotifications(service: UUID, characteristic: UUID)
+    suspend fun requestMtu(wanted: Int = 517): Int = mtu
     fun refreshCache(): Boolean
     suspend fun rediscover(): Boolean
 }
 
+suspend fun GattPort.write(service: UUID, characteristic: UUID, value: ByteArray) =
+    write(service, characteristic, value, withResponse = true)
+
 /** [GattPort] on the app's [GattClient], with its default timeouts. */
 class GattClientPort(private val gatt: GattClient) : GattPort {
     override val isReady: Boolean get() = gatt.isReady
+    override val mtu: Int get() = gatt.mtu
     override fun hasService(service: UUID): Boolean = gatt.hasService(service)
     override fun hasCharacteristic(service: UUID, characteristic: UUID): Boolean = gatt.hasCharacteristic(service, characteristic)
     override fun properties(service: UUID, characteristic: UUID): Int = gatt.properties(service, characteristic)
@@ -32,6 +38,7 @@ class GattClientPort(private val gatt: GattClient) : GattPort {
     override suspend fun write(service: UUID, characteristic: UUID, value: ByteArray, withResponse: Boolean) =
         gatt.write(service, characteristic, value, withResponse = withResponse)
     override suspend fun enableNotifications(service: UUID, characteristic: UUID) = gatt.enableNotifications(service, characteristic)
+    override suspend fun requestMtu(wanted: Int): Int = gatt.requestMtu(wanted)
     override fun refreshCache(): Boolean = gatt.refreshCache()
     override suspend fun rediscover(): Boolean = gatt.rediscover()
 }

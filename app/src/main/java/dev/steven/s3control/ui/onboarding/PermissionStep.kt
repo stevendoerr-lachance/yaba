@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.steven.s3control.R
-import dev.steven.s3control.ui.BlePermissions
 import dev.steven.s3control.ui.BleReadiness
 import dev.steven.s3control.ui.components.BigButton
 import dev.steven.s3control.ui.components.LocalShellBlePrompt
@@ -25,17 +24,15 @@ import dev.steven.s3control.ui.components.rememberOutburstStage
 @Composable
 internal fun PermissionStep(env: OnboardingEnv, readiness: BleReadiness) {
     val context = LocalContext.current
-    val activity = remember(context) { context.findComponentActivity() }
     val prompt = LocalShellBlePrompt.current
     val askedAtStart = remember { prompt.asked }
 
     val needsPermission = !readiness.permissionsGranted
-    // The rationale is false before the first answer as well, so it is only asked for after an answer (or after a restart that
-    // came back to this screen with the prompt already shown once).
+    // Only after an answer (or after a restart that came back to this screen with the prompt already shown once). A prompt that
+    // was dismissed without an answer is no refusal: only the order of the answers tells it from one that Android no longer
+    // shows (PromptAnswers), and until then "Allow access" asks again.
     val answered = readiness.permissionResults > 0 || askedAtStart
-    val permanent = remember(readiness.permissionResults, readiness.permissionsGranted, answered) {
-        needsPermission && answered && activity != null && BlePermissions.permanentlyDenied(activity, prompt.asked)
-    }
+    val permanent = needsPermission && answered && prompt.answers.blocked
     val denied = needsPermission && answered && prompt.asked
 
     val title = stringResource(R.string.onb_perm_title)

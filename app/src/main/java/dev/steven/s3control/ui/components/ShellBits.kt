@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import dev.steven.s3control.R
 import dev.steven.s3control.ble.Op
 import dev.steven.s3control.ui.BleReadiness
+import dev.steven.s3control.ui.PromptAnswers
 import dev.steven.s3control.ui.theme.S3
 import kotlinx.coroutines.delay
 import kotlin.math.max
@@ -82,16 +84,22 @@ val LocalShellCommands = staticCompositionLocalOf { ShellCommandTracker() }
 val LocalShellBle = compositionLocalOf<BleReadiness?> { null }
 
 /**
- * Whether the Bluetooth permission prompt was already shown once. Android stops showing it after
- * two refusals, so from then on the hero also offers the app settings. Held by AppRoot, so it
- * survives folding (the hero then lives in a different pane).
+ * Whether the Bluetooth permission prompt was already shown once, and what its answers said. Android stops showing it after
+ * two refusals, so from then on the hero also offers the app settings. Held by AppRoot, so it survives folding (the hero
+ * then lives in a different pane).
  */
 @Stable
-class ShellBlePrompt(asked: Boolean = false) {
+class ShellBlePrompt(asked: Boolean = false, answers: PromptAnswers = PromptAnswers()) {
     var asked: Boolean by mutableStateOf(asked)
 
+    /** Recorded by AppRoot's [dev.steven.s3control.ui.rememberBleReadiness], wherever the prompt was asked for. */
+    var answers: PromptAnswers by mutableStateOf(answers)
+
     companion object {
-        val Saver: Saver<ShellBlePrompt, Boolean> = Saver(save = { it.asked }, restore = { ShellBlePrompt(it) })
+        val Saver: Saver<ShellBlePrompt, Any> = listSaver(
+            save = { listOf(it.asked, it.answers.refused, it.answers.quiet) },
+            restore = { ShellBlePrompt(it[0] as Boolean, PromptAnswers(it[1] as Boolean, it[2] as Int)) },
+        )
     }
 }
 

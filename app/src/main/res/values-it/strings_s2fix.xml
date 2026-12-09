@@ -19,10 +19,10 @@
     <string name="s2fix_offroad_hint">Mostra se la S2 accetta la regione 2. Solo con la bici sul cavalletto, e rimetti subito dopo la tua regione.</string>
     <string name="s2fix_offroad_reports">La bici segnala %1$d\u00A0km/h.</string>
     <string name="s2fix_offroad_send">Prova 37\u00A0km/h</string>
-    <string name="s2fix_offroad_back">Torna a 25\u00A0km/h</string>
+    <string name="s2fix_offroad_back">Torna a %1$d\u00A0km/h</string>
     <string name="s2fix_offroad_standstill">Solo da ferma.</string>
     <string name="s2fix_offroad_confirm_title">Inviare 37\u00A0km/h?</string>
-    <string name="s2fix_offroad_confirm_text">37\u00A0km/h non sono consentiti sulle strade pubbliche. YABA li invia solo per farti vedere se la S2 li accetta. Lascia la bici sul cavalletto e rimetti subito dopo la tua regione.</string>
+    <string name="s2fix_offroad_confirm_text">YABA invia 37\u00A0km/h solo per farti vedere se la S2 li accetta. Lascia la bici sul cavalletto e rimetti subito dopo la tua regione.</string>
     <string name="s2fix_offroad_confirm_send">Invia</string>
     <string name="s2fix_offroad_confirm_cancel">Annulla</string>
     <string name="s2fix_garage_switch_title">Passare a %1$s?</string>

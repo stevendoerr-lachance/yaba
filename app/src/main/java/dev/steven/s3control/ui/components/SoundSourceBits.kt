@@ -269,7 +269,7 @@ internal fun SoundSourceChooser(
                     onBike = here,
                     chooseEnabled = enabled,
                     onPreview = { preview.toggle(bell) },
-                    onChoose = if (here) null else ({ preview.stop(); onBundled(bell, name) }),
+                    onChoose = { preview.stop(); onBundled(bell, name) },
                     chooseDescription = stringResource(R.string.soundlab_clip_choose_cd, name, slotName),
                     locale = locale,
                 )

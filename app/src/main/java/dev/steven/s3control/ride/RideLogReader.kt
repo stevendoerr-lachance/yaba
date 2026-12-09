@@ -5,6 +5,7 @@ import java.io.Reader
 import java.time.DateTimeException
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 
 /**
  * Reads a ride log back exactly as [RideRecorder] writes it, for the viewer in the app:
@@ -16,9 +17,12 @@ import java.time.ZoneId
  * 2026-10-17T07:52:17.500,mark,READY,…,"MARK: Marke 1 (…)"
  * ```
  *
- * Time is local wall-clock time of the phone with milliseconds; `message` is always quoted (its own
+ * Time is local wall-clock time of the phone with milliseconds and, in newer logs, its UTC offset
+ * ("2026-10-17T07:52:14.031+02:00"); a time without one is read in the phone's zone. `message` is always quoted (its own
  * quotes were written as ') and is "KIND/CODE: text (detail)" for event and mark rows, empty for samples.
  * The code ([EventLog.Code]) is there since YABA 1.1; an older log writes "KIND: text (detail)", and both read.
+ * Newer logs mark the logger's start and stop by code, so a recording the app could not stop is told apart
+ * ([RideLog.endsWithoutStop]).
  *
  * Built for files of any size: the input is streamed once, samples are kept up to [MAX_SAMPLES] (a
  * longer log is folded pairwise, keeping the top speed, the lowest battery, a supply drop and every
@@ -112,6 +116,10 @@ object RideLogReader {
 
     /** An [EventLog.Code] as RideRecorder writes it after the kind ("ALERT/SUPPLY_LOW"). */
     private val CODE = Regex("[A-Z][A-Z0-9_]*")
+
+    /** The codes of the logger's own start and stop rows ([RideLog.endsWithoutStop]). */
+    private const val LOGGER_STARTED = "LOGGER_STARTED"
+    private const val LOGGER_STOPPED = "LOGGER_STOPPED"
 
     /** Codes whose events are the shipping rule's signals or a safety matter while rolling: drawn in signal. */
     val SIGNAL_CODES = setOf("KICKLOCK_RIDING", "FAULT", "SHIPPING", "SHUTDOWN_RIDING", "POWER_BUTTON_RIDING")
@@ -383,6 +391,12 @@ object RideLogReader {
         /** The last line was cut off while being written and is left out. */
         val partialTail: Boolean,
         val hasHeader: Boolean,
+        /**
+         * The logger's start row ([EventLog.Code.LOGGER_STARTED]) has no stop row after it: the recording ended
+         * while the logger ran, the app was closed rather than stopped (or the file is still being written). False
+         * for an older log without these codes.
+         */
+        val endsWithoutStop: Boolean = false,
         /** Connected rows with a GPS speed. 0: no GPS comparison in this recording. */
         val gpsRows: Int = 0,
         val gpsTopKmh: Double? = null,
@@ -517,8 +531,20 @@ object RideLogReader {
         return out
     }
 
-    /** "2026-10-17T07:52:14.031" in [zone] to epoch milliseconds; null if it is not that shape. */
-    internal fun parseTime(s: String, zone: ZoneId): Long? {
+    /**
+     * "2026-10-17T07:52:14.031" in [zone] to epoch milliseconds, or with its own offset ("…14.031+02:00", "…Z"),
+     * which then wins over [zone]; null if it is not that shape.
+     */
+    internal fun parseTime(time: String, zone: ZoneId): Long? {
+        var s = time
+        var offset: ZoneOffset? = null
+        if (s.length > 19) {
+            val at = s.indexOfAny(charArrayOf('+', '-', 'Z'), startIndex = 19)
+            if (at >= 0) {
+                offset = parseOffset(s.substring(at)) ?: return null
+                s = s.substring(0, at)
+            }
+        }
         if (s.length < 19 || s[4] != '-' || s[7] != '-' || s[10] != 'T' || s[13] != ':' || s[16] != ':') return null
         fun num(from: Int, to: Int): Int {
             var v = 0
@@ -540,7 +566,25 @@ object RideLogReader {
             ms = when (s.length) { 21 -> frac * 100; 22 -> frac * 10; else -> frac }
         }
         return try {
-            LocalDateTime.of(y, mo, d, h, mi, se).atZone(zone).toInstant().toEpochMilli() + ms
+            val local = LocalDateTime.of(y, mo, d, h, mi, se)
+            (if (offset != null) local.toInstant(offset) else local.atZone(zone).toInstant()).toEpochMilli() + ms
+        } catch (_: DateTimeException) {
+            null
+        }
+    }
+
+    /** "Z", "+02:00", "+0200" or "+02" (and with '-'); null for anything else. */
+    private fun parseOffset(s: String): ZoneOffset? {
+        if (s == "Z") return ZoneOffset.UTC
+        val digits = s.substring(1).replace(":", "")
+        if ((s[0] != '+' && s[0] != '-') || digits.length !in setOf(2, 4) || digits.any { it !in '0'..'9' }) return null
+        if (s.length == 6 && s[3] != ':') return null
+        if (s.length != 3 && s.length != 5 && s.length != 6) return null
+        val h = digits.substring(0, 2).toInt()
+        val m = if (digits.length == 4) digits.substring(2).toInt() else 0
+        val sign = if (s[0] == '-') -1 else 1
+        return try {
+            ZoneOffset.ofHoursMinutes(sign * h, sign * m)
         } catch (_: DateTimeException) {
             null
         }
@@ -634,6 +678,9 @@ object RideLogReader {
         var pending: StringBuilder? = null
         var pendingStart = 0
         var pendingLines = 0
+
+        /** A logger start row was read and no stop row after it (yet). */
+        var loggerOpen = false
 
         var start: Long? = null
         var end: Long? = null
@@ -875,6 +922,10 @@ object RideLogReader {
             val mark = r.type == RowType.MARK
             if (mark) markCount++ else eventCount++
             val msg = splitMessage(r.message)
+            when (msg.code) {
+                LOGGER_STARTED -> loggerOpen = true
+                LOGGER_STOPPED -> loggerOpen = false
+            }
             val e = Event(
                 atMillis = r.atMillis,
                 mark = mark,
@@ -951,6 +1002,7 @@ object RideLogReader {
                 skippedLines = skipped,
                 partialTail = partialTail,
                 hasHeader = hasHeader,
+                endsWithoutStop = loggerOpen,
                 gpsRows = gpsRows,
                 gpsTopKmh = gpsTop,
                 s2Rows = s2Rows,

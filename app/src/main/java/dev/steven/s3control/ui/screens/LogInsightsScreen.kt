@@ -55,8 +55,11 @@ import dev.steven.s3control.ble.BikeState
 import dev.steven.s3control.ble.LabOp
 import dev.steven.s3control.ble.LabState
 import dev.steven.s3control.ble.Op
+import dev.steven.s3control.ble.SOUNDS
 import dev.steven.s3control.ride.BikeLogArchive
 import dev.steven.s3control.ride.BikeLogParser.ShifterEventKind
+import dev.steven.s3control.ride.BikeLogParser.SoundEvent
+import dev.steven.s3control.ride.BikeLogParser.SoundLogKind
 import dev.steven.s3control.ride.LogInsights
 import dev.steven.s3control.ride.LogInsights.DerateCause
 import dev.steven.s3control.ride.LogInsights.Ride
@@ -352,6 +355,8 @@ fun LogInsightsScreen(
             ShifterSection(ins, fmt)
             Spacer(Modifier.height(S3.xl))
             WakeSection(ins, lab, fmt)
+            Spacer(Modifier.height(S3.xl))
+            SoundLogSection(ins, fmt)
         }
         Spacer(Modifier.height(S3.xl))
         SeekSection(vm, state, lab, bikeLog, archive, fmt)
@@ -414,6 +419,7 @@ private fun ArchiveSection(vm: AppViewModel, state: BikeState, bikeLog: AppViewM
             if (ins.firstEpoch != null && ins.lastEpoch != null) {
                 Hint(stringResource(R.string.loginsights_archive_span, fmt.date(ins.firstEpoch), fmt.date(ins.lastEpoch)))
             }
+            if (ins.clockUnset > 0) Hint(pluralStringResource(R.plurals.loginsights_archive_clock_unset, ins.clockUnset, ins.clockUnset))
         }
     }
     Spacer(Modifier.height(S3.s))
@@ -900,6 +906,13 @@ private fun ShifterSection(ins: LogInsights.Insights, fmt: Fmt) {
             Verdict.PROBLEM -> c.signal
         },
     )
+    // Which stretch the verdict and the counts cover; the entries further down keep the whole log.
+    h.windowStartEpoch?.let { from ->
+        Hint(
+            pluralStringResource(R.plurals.loginsights_shift_window, LogInsights.SHIFT_WINDOW_DAYS, LogInsights.SHIFT_WINDOW_DAYS, fmt.date(from)),
+            Modifier.padding(top = S3.xs),
+        )
+    }
     Spacer(Modifier.height(S3.s))
     CheckRow(
         label = stringResource(R.string.loginsights_shift_retries),
@@ -913,6 +926,8 @@ private fun ShifterSection(ins: LogInsights.Insights, fmt: Fmt) {
         value = h.positionErrors.toString(),
         health = if (h.positionErrors > 0) Health.PROBLEM else Health.OK,
         hint = stringResource(R.string.loginsights_shift_position_hint),
+        note = h.lastPositionErrorEpoch?.let { stringResource(R.string.loginsights_shift_last_position, fmt.date(it)) },
+        noteColor = if (h.positionErrors > 0) c.signal else c.fog,
     )
     CheckRow(
         label = stringResource(R.string.loginsights_shift_off),
@@ -926,6 +941,9 @@ private fun ShifterSection(ins: LogInsights.Insights, fmt: Fmt) {
         health = Health.OK,
         hint = stringResource(R.string.loginsights_shift_zero_hint),
     )
+    if (h.windowStartEpoch != null && (h.totalRetries != h.retries || h.totalPositionErrors != h.positionErrors)) {
+        Hint(stringResource(R.string.loginsights_shift_total, h.totalRetries, h.totalPositionErrors), Modifier.padding(top = S3.xs))
+    }
     if (h.retries > 0) {
         Spacer(Modifier.height(S3.l))
         Text(stringResource(R.string.loginsights_shift_by_gear), style = S3.type.bodyStrong, color = c.paint)
@@ -1132,6 +1150,94 @@ private fun TimelineRow(item: TimelineItem, fmt: Fmt) {
             // The raw firmware token on its own, quieter line, so it reads as a reference, not a fact.
             w?.token?.takeIf { it.isNotBlank() }?.let { Hint(stringResource(R.string.labx_firmware_text, it)) }
             if (s != null) Hint(stringResource(R.string.loginsights_wake_deepsleep_hint))
+        }
+    }
+    Hairline()
+}
+
+// --- Sound & Find My timeline ---------------------------------------------------------------------
+
+@Composable
+private fun SoundLogSection(ins: LogInsights.Insights, fmt: Fmt) {
+    val c = S3.colors
+    val events = ins.log.sounds
+    BikeSectionTitle(stringResource(R.string.archive_log_title))
+    Spacer(Modifier.height(S3.s))
+    Text(stringResource(R.string.archive_log_intro), style = S3.type.body, color = c.paint)
+    Spacer(Modifier.height(S3.m))
+    if (events.isEmpty()) {
+        Hint(stringResource(R.string.archive_log_none))
+        return
+    }
+
+    val playedCount = events.count { it.kind == SoundLogKind.PLAYED }.let { if (it > 0) it else events.size }
+    val alarmCount = events.count { it.isAlarm }
+    val findMyCount = events.count { it.isFindMy }
+    val summaryParts = buildList {
+        add(pluralStringResource(R.plurals.archive_log_summary, playedCount, playedCount))
+        if (alarmCount > 0) add(pluralStringResource(R.plurals.archive_log_summary_alarms, alarmCount, alarmCount))
+        if (findMyCount > 0) add(pluralStringResource(R.plurals.archive_log_summary_findmy, findMyCount, findMyCount))
+    }
+    Text(
+        summaryParts.joinToString(" · "),
+        style = S3.type.bodyStrong,
+        color = when {
+            alarmCount > 0 -> c.signal
+            findMyCount > 0 -> c.led
+            else -> c.paint
+        },
+    )
+    Spacer(Modifier.height(S3.s))
+
+    val newestFirst = remember(events) { events.asReversed() }
+    var shown by rememberSaveable { mutableIntStateOf(10) }
+    Hairline()
+    newestFirst.take(shown).forEach { e ->
+        SoundEventRow(e, fmt)
+    }
+    if (newestFirst.size > shown) {
+        Spacer(Modifier.height(S3.m))
+        QuietButton(stringResource(R.string.loginsights_more), { shown += 20 })
+    }
+}
+
+@Composable
+private fun SoundEventRow(e: SoundEvent, fmt: Fmt) {
+    val c = S3.colors
+    val known = e.soundId?.let { id -> SOUNDS.firstOrNull { it.id == id } }
+    val title = when (e.kind) {
+        SoundLogKind.BLE_TRIGGER -> stringResource(R.string.archive_log_ble_play)
+        SoundLogKind.AUDIO_STOPPED -> stringResource(R.string.archive_log_stopped)
+        SoundLogKind.PLAYED -> when {
+            known != null -> "${known.emoji} ${known.label}"
+            e.soundId == 0x1B -> "📡 ${stringResource(R.string.archive_log_fmn_pair)}"
+            e.soundId == 0x1C -> "📡 ${stringResource(R.string.archive_log_fmn_off)}"
+            e.soundId == 0x1D -> "📡 ${stringResource(R.string.archive_log_fmn_on)}"
+            e.soundId == 0x1E -> "📍 ${stringResource(R.string.archive_log_fmn_locate)}"
+            else -> e.raw
+        }
+    }
+    val color = when {
+        e.isAlarm -> c.signal
+        e.isFindMy -> c.led
+        else -> c.paint
+    }
+    val details = buildList {
+        add(fmt.date(e.epoch))
+        e.volume?.let { add(stringResource(R.string.archive_log_vol, it)) }
+        if (e.isAlarm) add(stringResource(R.string.archive_log_tag_alarm))
+        if (e.isFindMy) add(stringResource(R.string.archive_log_tag_findmy))
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text(fmt.time(e.epoch), style = S3.type.data, color = c.fog, modifier = Modifier.widthIn(min = 76.dp))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = S3.type.body, color = color)
+            Hint(details.joinToString(" · "))
+            Hint(stringResource(R.string.labx_firmware_text, e.raw))
         }
     }
     Hairline()

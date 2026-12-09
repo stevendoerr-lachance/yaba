@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Archivio suoni, import dump SPI e S6, registrazione microfono, set di suoni e registro audio. -->
+<resources>
+    <string name="archive_title">Archivio</string>
+    <string name="archive_hint">Ogni suono che YABA invia, registra o importa resta salvato su questo telefono senza pulizia automatica, pronto da ascoltare, condividere in ZIP o inviare a uno slot.</string>
+    <string name="archive_empty">Nessun suono salvato nell’archivio su questo telefono. Registra i suoni della bici oppure importa un file VM_SOUND, WAV, un pacchetto audio S6 o un dump flash SPI.</string>
+    <plurals name="archive_summary_count">
+        <item quantity="one">%1$d\u00A0suono · %2$s</item>
+        <item quantity="many">%1$d\u00A0suoni · %2$s</item>
+        <item quantity="other">%1$d\u00A0suoni · %2$s</item>
+    </plurals>
+    <string name="archive_size_kb">%1$d\u00A0kB</string>
+    <string name="archive_size_mb">%1$s\u00A0MB</string>
+
+    <string name="archive_kind_recorded">Registrazione microfono</string>
+    <string name="archive_kind_dump">Originale da dump flash</string>
+    <string name="archive_kind_s6">VanMoof\u00A0S6</string>
+    <string name="archive_kind_cc0">Set di suoni</string>
+    <string name="archive_kind_sent">Inviato</string>
+    <string name="archive_kind_imported">Importato</string>
+    <string name="archive_row_meta">%1$s · %2$s</string>
+    <string name="archive_send_action">Invia</string>
+    <string name="archive_delete_action">Elimina</string>
+    <string name="archive_send_sheet_title">Slot di destinazione per “%1$s”</string>
+    <string name="archive_send_bell_slot">Campanello (sostituisce “%1$s”)</string>
+    <string name="archive_more">Mostra altri suoni</string>
+
+    <!-- Import & backup ZIP -->
+    <string name="archive_import_button">Importa file o dump flash</string>
+    <string name="archive_import_hint">Legge file VM_SOUND, WAV, pacchetti audio S6, backup ZIP e dump flash SPI da 64\u00A0MB. Il dump non viene mai copiato e le aree delle chiavi non vengono mai lette.</string>
+    <string name="archive_export_zip">Condividi archivio come ZIP</string>
+    <string name="archive_save_zip">Salva ZIP</string>
+    <string name="archive_export_subject">Archivio suoni YABA</string>
+    <plurals name="archive_imported_ok">
+        <item quantity="one">%1$d\u00A0suono aggiunto all’archivio.</item>
+        <item quantity="many">%1$d\u00A0suoni aggiunti all’archivio.</item>
+        <item quantity="other">%1$d\u00A0suoni aggiunti all’archivio.</item>
+    </plurals>
+    <plurals name="archive_imported_dump">
+        <item quantity="one">Estratto %1$d\u00A0suono di fabbrica dal dump flash.</item>
+        <item quantity="many">Estratti %1$d\u00A0suoni di fabbrica dal dump flash.</item>
+        <item quantity="other">Estratti %1$d\u00A0suoni di fabbrica dal dump flash.</item>
+    </plurals>
+    <plurals name="archive_imported_s6">
+        <item quantity="one">Importato %1$d\u00A0suono dal pacchetto audio S6.</item>
+        <item quantity="many">Importati %1$d\u00A0suoni dal pacchetto audio S6.</item>
+        <item quantity="other">Importati %1$d\u00A0suoni dal pacchetto audio S6.</item>
+    </plurals>
+    <string name="archive_import_failed">Nessun suono leggibile per la bici trovato in questo file.</string>
+    <string name="archive_saved_zip_ok">Archivio salvato come ZIP.</string>
+
+    <!-- Registrazione microfono -->
+    <string name="archive_run_title">Registra i suoni dalla bici</string>
+    <string name="archive_run_hint">A bici ferma, YABA riproduce i segnali quotidiani uno alla volta e li registra con il microfono del telefono. Allarmi e toni Apple Find\u00A0My non vengono mai avviati in automatico.</string>
+    <string name="archive_run_include_loud">Registra anche i 6 campanelli e clacson forti</string>
+    <plurals name="archive_run_start">
+        <item quantity="one">Registra %1$d\u00A0suono</item>
+        <item quantity="many">Registra %1$d\u00A0suoni</item>
+        <item quantity="other">Registra %1$d\u00A0suoni</item>
+    </plurals>
+    <string name="archive_run_stop">Ferma registrazione</string>
+    <string name="archive_run_progress">Registrazione di “%1$s” (%2$d di %3$d)</string>
+    <string name="archive_run_single_progress">Registrazione di “%1$s”…</string>
+    <string name="archive_run_keep_quiet">Tieni il telefono vicino al tubo superiore. Fermando si conclude la sequenza; il suono già avviato termina sulla bici.</string>
+    <plurals name="archive_run_done">
+        <item quantity="one">%1$d\u00A0registrazione salvata.</item>
+        <item quantity="many">%1$d\u00A0registrazioni salvate.</item>
+        <item quantity="other">%1$d\u00A0registrazioni salvate.</item>
+    </plurals>
+    <string name="archive_run_done_notes">%1$d\u00A0senza segnale udibile, %2$d\u00A0silenziati saltati.</string>
+    <string name="archive_run_disturbed">Registrazione interrotta perché la bici si è mossa o è stato premuto un tasto. Le registrazioni completate restano salvate.</string>
+    <string name="archive_run_tube_cd">Registrazione suoni %1$d di %2$d</string>
+    <string name="archive_mic_perm_allow">Consenti microfono</string>
+    <string name="archive_mic_perm_settings">Consenti microfono nelle impostazioni</string>
+    <string name="archive_mic_perm_hint">YABA richiede l’accesso al microfono per registrare l’altoparlante della bici. Ascolta solo mentre avvii una registrazione.</string>
+
+    <!-- Protezione prima della sovrascrittura, Find My da fermo & autoriparazione -->
+    <string name="archive_record_first_action">Registra prima</string>
+    <string name="archive_bell_confirm_title">Sovrascrivi il campanello attuale</string>
+    <string name="archive_bell_confirm_text">YABA non ha ancora una registrazione del suono presente in “%1$s”. Puoi registrarlo ora con il microfono prima di inviare il nuovo file.</string>
+    <string name="archive_findmy_standstill">Il tono di ricerca porta la bici nello stato Find\u00A0My per cinque secondi e può essere riprodotto solo da fermo.</string>
+    <string name="archive_fmn_tiers_note">Su una S3 con Apple Find\u00A0My, il firmware usa i toni Find\u00A0My anche per abbinamento, attivazione o disattivazione (doppio tasto Power da sbloccata) e rimozione (5× tasto Power).</string>
+    <string name="archive_heal_bell_title">Campanello personalizzato incompleto</string>
+    <string name="archive_heal_bell_text">L’ultimo trasferimento di “%1$s” si è interrotto. YABA ha impostato temporaneamente il campanello sul manubrio su Ding-Dong per mantenerlo udibile.</string>
+    <string name="archive_heal_bell_action">Invia di nuovo “%1$s”</string>
+
+    <!-- Set di suoni -->
+    <string name="archive_sets_title">Set di suoni</string>
+    <string name="archive_sets_hint">Cinque suoni coordinati per campanello, blocco, sblocco, avvio e spegnimento in un unico invio. Ogni file viene prima salvato nell’archivio.</string>
+    <string name="archive_set_crystal_name">Cristallo</string>
+    <string name="archive_set_crystal_desc">Rintocchi armonici limpidi</string>
+    <string name="archive_set_analog_name">Analogico</string>
+    <string name="archive_set_analog_desc">Impulsi da studio caldi e precisi</string>
+    <string name="archive_set_gracht_name">Canale</string>
+    <string name="archive_set_gracht_desc">Campanello classico in ottone ricco di armoniche</string>
+    <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
+    <string name="archive_set_s6_desc">Composto dai tuoi suoni S6 importati</string>
+    <string name="archive_set_send">Invia set</string>
+    <string name="archive_set_sending">Invio di %1$s: “%2$s” (%3$d/%4$d, %5$d%%)</string>
+    <string name="archive_set_done">Set di suoni “%1$s” (%2$d\u00A0suoni) trasferito.</string>
+    <string name="archive_set_failed">Il set “%1$s” si è fermato dopo %2$d di %3$d\u00A0suoni.</string>
+
+    <!-- Cronologia suoni e Find My nel registro -->
+    <string name="archive_log_title">Suoni e Find\u00A0My nel registro</string>
+    <string name="archive_log_intro">La bici registra ogni suono riprodotto con il livello di volume, inclusi allarmi e segnali Apple Find\u00A0My mentre era parcheggiata.</string>
+    <string name="archive_log_none">Nessun evento sonoro presente nel registro salvato.</string>
+    <string name="archive_log_vol">livello\u00A0%1$d</string>
+    <string name="archive_log_ble_play">Avviato via Bluetooth</string>
+    <string name="archive_log_stopped">Uscita audio fermata</string>
+    <string name="archive_log_tag_alarm">Allarme</string>
+    <string name="archive_log_tag_findmy">Apple Find\u00A0My</string>
+    <string name="archive_log_fmn_pair">Find\u00A0My abbinato</string>
+    <string name="archive_log_fmn_off">Find\u00A0My disattivato</string>
+    <string name="archive_log_fmn_on">Find\u00A0My attivato</string>
+    <string name="archive_log_fmn_locate">Ricerca sonora Find\u00A0My</string>
+    <plurals name="archive_log_summary">
+        <item quantity="one">%1$d\u00A0suono registrato</item>
+        <item quantity="many">%1$d\u00A0suoni registrati</item>
+        <item quantity="other">%1$d\u00A0suoni registrati</item>
+    </plurals>
+    <plurals name="archive_log_summary_alarms">
+        <item quantity="one">%1$d\u00A0allarme</item>
+        <item quantity="many">%1$d\u00A0allarmi</item>
+        <item quantity="other">%1$d\u00A0allarmi</item>
+    </plurals>
+    <plurals name="archive_log_summary_findmy">
+        <item quantity="one">%1$d\u00A0segnale Find\u00A0My</item>
+        <item quantity="many">%1$d\u00A0segnali Find\u00A0My</item>
+        <item quantity="other">%1$d\u00A0segnali Find\u00A0My</item>
+    </plurals>
+</resources>

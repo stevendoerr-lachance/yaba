@@ -65,4 +65,5 @@
     <string name="core_error_s2_pair_mismatch">The S2 sets region and level together, and it now reports %3$s km/h at level %4$s instead of %1$d km/h at level %2$d. Check both settings.</string>
     <string name="core_log_s2_implausible">S2 status block implausible (battery %1$d%%, module %2$d%%, speed %3$d): is the bike’s key right?</string>
     <string name="core_detail_s2_frame_implausible">Changed bytes: %1$s. Implausible values: is the key right?</string>
+    <string name="core_error_s2_wrong_key">The key does not fit: the S2 answers with values no bike sends. Add the bike to the garage again with the right key, or reload it.</string>
 </resources>

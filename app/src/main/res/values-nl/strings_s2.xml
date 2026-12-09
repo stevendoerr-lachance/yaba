@@ -65,4 +65,5 @@
     <string name="core_error_s2_pair_mismatch">De S2 stelt regio en niveau samen in en meldt nu %3$s km/u op niveau %4$s in plaats van %1$d km/u op niveau %2$d. Controleer beide instellingen.</string>
     <string name="core_log_s2_implausible">S2-statusblok onwaarschijnlijk (accu %1$d%%, module %2$d%%, snelheid %3$d): klopt de sleutel van de fiets?</string>
     <string name="core_detail_s2_frame_implausible">Gewijzigde bytes: %1$s. Onwaarschijnlijke waarden: klopt de sleutel?</string>
+    <string name="core_error_s2_wrong_key">De sleutel past niet: de S2 antwoordt met waarden die geen fiets stuurt. Leg de fiets met de juiste sleutel opnieuw aan in de garage of laad hem opnieuw.</string>
 </resources>

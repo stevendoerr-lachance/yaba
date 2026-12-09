@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zvučna arhiva, uvoz SPI preslike i S6 paketa, snimanje mikrofonom, zvučni setovi i povijest zvukova. -->
+<resources>
+    <string name="archive_title">Arhiva</string>
+    <string name="archive_hint">Svaki zvuk koji YABA pošalje, snimi ili uveze ostaje trajno na ovom telefonu, spreman za slušanje, dijeljenje kao ZIP ili slanje na bilo koje mjesto.</string>
+    <string name="archive_empty">Na ovom telefonu još nema spremljenih zvukova. Snimi zvukove bicikla ili uvezi VM_SOUND, WAV, S6 zvučni paket ili SPI flash presliku.</string>
+    <plurals name="archive_summary_count">
+        <item quantity="one">%1$d\u00A0zvuk · %2$s</item>
+        <item quantity="few">%1$d\u00A0zvuka · %2$s</item>
+        <item quantity="other">%1$d\u00A0zvukova · %2$s</item>
+    </plurals>
+    <string name="archive_size_kb">%1$d\u00A0kB</string>
+    <string name="archive_size_mb">%1$s\u00A0MB</string>
+
+    <string name="archive_kind_recorded">Snimka mikrofonom</string>
+    <string name="archive_kind_dump">Izvornik iz flash preslike</string>
+    <string name="archive_kind_s6">VanMoof\u00A0S6</string>
+    <string name="archive_kind_cc0">Zvučni set</string>
+    <string name="archive_kind_sent">Poslano</string>
+    <string name="archive_kind_imported">Uvezeno</string>
+    <string name="archive_row_meta">%1$s · %2$s</string>
+    <string name="archive_send_action">Pošalji</string>
+    <string name="archive_delete_action">Izbriši</string>
+    <string name="archive_send_sheet_title">Mjesto na biciklu za „%1$s“</string>
+    <string name="archive_send_bell_slot">Zvuk zvona (zamjenjuje „%1$s“)</string>
+    <string name="archive_more">Prikaži više zvukova</string>
+
+    <!-- Uvoz i ZIP sigurnosna kopija -->
+    <string name="archive_import_button">Uvezi datoteku ili flash presliku</string>
+    <string name="archive_import_hint">Čita VM_SOUND, WAV, S6 zvučne pakete, ZIP kopije i 64\u00A0MB SPI flash preslike. Preslika se nikad ne kopira, a područja s ključevima ostaju netaknuta.</string>
+    <string name="archive_export_zip">Podijeli arhivu kao ZIP</string>
+    <string name="archive_save_zip">Spremi ZIP</string>
+    <string name="archive_export_subject">YABA Zvučna arhiva</string>
+    <plurals name="archive_imported_ok">
+        <item quantity="one">%1$d\u00A0zvuk dodan u arhivu.</item>
+        <item quantity="few">%1$d\u00A0zvuka dodana u arhivu.</item>
+        <item quantity="other">%1$d\u00A0zvukova dodano u arhivu.</item>
+    </plurals>
+    <plurals name="archive_imported_dump">
+        <item quantity="one">Izvučen %1$d\u00A0tvornički zvuk iz flash preslike.</item>
+        <item quantity="few">Izvučena %1$d\u00A0tvornička zvuka iz flash preslike.</item>
+        <item quantity="other">Izvučeno %1$d\u00A0tvorničkih zvukova iz flash preslike.</item>
+    </plurals>
+    <plurals name="archive_imported_s6">
+        <item quantity="one">Uvezen %1$d\u00A0zvuk iz S6 paketa.</item>
+        <item quantity="few">Uvezena %1$d\u00A0zvuka iz S6 paketa.</item>
+        <item quantity="other">Uvezeno %1$d\u00A0zvukova iz S6 paketa.</item>
+    </plurals>
+    <string name="archive_import_failed">U toj datoteci nisu pronađeni čitljivi zvukovi za bicikl.</string>
+    <string name="archive_saved_zip_ok">Arhiva spremljena kao ZIP.</string>
+
+    <!-- Snimanje mikrofonom -->
+    <string name="archive_run_title">Snimi zvukove s bicikla</string>
+    <string name="archive_run_hint">Dok bicikl miruje, YABA redom pušta svakodnevne signale i snima svaki mikrofonom telefona. Alarmi i Apple Find\u00A0My tonovi nikad se ne pokreću automatski.</string>
+    <string name="archive_run_include_loud">Snimi i 6 glasnih zvona i truba</string>
+    <plurals name="archive_run_start">
+        <item quantity="one">Snimi %1$d\u00A0zvuk</item>
+        <item quantity="few">Snimi %1$d\u00A0zvuka</item>
+        <item quantity="other">Snimi %1$d\u00A0zvukova</item>
+    </plurals>
+    <string name="archive_run_stop">Zaustavi snimanje</string>
+    <string name="archive_run_progress">Snimanje „%1$s“ (%2$d od %3$d)</string>
+    <string name="archive_run_single_progress">Snimanje „%1$s“…</string>
+    <string name="archive_run_keep_quiet">Drži telefon blizu gornje cijevi. Zaustavljanje prekida niz; zvuk koji već svira završit će na biciklu.</string>
+    <plurals name="archive_run_done">
+        <item quantity="one">Spremljena %1$d\u00A0snimka.</item>
+        <item quantity="few">Spremljene %1$d\u00A0snimke.</item>
+        <item quantity="other">Spremljeno %1$d\u00A0snimki.</item>
+    </plurals>
+    <string name="archive_run_done_notes">%1$d\u00A0bez čujnog signala, %2$d\u00A0utišanih preskočeno.</string>
+    <string name="archive_run_disturbed">Snimanje je zaustavljeno jer se bicikl pomaknuo ili je pritisnuta tipka. Dovršene snimke su sačuvane.</string>
+    <string name="archive_run_tube_cd">Snimanje zvuka %1$d od %2$d</string>
+    <string name="archive_mic_perm_allow">Dopusti mikrofon</string>
+    <string name="archive_mic_perm_settings">Dopusti mikrofon u postavkama aplikacije</string>
+    <string name="archive_mic_perm_hint">YABA treba pristup mikrofonu za snimanje zvučnika bicikla. Sluša samo dok pokreneš snimanje.</string>
+
+    <!-- Zaštita prije prepisivanja, Find My u mirovanju i samopopravak -->
+    <string name="archive_record_first_action">Najprije snimi</string>
+    <string name="archive_bell_confirm_title">Prepiši trenutačni zvuk zvona</string>
+    <string name="archive_bell_confirm_text">YABA još nema snimku zvuka koji je trenutačno na mjestu „%1$s“. Možeš ga sada kratko snimiti mikrofonom prije slanja nove datoteke.</string>
+    <string name="archive_findmy_standstill">Ton traženja prebacuje bicikl na pet sekundi u stanje Find\u00A0My i može se pustiti samo dok bicikl miruje.</string>
+    <string name="archive_fmn_tiers_note">Na modelu S3 s Apple Find\u00A0My sustavom firmware koristi Find\u00A0My tonove i za uparivanje, uključivanje ili isključivanje (2× tipka Power dok je otključan) te rasparivanje (5× tipka Power).</string>
+    <string name="archive_heal_bell_title">Prijenos vlastitog zvona nije dovršen</string>
+    <string name="archive_heal_bell_text">Posljednji prijenos za „%1$s“ je prekinut. YABA je privremeno prebacila zvono na upravljaču na Ding-Dong kako bi ostalo čujno.</string>
+    <string name="archive_heal_bell_action">Ponovno pošalji „%1$s“</string>
+
+    <!-- Zvučni setovi -->
+    <string name="archive_sets_title">Zvučni setovi</string>
+    <string name="archive_sets_hint">Pet usklađenih tonova za zvono, zaključavanje, otključavanje, pokretanje i gašenje u jednom prijenosu. Svaka se datoteka najprije sprema u arhivu.</string>
+    <string name="archive_set_crystal_name">Kristal</string>
+    <string name="archive_set_crystal_desc">Čisti harmonijski tonovi zvona</string>
+    <string name="archive_set_analog_name">Analog</string>
+    <string name="archive_set_analog_desc">Topli studijski impulsi</string>
+    <string name="archive_set_gracht_name">Kanal</string>
+    <string name="archive_set_gracht_desc">Klasično mjedeno zvono s alikvotima</string>
+    <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
+    <string name="archive_set_s6_desc">Sastavljeno iz tvojih uvezenih S6 zvukova</string>
+    <string name="archive_set_send">Pošalji set</string>
+    <string name="archive_set_sending">Slanje %1$s: „%2$s“ (%3$d/%4$d, %5$d\u00A0%%)</string>
+    <string name="archive_set_done">Zvučni set „%1$s“ (%2$d\u00A0zvukova) prenesen.</string>
+    <string name="archive_set_failed">Zvučni set „%1$s“ stao je nakon %2$d od %3$d\u00A0zvukova.</string>
+
+    <!-- Zvukovi i Find My u zapisniku -->
+    <string name="archive_log_title">Zvukovi i Find\u00A0My u zapisniku</string>
+    <string name="archive_log_intro">Bicikl bilježi svaki odsvirani zvuk s razinom glasnoće, uključujući alarme i Apple Find\u00A0My signale dok je bio parkiran.</string>
+    <string name="archive_log_none">U spremljenom zapisniku još nema zvučnih događaja.</string>
+    <string name="archive_log_vol">razina\u00A0%1$d</string>
+    <string name="archive_log_ble_play">Pokrenuto putem Bluetootha</string>
+    <string name="archive_log_stopped">Zvučni izlaz zaustavljen</string>
+    <string name="archive_log_tag_alarm">Alarm</string>
+    <string name="archive_log_tag_findmy">Apple Find\u00A0My</string>
+    <string name="archive_log_fmn_pair">Find\u00A0My uparen</string>
+    <string name="archive_log_fmn_off">Find\u00A0My isključen</string>
+    <string name="archive_log_fmn_on">Find\u00A0My uključen</string>
+    <string name="archive_log_fmn_locate">Find\u00A0My glasno traženje</string>
+    <plurals name="archive_log_summary">
+        <item quantity="one">Zabilježen %1$d\u00A0zvuk</item>
+        <item quantity="few">Zabilježena %1$d\u00A0zvuka</item>
+        <item quantity="other">Zabilježeno %1$d\u00A0zvukova</item>
+    </plurals>
+    <plurals name="archive_log_summary_alarms">
+        <item quantity="one">%1$d\u00A0alarm</item>
+        <item quantity="few">%1$d\u00A0alarma</item>
+        <item quantity="other">%1$d\u00A0alarma</item>
+    </plurals>
+    <plurals name="archive_log_summary_findmy">
+        <item quantity="one">%1$d\u00A0Find\u00A0My signal</item>
+        <item quantity="few">%1$d\u00A0Find\u00A0My signala</item>
+        <item quantity="other">%1$d\u00A0Find\u00A0My signala</item>
+    </plurals>
+</resources>

@@ -22,6 +22,7 @@
     <string name="logview_ride_share_title">Condividi la registrazione del tragitto</string>
     <string name="logview_ride_live">Questo file è in fase di scrittura. YABA lo rilegge ogni %1$d secondi.</string>
     <string name="logview_ride_partial">L’ultima riga è stata interrotta durante la scrittura e non viene mostrata.</string>
+    <string name="logview_ride_no_stop">La registrazione si interrompe %1$s senza essere stata fermata: YABA è stata chiusa mentre la registrazione dei tragitti era attiva (da Android, da un risparmio batteria o da un arresto anomalo). La fine è venuta dal telefono, non dalla bici.</string>
     <plurals name="logview_ride_skipped">
         <item quantity="one">%d riga non fa parte di una registrazione del tragitto e non viene mostrata.</item>
         <item quantity="other">%d righe non fanno parte di una registrazione del tragitto e non vengono mostrate.</item>

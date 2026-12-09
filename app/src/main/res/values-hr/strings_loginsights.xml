@@ -46,6 +46,11 @@
         <item quantity="other">Spojeno iz %d očitanja</item>
     </plurals>
     <string name="loginsights_archive_span">Od %1$s do %2$s, prema satu bicikla</string>
+    <plurals name="loginsights_archive_clock_unset">
+        <item quantity="one">%d unos potječe iz vremena prije nego što je sat bicikla bio namješten. Nema datum, pa ga vožnje i vremena izostavljaju.</item>
+        <item quantity="few">%d unosa potječu iz vremena prije nego što je sat bicikla bio namješten. Nemaju datum, pa ih vožnje i vremena izostavljaju.</item>
+        <item quantity="other">%d unosa potječe iz vremena prije nego što je sat bicikla bio namješten. Nemaju datum, pa ih vožnje i vremena izostavljaju.</item>
+    </plurals>
     <string name="loginsights_archive_empty">Na ovom telefonu još nije spremljen nijedan mjerni redak.</string>
     <string name="loginsights_archive_hint">Svako očitanje ostaje na telefonu. YABA ih spaja, pa ostaju i vožnje koje je bicikl već prebrisao u svojoj memoriji od 128\u00A0KB.</string>
     <string name="loginsights_archive_read">Pročitaj dnevnik sada</string>
@@ -141,15 +146,22 @@
         <item quantity="few">Mjenjač %d puta nije pronašao svoj položaj. Molim te, daj provjeriti mjenjač.</item>
         <item quantity="other">Mjenjač %d puta nije pronašao svoj položaj. Molim te, daj provjeriti mjenjač.</item>
     </plurals>
+    <plurals name="loginsights_shift_window">
+        <item quantity="one">Brojeno za posljednji %1$d dan dnevnika, od %2$s. Unosi ispod sežu dalje unatrag.</item>
+        <item quantity="few">Brojeno za posljednja %1$d dana dnevnika, od %2$s. Unosi ispod sežu dalje unatrag.</item>
+        <item quantity="other">Brojeno za posljednjih %1$d dana dnevnika, od %2$s. Unosi ispod sežu dalje unatrag.</item>
+    </plurals>
     <string name="loginsights_shift_retries">Ponovljene promjene</string>
     <string name="loginsights_shift_retries_hint">Brzina nije ušla iz prvog pokušaja.</string>
     <string name="loginsights_shift_per_hour">%s po satu vožnje</string>
     <string name="loginsights_shift_position">Greške položaja</string>
     <string name="loginsights_shift_position_hint">Mjenjač nije pronašao svoj položaj.</string>
+    <string name="loginsights_shift_last_position">Zadnji put %s</string>
     <string name="loginsights_shift_off">Mjenjač isključen</string>
     <string name="loginsights_shift_off_hint">Obično uobičajeno isključivanje nakon stanke.</string>
     <string name="loginsights_shift_zero">Kalibracije nulte točke</string>
     <string name="loginsights_shift_zero_hint">Mjenjač traži svoju nultu točku, obično nakon uključivanja.</string>
+    <string name="loginsights_shift_total">Cijeli spremljeni dnevnik: ponovljene promjene %1$d, greške položaja %2$d.</string>
     <string name="loginsights_shift_by_gear">Ponavljanja po brzini</string>
     <string name="loginsights_shift_gear">Brzina\u00A0%d</string>
     <string name="loginsights_shift_by_gear_cd">Ponavljanja po brzini. Brzina\u00A01: %1$d, brzina\u00A02: %2$d, brzina\u00A03: %3$d, brzina\u00A04: %4$d.</string>

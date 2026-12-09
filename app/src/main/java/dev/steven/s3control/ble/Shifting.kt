@@ -78,7 +78,7 @@ data class ShiftPoints(
     fun encode(): ByteArray = ByteArray(6) { toList()[it].coerceIn(0, 255).toByte() }
 
     /** "up 10, 19, 24, down 8, 17, 22 km/h" in the app language. */
-    fun short(): String = I18n.get(R.string.shift_points_short, up12, up23, up34, down21, down32, down43)
+    fun short(text: Texts = Texts.App): String = text.get(R.string.shift_points_short, up12, up23, up34, down21, down32, down43)
 
     companion object {
         /**
@@ -193,6 +193,17 @@ object ShiftRules {
         val hit = bounds.filter { it.kmh == limit }
         return if (hit.any { it.by == null }) null else hit.first().by
     }
+
+    /**
+     * The speed the shifter compares with its points: the bike's own (5532 as it reports it), the frame of the points and
+     * of the region limit. Not [BikeState.speedKmh]: while Speed++ changes the wheel setting, that is the real speed
+     * (×[BikeState.speedFactor]), and a marker drawn with it would run ahead of the points the bike shifts by. Null while
+     * the link shows no speed ([BikeState.speedKmh] null): a disconnect clears only that one and keeps the last raw value.
+     */
+    fun bikeKmh(s: BikeState): Int? = if (s.speedKmh == null) null else s.speedRawKmh
+
+    /** A point the bike compares with its own speed, as real km/h ([BikeState.speedFactor]); the same while it is 1. */
+    fun realKmh(pointKmh: Int, speedFactor: Float): Int = SpeedPlus.realKmh(pointKmh, speedFactor) ?: pointKmh
 }
 
 enum class ShiftProfile(@StringRes val labelRes: Int, @StringRes val reasonRes: Int) {
@@ -336,9 +347,20 @@ fun checkKept(written: ShiftWritten, mode: ShiftMode?, region: SpeedLimit?, poin
  * later connection reads them back. A match there is the closest YABA gets to proof that the flash
  * write worked; the firmware itself never reports a failed one.
  */
-class ShiftJournal private constructor(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("shifting", Context.MODE_PRIVATE)
-    private var map = decodeShiftJournal(prefs.getString(KEY, null))
+class ShiftJournal internal constructor(
+    initial: Map<String, ShiftWritten>,
+    private val persist: (String) -> Unit,
+) {
+    private constructor(context: Context) : this(
+        initial = context.applicationContext.getSharedPreferences("shifting", Context.MODE_PRIVATE)
+            .getString(KEY, null).let(::decodeShiftJournal),
+        persist = { encoded ->
+            context.applicationContext.getSharedPreferences("shifting", Context.MODE_PRIVATE)
+                .edit().putString(KEY, encoded).apply()
+        },
+    )
+
+    private var map = initial
 
     @Synchronized fun get(mac: String): ShiftWritten? = map[mac]
 
@@ -360,7 +382,7 @@ class ShiftJournal private constructor(context: Context) {
 
     private fun put(mac: String, w: ShiftWritten) {
         map = if (w.isEmpty) map - mac else map + (mac to w)
-        prefs.edit().putString(KEY, encodeShiftJournal(map)).apply()
+        persist(encodeShiftJournal(map))
     }
 
     companion object {
@@ -369,6 +391,9 @@ class ShiftJournal private constructor(context: Context) {
 
         fun get(context: Context): ShiftJournal =
             instance ?: synchronized(this) { instance ?: ShiftJournal(context).also { instance = it } }
+
+        internal fun inMemory(initial: Map<String, ShiftWritten> = emptyMap()): ShiftJournal =
+            ShiftJournal(initial) {}
     }
 }
 

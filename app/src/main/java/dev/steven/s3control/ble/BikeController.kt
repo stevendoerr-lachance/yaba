@@ -243,10 +243,13 @@ class BikeController(
 
         override fun transition(reduce: (BikeState) -> BikeState): Pair<BikeState, BikeState> =
             synchronized(applyLock) {
-                val b = _state.value
-                val a = reduce(b)
-                _state.value = a
-                b to a
+                lateinit var before: BikeState
+                lateinit var after: BikeState
+                _state.update { cur ->
+                    before = cur
+                    reduce(cur).also { after = it }
+                }
+                before to after
             }
 
         override fun recordChanges(before: BikeState, after: BikeState) = this@BikeController.recordChanges(before, after)
@@ -479,7 +482,7 @@ class BikeController(
         _state.update { it.copy(sharedLink = shared != null) }
         // The account MAC is not always the advertised address: scanning by name finds it either way.
         val device = shared
-            ?: (if (gatt.canScan) gatt.scan(spec, timeoutMs = if (attempt < 2) 12_000 else 20_000) else null)
+            ?: (if (gatt.canScan) gatt.scan(spec, timeoutMs = if (attempt < 2) 12_000 else 20_000, lowPower = attempt >= 5) else null)
             ?: gatt.deviceFor(bike.normalizedMac)
             ?: throw GattException(I18n.get(R.string.core_error_invalid_mac, bike.mac))
         _state.update { it.copy(link = Link.CONNECTING) }
@@ -826,11 +829,11 @@ class BikeController(
         c.readBikeLog(onDone)
     }
 
-    /** Custom bell into the Foghorn slot; [onDone] reports success. */
-    fun uploadBell(file: ByteArray, onDone: (Boolean) -> Unit = {}) = command(
+    /** Custom bell into the Foghorn slot; [onProgress] fires after each data block (`> 0f`); [onDone] reports success. */
+    fun uploadBell(file: ByteArray, onProgress: (Float) -> Unit = {}, onDone: (Boolean) -> Unit = {}) = command(
         Op.UPLOAD, I18n.get(R.string.core_cmd_custom_bell), needs = Feature.CUSTOM_BELL, onNotConnected = { onDone(false) },
     ) { c ->
-        c.uploadBell(file, onDone)
+        c.uploadBell(file, onProgress, onDone)
     }
 
     /**
@@ -1007,10 +1010,32 @@ class BikeController(
         }
     }
 
+    /**
+     * Suspend `PLAY_SOUND` write on [commandLock] for [SoundRunner], modelled on [guardCommand]: holds the
+     * command lock only for the single GATT write (never across the whole recording run), refuses while an
+     * upload or bike-log download is active, and throws [GattException] without clobbering [BikeState.lastCommandError].
+     */
+    suspend fun playNow(soundId: Int) {
+        val c = connection
+        val st = _state.value
+        if (c == null || !st.isReady) throw GattException(I18n.get(R.string.core_error_not_connected_wake))
+        val s3c = c as? S3Driver.Connection ?: throw GattException(I18n.get(R.string.core_error_not_on_this_bike))
+        if (Op.UPLOAD in st.busy || Op.BIKE_LOG in st.busy) throw GattException(I18n.get(R.string.sound_custom_wait_transfer))
+        commandLock.withLock {
+            if (connection !== c || !_state.value.isReady) throw GattException(I18n.get(R.string.core_error_not_connected_wake))
+            s3c.playSoundId(soundId)
+        }
+    }
+
+    /** Serialises a [BikeLab] GATT sequence with controller commands (OAD uploads, log downloads, shifting). */
+    internal suspend fun <T> runOnCommandLock(block: suspend () -> T): T = commandLock.withLock { block() }
+
     private fun backoffMs(attempt: Int): Long = when {
         attempt <= 1 -> 1_500
         attempt <= 3 -> 4_000
-        else -> 10_000
+        attempt <= 5 -> 10_000
+        attempt <= 8 -> 30_000
+        else -> 60_000
     }
 
     private fun wakeHint(msg: String, attempt: Int): String = when {

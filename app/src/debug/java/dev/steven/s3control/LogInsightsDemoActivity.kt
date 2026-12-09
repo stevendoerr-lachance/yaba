@@ -31,7 +31,7 @@ import kotlin.math.roundToInt
 
 /**
  * Debug-only: the Fahrtenschreiber on a generated three-day log, without touching the real archive.
- * adb shell am start -n dev.steven.yaba/dev.steven.s3control.LogInsightsDemoActivity
+ * adb shell am start -n dev.steven.yaba.debug/dev.steven.s3control.LogInsightsDemoActivity
  *   [--es theme dark|light] [--es view entry]
  * Start `DemoActivity --es mode ready` first to have a "connected" demo bike for the live battery.
  */
@@ -157,8 +157,8 @@ private object DemoBikeLog {
 
         // Yesterday: shaken twice at night without a ride, charged, then a ride with shift retries.
         g.at(d1, 3, 12); g.soc = 15.0; g.batT = 11.0; g.limit = DerateTable.limitAmps(15, 11.0) ?: 15
-        g.boot("WAKE_SRC_MEMS", 14); g.idle(3)
-        g.at(d1, 3, 47); g.boot("WAKE_SRC_MEMS", 15); g.idle(2)
+        g.boot("WAKE_SRC_MEMS", 14); g.line("09/03:12:04 SOUND_SE vol 38"); g.idle(3)
+        g.at(d1, 3, 47); g.boot("WAKE_SRC_MEMS", 15); g.line("09/03:47:08 SOUND_SU vol 38"); g.line("09/03:47:16 SOUND_S5 vol 30"); g.idle(2)
         g.at(d1, 9, 0); g.boot("WAKE_SRC_CHG", 16)
         repeat(8) { g.soc += 6.0; g.row(0.0, 0.0, false, lux = 400) }
         g.at(d1, 17, 30); g.soc = 92.0; g.batT = 17.0; g.limit = 30
@@ -174,9 +174,12 @@ private object DemoBikeLog {
         // This morning: cold battery, the limit opens once it is warmer than 5 °C.
         g.at(today, 6, 55); g.soc = 81.0; g.batT = 3.5; g.motorT = 6; g.drvT = 8
         g.limit = DerateTable.limitAmps(81, 3.5) ?: 20
-        g.boot("WAKE_SRC_KICKLOCK", 18); g.line("MT zeropos")
+        g.boot("WAKE_SRC_KICKLOCK", 18); g.line("SOUND_SD vol 30"); g.line("SOUND_ST vol 30"); g.line("MT zeropos")
         g.idle(2)
-        g.ride(44, cruise = 22.5, socDrop = 7.0, warm = 3.0, stops = setOf(18))
+        g.ride(
+            44, cruise = 22.5, socDrop = 7.0, warm = 3.0, stops = setOf(18),
+            events = mapOf(10 to "SOUND_SA vol 38", 25 to "CMD_BLE_SOUND_PLAY"),
+        )
         g.idle(2)
         return g.sb.toString()
     }

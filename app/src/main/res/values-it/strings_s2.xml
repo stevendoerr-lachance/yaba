@@ -65,4 +65,5 @@
     <string name="core_error_s2_pair_mismatch">La S2 imposta regione e livello insieme, e ora indica %3$s km/h al livello %4$s invece di %1$d km/h al livello %2$d. Controlla entrambe le impostazioni.</string>
     <string name="core_log_s2_implausible">Blocco di stato S2 non plausibile (batteria %1$d%%, modulo %2$d%%, velocità %3$d): la chiave della bici è giusta?</string>
     <string name="core_detail_s2_frame_implausible">Byte modificati: %1$s. Valori non plausibili: la chiave è giusta?</string>
+    <string name="core_error_s2_wrong_key">La chiave non corrisponde: la S2 risponde con valori che nessuna bici invia. Aggiungi di nuovo la bici nel garage con la chiave giusta o ricaricala.</string>
 </resources>

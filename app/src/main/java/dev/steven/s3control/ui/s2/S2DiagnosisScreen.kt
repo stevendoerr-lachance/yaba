@@ -76,6 +76,7 @@ import dev.steven.s3control.ble.Op
 import dev.steven.s3control.ble.S2Faults
 import dev.steven.s3control.ble.S2Frame
 import dev.steven.s3control.ble.S2Mute
+import dev.steven.s3control.ble.S2Prefs
 import dev.steven.s3control.ble.SpeedLimit
 import dev.steven.s3control.ride.GpsSpeed
 import dev.steven.s3control.ui.cockpit.rememberRideLoggerStarter
@@ -761,7 +762,9 @@ private fun ByteCell(index: Int, hex: String, changed: Boolean, count: Int, modi
 /**
  * The switch and, while it is on, the unconfirmed commands that have no place on the other pages: the GATT overview
  * (test step 2), muting the lock sounds (step 13, what does 0x06 do?) and the off-road region (does the S2 take
- * region 2?), the latter behind a confirmation and only at a standstill.
+ * region 2?), the latter behind a confirmation and only at a standstill. Neither undoes more than it tests: the
+ * mute buttons switch only the lock bits of the mask the bike reports, and the way back from off-road sends the
+ * region the bike had before the test.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -800,12 +803,14 @@ private fun TestModeSection(vm: AppViewModel) {
     )
     if (copied > 0) Hint(stringResource(R.string.s2diag_copied), Modifier.padding(top = S3.s))
 
-    // Test step 13: MUTE 0x06 with the lock and unlock bits (vanbike-lib calls 0x06 "pair remote").
+    // Test step 13: MUTE 0x06 with the lock and unlock bits (vanbike-lib calls 0x06 "pair remote"). The command sends
+    // the whole mask, so both buttons start from the one the bike reports and wait until it has reported one.
     Spacer(Modifier.height(S3.l))
     Text(stringResource(R.string.s2fix_mute_title), style = S3.type.bodyStrong, color = c.paint)
     Spacer(Modifier.height(S3.xs))
     Hint(stringResource(R.string.s2fix_mute_hint))
-    state.s2MuteMask?.takeIf { ready }?.let { mask ->
+    val muteMask = state.s2MuteMask?.takeIf { ready }
+    muteMask?.let { mask ->
         val muted = mask and S2Mute.LOCK_STATE == S2Mute.LOCK_STATE
         Text(
             stringResource(if (muted) R.string.s2fix_mute_reports_on else R.string.s2fix_mute_reports_off),
@@ -814,21 +819,23 @@ private fun TestModeSection(vm: AppViewModel) {
             modifier = Modifier.padding(top = S3.xs),
         )
     }
+    val sendMute = { on: Boolean ->
+        muteMask?.let { mask ->
+            sent = Op.MUTE
+            vm.bike.clearCommandError()
+            vm.bike.setMutedSounds(S2Mute.switched(mask, S2Mute.LOCK_STATE, on))
+        }
+    }
     Spacer(Modifier.height(S3.s))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(S3.s), verticalArrangement = Arrangement.spacedBy(S3.s)) {
-        QuietButton(
-            stringResource(R.string.s2fix_mute_on),
-            { sent = Op.MUTE; vm.bike.clearCommandError(); vm.bike.setMutedSounds(S2Mute.LOCK_STATE) },
-            enabled = ready && idle,
-        )
-        QuietButton(
-            stringResource(R.string.s2fix_mute_off),
-            { sent = Op.MUTE; vm.bike.clearCommandError(); vm.bike.setMutedSounds(0) },
-            enabled = ready && idle,
-        )
+        QuietButton(stringResource(R.string.s2fix_mute_on), { sendMute(true) }, enabled = muteMask != null && idle)
+        QuietButton(stringResource(R.string.s2fix_mute_off), { sendMute(false) }, enabled = muteMask != null && idle)
     }
 
-    // Off-road (region 2, 37 km/h): does the S2 accept it? Only to see the answer, on the stand, then back.
+    // Off-road (region 2, 37 km/h): does the S2 accept it? Only to see the answer, on the stand, then back to the
+    // bike's own region, remembered when the test was sent (every road region to pick from if YABA never saw it).
+    val mac = state.bike?.normalizedMac
+    val backTo = remember(mac, state.speedLimit) { S2Prefs.backFromOffroad(mac?.let(vm.bike.s2Prefs::regionBeforeOffroad)) }
     Spacer(Modifier.height(S3.l))
     Text(stringResource(R.string.s2fix_offroad_title), style = S3.type.bodyStrong, color = c.paint)
     Spacer(Modifier.height(S3.xs))
@@ -849,11 +856,13 @@ private fun TestModeSection(vm: AppViewModel) {
             enabled = ready && idle && !state.moving && state.speedLimit != SpeedLimit.NO_LIMIT,
         )
         if (ready && state.speedLimit == SpeedLimit.NO_LIMIT) {
-            QuietButton(
-                stringResource(R.string.s2fix_offroad_back),
-                { sent = Op.SPEED; vm.bike.clearCommandError(); vm.bike.setSpeedLimit(SpeedLimit.EU) },
-                enabled = idle,
-            )
+            for (back in backTo) {
+                QuietButton(
+                    stringResource(R.string.s2fix_offroad_back, back.kmh),
+                    { sent = Op.SPEED; vm.bike.clearCommandError(); vm.bike.setSpeedLimit(back) },
+                    enabled = idle,
+                )
+            }
         }
     }
     if (ready && state.moving) Hint(stringResource(R.string.s2fix_offroad_standstill), Modifier.padding(top = S3.xs))
@@ -871,6 +880,7 @@ private fun TestModeSection(vm: AppViewModel) {
                     confirmOffroad = false
                     sent = Op.SPEED
                     vm.bike.clearCommandError()
+                    state.bike?.let { vm.bike.s2Prefs.rememberRegionBeforeOffroad(it.normalizedMac, state.speedLimit) }
                     vm.bike.setSpeedLimit(SpeedLimit.NO_LIMIT)
                 }) { Text(stringResource(R.string.s2fix_offroad_confirm_send), style = S3.type.bodyStrong, color = c.signal) }
             },

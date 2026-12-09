@@ -24,6 +24,8 @@ data class Share(
     val expiresAt: String?,
     val durationSeconds: Long?,
     val role: String?,
+    /** The bike the invitation was asked for (the request's id, not the server's word): a list is never shown under another bike. */
+    val bikeId: Long? = null,
 )
 
 data class AccountBikes(
@@ -74,50 +76,20 @@ class VanMoofApi(
 
     suspend fun bikes(session: ApiSession): AccountBikes {
         val json = unwrap(request("GET", "/getCustomerData?includeBikeDetails=", bearer = session.token))
-        val details = json.optJSONObject("data")?.optJSONArray("bikeDetails") ?: JSONArray()
-        val bikes = ArrayList<BikeCredentials>()
-        val skipped = ArrayList<String>()
-        for (i in 0 until details.length()) {
-            val b = details.optJSONObject(i) ?: continue
-            val name = b.optStringOrNull("name") ?: "VanMoof"
-            val key = b.optJSONObject("key")
-            val mac = b.optStringOrNull("macAddress")
-            val encryptionKey = key?.optStringOrNull("encryptionKey")
-            if (key == null || mac == null || encryptionKey == null) {
-                skipped += name
-                continue
-            }
-            val color = b.optJSONObject("modelColor")
-            bikes += BikeCredentials(
-                id = b.opt("id")?.toString()?.toLongOrNull(),
-                name = name,
-                ownerName = b.optStringOrNull("ownerName"),
-                mac = normalizeMac(mac),
-                encryptionKey = encryptionKey.lowercase(),
-                userKeyId = key.optInt("userKeyId", 1),
-                frameNumber = b.optStringOrNull("frameNumber"),
-                modelName = b.optStringOrNull("modelName"),
-                colorPrimary = color?.optStringOrNull("primary"),
-                colorSecondary = color?.optStringOrNull("secondary"),
-                thumbnailUrl = b.optJSONObject("links")?.optStringOrNull("thumbnail"),
-                bleProfile = b.optStringOrNull("bleProfile"),
-                fromAccount = true,
-            )
-        }
-        return AccountBikes(bikes, skipped)
+        return parseCustomerData(json)
     }
 
     suspend fun shares(session: ApiSession, bikeId: Long): List<Share> {
         val json = unwrap(request("GET", "/getBikeSharingInvitationsForBike/$bikeId", bearer = session.token))
         val arr = json.optJSONArray("invitations") ?: return emptyList()
-        return (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.toShare() }
+        return (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.toShare()?.copy(bikeId = bikeId) }
     }
 
     suspend fun share(session: ApiSession, bikeId: Long, email: String, durationSeconds: Long?): Share? {
         val body = JSONObject().put("email", email).put("bikeId", bikeId).put("role", "user")
         if (durationSeconds != null) body.put("duration", durationSeconds)
         val json = unwrap(request("POST", "/createBikeSharingInvitation", bearer = session.token, body = body))
-        return json.optJSONObject("result")?.toShare()
+        return json.optJSONObject("result")?.toShare()?.copy(bikeId = bikeId)
     }
 
     suspend fun revoke(session: ApiSession, guid: String) {
@@ -214,5 +186,40 @@ class VanMoofApi(
     companion object {
         /** The public app key every S3/X3 client uses (also in mooovy, pymoof, VanMoofKit). */
         const val API_KEY = "fcb38d47-f14b-30cf-843b-26283f6a5819"
+
+        /** Pure parser for `/getCustomerData?includeBikeDetails=` responses, unit-tested without network. */
+        internal fun parseCustomerData(json: JSONObject): AccountBikes {
+            val details = json.optJSONObject("data")?.optJSONArray("bikeDetails") ?: JSONArray()
+            val bikes = ArrayList<BikeCredentials>()
+            val skipped = ArrayList<String>()
+            for (i in 0 until details.length()) {
+                val b = details.optJSONObject(i) ?: continue
+                val name = b.optStringOrNull("name") ?: "VanMoof"
+                val key = b.optJSONObject("key")
+                val mac = b.optStringOrNull("macAddress")
+                val encryptionKey = key?.optStringOrNull("encryptionKey")
+                if (key == null || mac == null || encryptionKey == null) {
+                    skipped += name
+                    continue
+                }
+                val color = b.optJSONObject("modelColor")
+                bikes += BikeCredentials(
+                    id = b.opt("id")?.toString()?.toLongOrNull(),
+                    name = name,
+                    ownerName = b.optStringOrNull("ownerName"),
+                    mac = normalizeMac(mac),
+                    encryptionKey = encryptionKey.lowercase(),
+                    userKeyId = key.optInt("userKeyId", 1),
+                    frameNumber = b.optStringOrNull("frameNumber"),
+                    modelName = b.optStringOrNull("modelName"),
+                    colorPrimary = color?.optStringOrNull("primary"),
+                    colorSecondary = color?.optStringOrNull("secondary"),
+                    thumbnailUrl = b.optJSONObject("links")?.optStringOrNull("thumbnail"),
+                    bleProfile = b.optStringOrNull("bleProfile"),
+                    fromAccount = true,
+                )
+            }
+            return AccountBikes(bikes, skipped)
+        }
     }
 }

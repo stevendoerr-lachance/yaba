@@ -22,6 +22,7 @@
     <string name="logview_ride_share_title">Ritregistratie delen</string>
     <string name="logview_ride_live">Dit bestand wordt op dit moment geschreven. YABA leest het elke %1$d seconden opnieuw.</string>
     <string name="logview_ride_partial">De laatste regel is tijdens het schrijven afgebroken en ontbreekt in de weergave.</string>
+    <string name="logview_ride_no_stop">De registratie breekt %1$s af zonder te zijn gestopt: YABA werd afgesloten terwijl de ritregistratie liep (door Android, een batterijbesparing of een crash). Het einde kwam van de telefoon, niet van de fiets.</string>
     <plurals name="logview_ride_skipped">
         <item quantity="one">%d regel hoort niet bij een ritregistratie en ontbreekt in de weergave.</item>
         <item quantity="other">%d regels horen niet bij een ritregistratie en ontbreken in de weergave.</item>

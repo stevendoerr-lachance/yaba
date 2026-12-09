@@ -15,7 +15,7 @@ class EventLog(private val capacity: Int = 3000) {
     /** [MARK]: a moment the rider marked in the cockpit (or a situation tag after a takeover). */
     enum class Kind { LINK, STATE, COMMAND, ERROR, ALERT, INFO, MARK }
 
-    /** Stable identifiers for the incidents the diagnosis page counts. */
+    /** Stable identifiers for the incidents the diagnosis page counts, and for the rows a log reader looks for. */
     enum class Code {
         LINK_LOST_RIDING, SHIPPING, KICKLOCK_RIDING, SUPPLY_LOW, FAULT,
         SHUTDOWN_RIDING, POWER_BUTTON_RIDING, BATTERY_JUMP, MARK,
@@ -23,6 +23,11 @@ class EventLog(private val capacity: Int = 3000) {
         GUARD,
         /** The Wache: a trigger (movement at the bike). */
         GUARD_ALARM,
+        /**
+         * The ride logger started and stopped ([RideRecorder]). A recording with the first and without the second
+         * ended while the logger ran: the app was closed, not stopped ([RideLogReader.RideLog.endsWithoutStop]).
+         */
+        LOGGER_STARTED, LOGGER_STOPPED,
     }
 
     data class Event(
@@ -36,7 +41,8 @@ class EventLog(private val capacity: Int = 3000) {
         /** Monotonic per process; survives [clear], so "newer than" never depends on list positions. */
         val seq: Long = 0,
     ) {
-        val time: String get() = TIME.format(Instant.ofEpochMilli(atMillis))
+        /** In the phone's zone as it is now (it may have changed since the process started). */
+        val time: String get() = TIME.format(Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault()))
     }
 
     private val _events = MutableStateFlow<List<Event>>(emptyList())
@@ -62,6 +68,6 @@ class EventLog(private val capacity: Int = 3000) {
     fun clear() = synchronized(this) { _events.value = emptyList() }
 
     private companion object {
-        val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault())
+        val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
     }
 }

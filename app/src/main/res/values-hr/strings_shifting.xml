@@ -97,4 +97,5 @@
     <string name="shift_error_read">Trenutne postavke mijenjanja nije bilo moguće pročitati. Ništa nije poslano.</string>
     <string name="shift_error_no_region">Regija bicikla nije poznata, pa YABA ne zna koja memorija točaka mijenjanja vrijedi. Ništa nije poslano.</string>
     <string name="shift_error_region_moved">Regija se promijenila nakon što su ove točke postavljene. Ništa nije poslano; ponovno ih provjeri.</string>
+    <string name="shift_speedplus_note">Bicikl mijenja brzine prema vlastitom brzinomjeru, a ne prema stvarnoj brzini koju prikazuje YABA. Oznaka brzine na traci prati brzinu bicikla: njegova točka na %1$d\u00A0km/h stvarno dolazi na otprilike %2$d\u00A0km/h.</string>
 </resources>

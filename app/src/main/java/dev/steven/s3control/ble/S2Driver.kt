@@ -15,6 +15,8 @@ import java.util.UUID
  * backup code, the off-road region, the alarm; plan A1 "Test") are refused unless [testMode] is on, here as well
  * as in the controller's feature gate (the alarm on/off switch has no feature there, so only here). In test mode
  * every change of the status block is logged in full, so the ride logger's CSV holds the whole test session.
+ * A block no real S2 can send ([S2Frame.plausible]) never becomes the state, and the first block of a link is the
+ * key check ([Connection.start]).
  */
 class S2Driver(
     private val port: GattPort,
@@ -74,6 +76,8 @@ class S2Driver(
 
         /** The last status block of this link, for the test-mode change log. */
         private var lastFrame: S2Frame? = null
+        /** The last [S2Frame.plausible] block of this link; null while none came (with a wrong key none ever does). */
+        private var lastPlausible: S2Frame? = null
         private val frameLock = Any()
 
         override suspend fun subscribe(): Int = if (session.subscribe()) 1 else 0
@@ -84,8 +88,20 @@ class S2Driver(
             runCatching { apply(f, pushed = true) }
         }
 
-        /** No connect-time writes: Device Information (once per bike), then the status block (OldMoofKit setupConnection). */
-        override suspend fun start() = refresh(includeVersions = host.state.deviceInfo.isEmpty())
+        /**
+         * No connect-time writes: Device Information (once per bike), then the status block (OldMoofKit setupConnection).
+         * That block is the key check. The bike never acknowledges PASSCODE and AES-ECB "decrypts" with any key, so a
+         * wrong key shows only as implausible blocks; a standing bike even sends the same noise again and again. If the
+         * block is implausible and no block of this link was plausible yet, the link ends with [BikeRefusedException]:
+         * the same key would read the same noise, so the controller does not retry, and the rider reads why.
+         */
+        override suspend fun start() {
+            if (host.state.deviceInfo.isEmpty()) readDeviceInfo()
+            val f = runCatching { frame(session.readFrame()).also { apply(it) } }.getOrNull() ?: return
+            if (!testMode() && !f.plausible && synchronized(frameLock) { lastPlausible } == null) {
+                throw BikeRefusedException(text.get(R.string.core_error_s2_wrong_key))
+            }
+        }
 
         override suspend fun refresh(includeVersions: Boolean) {
             if (includeVersions) readDeviceInfo()
@@ -186,7 +202,9 @@ class S2Driver(
          */
         override suspend fun wake() {
             if (host.state.moving) throw GattException(text.get(R.string.core_error_wake_riding))
-            val current = synchronized(frameLock) { lastFrame } ?: frame(session.readFrame()).also { apply(it) }
+            val current = synchronized(frameLock) { lastPlausible } ?: frame(session.readFrame()).also { apply(it) }
+            // A module state decoded from noise must not decide whether test mode is needed.
+            if (!current.plausible) throw GattException(text.get(R.string.core_error_s2_frame))
             when (current.moduleState) {
                 S2ModuleState.STANDBY -> Unit
                 S2ModuleState.ON -> return
@@ -217,7 +235,7 @@ class S2Driver(
 
         override suspend fun play(sound: Sound): Unit = notOnThisBike()
 
-        override suspend fun uploadBell(file: ByteArray, onDone: (Boolean) -> Unit) {
+        override suspend fun uploadBell(file: ByteArray, onProgress: (Float) -> Unit, onDone: (Boolean) -> Unit) {
             onDone(false)
             notOnThisBike()
         }
@@ -255,16 +273,23 @@ class S2Driver(
 
         /**
          * One status block into the state; in test mode, a change of it is logged in full first, tagged when it is
-         * not [S2Frame.plausible]. The first block of a link is checked before anything is clamped: the bike never
-         * acknowledges PASSCODE, so an implausible first block is the one sign of a wrong key. [pushed]: it came as a
-         * notification, not as the answer to a read (the error catcher reports how often the bike pushes).
+         * not [S2Frame.plausible]. An implausible block never becomes the state: clamped by [S2State] it would look
+         * real (a lock that flips, a made-up error code, 30 to 99 km/h that counts as riding). The drive diagnosis
+         * still gets it, to count. The first block of a link is checked before anything else: the bike never
+         * acknowledges PASSCODE, so an implausible first block is the one sign of a wrong key ([start]). [pushed]: it
+         * came as a notification, not as the answer to a read (the error catcher reports how often the bike pushes).
          */
         private fun apply(f: S2Frame, pushed: Boolean = false) {
-            val previous = synchronized(frameLock) { lastFrame.also { lastFrame = f } }
+            val previous = synchronized(frameLock) {
+                lastFrame.also {
+                    lastFrame = f
+                    if (f.plausible) lastPlausible = f
+                }
+            }
             if (previous == null && !f.plausible) {
                 host.log(EventLog.Kind.ALERT, text.get(R.string.core_log_s2_implausible, f.motorBattery, f.moduleBattery, f.speed))
             }
-            val (before, after) = host.transition { S2State.apply(it, f) }
+            val change = if (f.plausible) host.transition { S2State.apply(it, f) } else null
             host.onS2Frame(f, pushed)
             if (testMode() && previous != f) {
                 val changed = f.changedBytes(previous).joinToString(",")
@@ -274,7 +299,7 @@ class S2Driver(
                     text.get(if (f.plausible) R.string.core_detail_s2_frame_changed else R.string.core_detail_s2_frame_implausible, changed),
                 )
             }
-            host.recordChanges(before, after)
+            change?.let { (before, after) -> host.recordChanges(before, after) }
         }
 
         /**

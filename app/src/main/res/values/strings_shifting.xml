@@ -98,4 +98,5 @@
     <string name="shift_error_no_region">The bike’s region is unknown, so YABA cannot tell which shift point slot is in use. Nothing was sent.</string>
     <string name="shift_error_region_moved">The region changed since you set these points. Nothing was sent; check them again.</string>
     <string name="shift_gesture_twice" translatable="false">×2</string>
+    <string name="shift_speedplus_note">The bike shifts by its own speedo, not by the real speed YABA shows. The speed mark on the strip follows the bike’s speed: its %1$d\u00A0km/h point comes at about %2$d\u00A0km/h real.</string>
 </resources>

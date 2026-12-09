@@ -3,6 +3,13 @@ package dev.steven.s3control
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import dev.steven.s3control.audio.ArchiveKind
+import dev.steven.s3control.audio.ClipSlot
+import dev.steven.s3control.audio.SoundArchive
+import dev.steven.s3control.audio.SoundMic
+import dev.steven.s3control.audio.SoundSetFamily
+import dev.steven.s3control.audio.TakeTrim
+import dev.steven.s3control.audio.VmSound
 import dev.steven.s3control.ble.ChargeState
 import dev.steven.s3control.ble.DefenceState
 import dev.steven.s3control.ble.AlarmStage
@@ -19,6 +26,7 @@ import dev.steven.s3control.ble.GuardPhase
 import dev.steven.s3control.ble.GuardState
 import dev.steven.s3control.ble.GuardTexts
 import dev.steven.s3control.ble.GuardTrigger
+import dev.steven.s3control.ble.LabProtocol
 import dev.steven.s3control.ble.SirenNote
 import dev.steven.s3control.ble.LightMode
 import dev.steven.s3control.ble.Link
@@ -29,6 +37,10 @@ import dev.steven.s3control.ble.ShiftMode
 import dev.steven.s3control.ble.ShiftPoints
 import dev.steven.s3control.ble.ShiftProfile
 import dev.steven.s3control.ble.ShiftProfiles
+import dev.steven.s3control.ble.SOUNDS
+import dev.steven.s3control.ble.SoundRunBlock
+import dev.steven.s3control.ble.SoundRunOps
+import dev.steven.s3control.ble.SoundTiers
 import dev.steven.s3control.ble.SpeedLimit
 import dev.steven.s3control.ble.SpeedPlus
 import dev.steven.s3control.ble.SpeedPlusStore
@@ -52,9 +64,9 @@ import java.util.Random
 
 /**
  * Debug-only: seeds a demo bike and a canned live state, then opens the app.
- * adb shell am start -n dev.steven.s3control/.DemoActivity --es mode ready|riding|offline|empty|onboard [--es limit EU|US|JP]
+ * adb shell am start -n dev.steven.yaba.debug/dev.steven.s3control.DemoActivity --es mode ready|riding|offline|empty|onboard [--es limit EU|US|JP]
  *   [--es shift standard|flat|hilly|custom|invalid|zero|odd|manual] [--es keys bell|boost|both]
- * e.g. adb shell am start -n dev.steven.s3control/.DemoActivity --es mode riding --es shift flat
+ * e.g. adb shell am start -n dev.steven.yaba.debug/dev.steven.s3control.DemoActivity --es mode riding --es shift flat
  * A stand-in bike answers the shifting commands, so mode and points writes run their real reads,
  * writes and read-backs (zero = all six points 0, odd = values in a layout YABA does not know).
  *
@@ -96,6 +108,11 @@ class DemoActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val graph = (application as S3App).graph
+        if (!intent.getBooleanExtra("force", false) && graph.account.contents.value.bikes.any { it.fromAccount }) {
+            // Never clobber a vault that holds real account bikes unless explicitly forced.
+            finish()
+            return
+        }
         val mode = intent.getStringExtra("mode") ?: "ready"
         // The opening film is out of the way for every demo (it would cover the screen for 17 s); --ez intro true plays it.
         graph.settings.update { it.copy(introSeen = !intent.getBooleanExtra("intro", false)) }
@@ -108,11 +125,13 @@ class DemoActivity : Activity() {
         // Back to the live Wache (normally OFF) unless a guard mode sets it below.
         if (mode !in GUARD_MODES) graph.guard.demo(null)
         if (mode == "empty") {
+            graph.soundRunner.setDemoStandIn(null, null)
             graph.account.contents.value.bikes.forEach { graph.account.remove(it.mac) }
             graph.bike.disconnect(silent = true)
             // The first-run flow without the opening film in front of it (clear the app data to see the film).
             graph.settings.update { it.copy(introSeen = true, onboardingDone = false) }
         } else if (mode == "onboard") {
+            graph.soundRunner.setDemoStandIn(null, null)
             // A key is stored, the onboarding is not through: Bluetooth access, search and first unlock run for real.
             graph.account.addManual(bike)
             graph.account.setLastBike(bike.mac)
@@ -164,10 +183,19 @@ class DemoActivity : Activity() {
                     lock = LockState.UNLOCKED, defence = DefenceState.UNLOCKED, raw = guarded.raw + (Gatt.ALARM_STATE.short to byteArrayOf(0)),
                 )
                 else -> base
+            }.let { st ->
+                if (intent.getBooleanExtra("damagedBell", false)) st.copy(bell = BellTone.BELL) else st
             }.let { st -> intent.getStringExtra("limit")?.let { l -> st.copy(speedLimit = SpeedLimit.valueOf(l)) } ?: st }
                 .let { st -> withShifting(st, intent.getStringExtra("shift"), intent.getStringExtra("keys")) }
                 .let { st -> withSpeedPlus(st, bike) }
             graph.bike.demo(state, DemoShiftBike(state))
+            installDemoSoundStandIn(graph, bike)
+            if (mode == "archive" || intent.getBooleanExtra("sounds", false)) {
+                seedDemoArchive(graph, bike)
+            }
+            if (intent.getBooleanExtra("damagedBell", false)) {
+                seedDamagedBell(graph, bike)
+            }
             if (mode in GUARD_MODES) {
                 graph.guard.demo(guardDemo(mode, bike), notify = intent.getBooleanExtra("notify", false))
                 if (mode == "guard_triggered") {
@@ -444,6 +472,113 @@ class DemoActivity : Activity() {
             flow.value = transform(flow.value)
         }
     }
+
+    /** Installs a pure-Kotlin synthesized mic + playNow stand-in so recording runs work smoothly in the emulator. */
+    private fun installDemoSoundStandIn(graph: AppGraph, bike: BikeCredentials) {
+        var lastPlayedId = 0x0A
+        val ops = object : SoundRunOps {
+            override fun blocked(): SoundRunBlock? {
+                val s = graph.bike.state.value
+                return when {
+                    !s.isReady -> SoundRunBlock.NOT_CONNECTED
+                    s.family == BikeFamily.S2 -> SoundRunBlock.NOT_S3
+                    LabProtocol.isMovingOrButtonHeld(s) -> SoundRunBlock.NOT_PARKED
+                    graph.guard.state.value.active -> SoundRunBlock.GUARD_ACTIVE
+                    else -> null
+                }
+            }
+
+            override fun isDisturbed(initialLock: LockState?): Boolean {
+                val s = graph.bike.state.value
+                return !s.isReady || LabProtocol.isMovingOrButtonHeld(s) || (initialLock != null && s.lock != initialLock)
+            }
+
+            override fun currentLock(): LockState? = graph.bike.state.value.lock
+            override fun tierOf(soundId: Int): SoundTiers.Tier? = graph.lab.state.value.soundTiers?.tierOf(soundId)
+            override fun bikeInfo(): Triple<String?, String?, String?> = Triple(bike.normalizedMac, bike.name, "1.9.3")
+            override fun soundLabel(soundId: Int): String = SOUNDS.firstOrNull { it.id == soundId }?.label ?: "Ton $soundId"
+            override suspend fun playNow(soundId: Int) { lastPlayedId = soundId }
+            override suspend fun pause(ms: Long) { delay(minOf(ms, 120L)) }
+        }
+        val mic = object : SoundMic {
+            override suspend fun recordTake(
+                onReadyToTrigger: suspend () -> Unit,
+                isDisturbed: () -> Boolean,
+                onLevelMask: (Int) -> Unit,
+                maxDurationMs: Int,
+                silenceHoldMs: Int,
+            ): TakeTrim.Outcome {
+                onReadyToTrigger()
+                val rate = 22_050
+                val freq = 420.0 + (lastPlayedId % 19) * 37.0
+                val n = rate * 45 / 100 // 0.45 s synthesized chime
+                val pcm = ShortArray(n) { i ->
+                    val t = i.toDouble() / rate
+                    val env = kotlin.math.exp(-5.5 * t) * (1.0 - kotlin.math.exp(-90.0 * t))
+                    val v = kotlin.math.sin(2.0 * Math.PI * freq * t) + 0.35 * kotlin.math.sin(2.0 * Math.PI * freq * 1.5 * t)
+                    (v * env * 18_000.0).toInt().coerceIn(-32_000, 32_000).toShort()
+                }
+                for (step in 0 until 10) {
+                    if (isDisturbed()) return TakeTrim.Outcome.Disturbed
+                    val peak = (19_000.0 * kotlin.math.exp(-0.28 * step)).toInt()
+                    onLevelMask(TakeTrim.levelColumnMask(peak))
+                    delay(28L)
+                }
+                onLevelMask(TakeTrim.levelColumnMask(120))
+                return TakeTrim.Outcome.Saved(pcm, rate, pcm.size / rate.toFloat(), peak = 18_000, hitCap = false)
+            }
+        }
+        graph.soundRunner.setDemoStandIn(ops, mic)
+    }
+
+    private fun seedDemoArchive(graph: AppGraph, bike: BikeCredentials) {
+        val gen = SoundSetFamily.CRYSTAL.synthesize("Kristall", "Klingel", slotLabel = { it.name })
+        val lockName = SOUNDS.firstOrNull { it.id == ClipSlot.LOCK.soundId }?.label ?: "Schließen"
+        val unlockName = SOUNDS.firstOrNull { it.id == ClipSlot.UNLOCK.soundId }?.label ?: "Öffnen"
+        val startName = SOUNDS.firstOrNull { it.id == ClipSlot.STARTUP.soundId }?.label ?: "Start"
+        val offName = SOUNDS.firstOrNull { it.id == ClipSlot.SHUTDOWN.soundId }?.label ?: "Ausschalten"
+        val wavLock = VmSound.unwrapWav(gen.slots.getValue(ClipSlot.LOCK).bytes)
+        if (wavLock != null) {
+            graph.soundArchive.store(
+                bytes = wavLock,
+                name = lockName,
+                kind = ArchiveKind.RECORDED,
+                soundId = ClipSlot.LOCK.soundId,
+                mac = bike.normalizedMac,
+                bikeName = bike.name,
+                firmware = "1.9.3",
+            )
+        }
+        graph.soundArchive.store(
+            bytes = gen.slots.getValue(ClipSlot.UNLOCK).bytes,
+            name = unlockName,
+            kind = ArchiveKind.DUMP,
+            soundId = ClipSlot.UNLOCK.soundId,
+            dumpSlot = ClipSlot.UNLOCK.soundId,
+        )
+        // Seed 4 S6-tagged entries so the VanMoof S6 Sound Set row also lights up in demo archive mode.
+        val analog = SoundSetFamily.ANALOG.synthesize("VanMoof S6", "Ping", slotLabel = { it.name })
+        graph.soundArchive.store(analog.bell.bytes, "S6 · Ping", ArchiveKind.IMPORTED, soundId = ClipSlot.BELL_SOUND_ID, sourceTag = "S6")
+        graph.soundArchive.store(analog.slots.getValue(ClipSlot.LOCK).bytes, "S6 · $lockName", ArchiveKind.IMPORTED, soundId = ClipSlot.LOCK.soundId, sourceTag = "S6")
+        graph.soundArchive.store(analog.slots.getValue(ClipSlot.STARTUP).bytes, "S6 · $startName", ArchiveKind.IMPORTED, soundId = ClipSlot.STARTUP.soundId, sourceTag = "S6")
+        graph.soundArchive.store(analog.slots.getValue(ClipSlot.SHUTDOWN).bytes, "S6 · $offName", ArchiveKind.IMPORTED, soundId = ClipSlot.SHUTDOWN.soundId, sourceTag = "S6")
+    }
+
+    private fun seedDamagedBell(graph: AppGraph, bike: BikeCredentials) {
+        val gen = SoundSetFamily.GRACHT.synthesize("Gracht", "Gracht-Glocke", slotLabel = { it.name })
+        val item = graph.soundArchive.store(
+            bytes = gen.bell.bytes,
+            name = "Gracht-Glocke",
+            kind = ArchiveKind.SENT,
+            soundId = ClipSlot.BELL_SOUND_ID,
+            mac = bike.normalizedMac,
+            bikeName = bike.name,
+            firmware = "1.9.3",
+        )
+        graph.soundArchive.markSlotTouched(bike.normalizedMac, SoundArchive.BELL_SLOT_KEY, item.id, null)
+        graph.soundArchive.finishSlotTransfer(bike.normalizedMac, SoundArchive.BELL_SLOT_KEY, item.id, ok = false, touched = true)
+        graph.soundArchive.markFallbackBellApplied(bike.normalizedMac)
+    }
 }
 
 /**
@@ -596,6 +731,8 @@ private object DemoLogs {
         line("Wake counter 19 of 168, type 3")
         line("Set power state to PWR_NORMAL (Current limit: 30.0 A, SOC: 87 %)")
         t += 1
+        line("SOUND_SD vol 30")
+        line("SOUND_ST vol 30")
         line("MT zeropos")
         var odo = 4_708.2
         val rnd = Random(5)
@@ -603,6 +740,7 @@ private object DemoLogs {
             val speed = if (i == 0 || i == 10 || i == 22) 0.0 else 21.0 + rnd.nextGaussian() * 2.0
             odo += speed * 30 / 3600
             val soc = 87 - i * 13 / 42
+            if (i == 10) line("SOUND_SA vol 38")
             if (i == 28) line("Error E42 KICKLOCK_COIL")
             line(
                 String.format(

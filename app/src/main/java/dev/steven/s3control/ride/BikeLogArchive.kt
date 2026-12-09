@@ -80,12 +80,21 @@ class BikeLogArchive(val dir: File) {
             for (text in downloads) {
                 val lines = text.split('\n').map { it.trimEnd('\r') }.filter { it.isNotBlank() }
                 if (lines.isEmpty()) continue
+                val counts = HashMap<String, Int>()
+                val keys = Array(lines.size) { i ->
+                    val l = lines[i]
+                    if (isStamped(l)) {
+                        val n = counts.getOrDefault(l, 0)
+                        counts[l] = n + 1
+                        "$n\n$l"
+                    } else null
+                }
                 // The newest line of this download the archive already holds.
                 var anchor = -1
                 if (seen.isNotEmpty()) {
                     for (i in lines.indices.reversed()) {
-                        val l = lines[i]
-                        if (isStamped(l) && l in seen) { anchor = i; break }
+                        val k = keys[i]
+                        if (k != null && k in seen) { anchor = i; break }
                     }
                 }
                 val start = when {
@@ -94,11 +103,9 @@ class BikeLogArchive(val dir: File) {
                     else -> 0
                 }
                 for (i in start until lines.size) {
-                    val l = lines[i]
-                    if (isStamped(l)) {
-                        if (!seen.add(l)) continue
-                    }
-                    out.add(l)
+                    val k = keys[i]
+                    if (k != null && !seen.add(k)) continue
+                    out.add(lines[i])
                 }
             }
             return out

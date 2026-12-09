@@ -149,7 +149,7 @@ interface BikeConnection {
     suspend fun play(sound: Sound): Unit = unsupported()
 
     /** [onDone] reports the result; a driver without custom bells reports false. */
-    suspend fun uploadBell(file: ByteArray, onDone: (Boolean) -> Unit) {
+    suspend fun uploadBell(file: ByteArray, onProgress: (Float) -> Unit = {}, onDone: (Boolean) -> Unit) {
         onDone(false)
         unsupported()
     }

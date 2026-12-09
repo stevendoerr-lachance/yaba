@@ -137,6 +137,12 @@ object S2Mute {
     const val MODULE_STATE = WAKEUP or SLEEP
     /** The bits one wire byte can hold. */
     const val WIRE_BITS = 0xFF shl 6
+
+    /**
+     * The bike's [current] mask with [bits] switched on or off and every other bit kept: MUTE sends the whole byte,
+     * so muting the lock sounds must not unmute the wake and sleep sounds (or anything the official app set).
+     */
+    fun switched(current: Int, bits: Int, on: Boolean): Int = (if (on) current or bits else current and bits.inv()) and WIRE_BITS
 }
 
 /**

@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import dev.steven.s3control.MainActivity
@@ -24,11 +25,16 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-/** Keeps the process and BLE link alive while the ride logger runs with the screen off. */
+/**
+ * Keeps the process and BLE link alive while the ride logger runs with the screen off: a foreground service and, like
+ * [GuardService], a partial wake lock, so the 2 s samples, the 1.5 s poll and a reconnect keep running in Doze.
+ */
 class RideLoggerService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var wakeLock: PowerManager.WakeLock? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -66,6 +72,7 @@ class RideLoggerService : Service() {
         }
         if (started) return START_NOT_STICKY
         started = true
+        holdWakeLock()
         val nm = getSystemService(NotificationManager::class.java)
         scope.launch {
             combine(graph.bike.state, graph.recorder.status) { b, r ->
@@ -85,8 +92,17 @@ class RideLoggerService : Service() {
                 }
                 title to line
             }.filterNotNull().distinctUntilChanged().conflate().collect { (title, line) ->
+                // conflate can still hold a line from before the stop: checked right before every notify, so no
+                // update outlives the stop as an ordinary ongoing notification.
+                if (!graph.recorder.status.value.active) return@collect
                 nm.notify(NOTIFICATION_ID, build(title, line))
                 delay(1_000) // at most one update per second
+            }
+        }
+        scope.launch {
+            while (isActive) {
+                delay(WAKE_RENEW_MS)
+                holdWakeLock()
             }
         }
         return START_NOT_STICKY
@@ -106,8 +122,24 @@ class RideLoggerService : Service() {
         )
     }
 
+    /** One partial wake lock, not reference counted, with a timeout so it can never outlive a crash by much. */
+    private fun holdWakeLock() {
+        val pm = getSystemService(PowerManager::class.java) ?: return
+        val lock = wakeLock ?: pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_TAG).also {
+            it.setReferenceCounted(false)
+            wakeLock = it
+        }
+        runCatching { lock.acquire(WAKE_TIMEOUT_MS) }
+    }
+
     override fun onDestroy() {
         scope.cancel()
+        // A notify that raced the stop must not stay behind as an ordinary ongoing notification.
+        if (!(application as S3App).graph.recorder.status.value.active) {
+            runCatching { getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID) }
+        }
+        runCatching { wakeLock?.takeIf { it.isHeld }?.release() }
+        wakeLock = null
         super.onDestroy()
     }
 
@@ -139,5 +171,8 @@ class RideLoggerService : Service() {
         const val CHANNEL = "ride"
         const val NOTIFICATION_ID = 7
         const val ACTION_STOP = "dev.steven.s3control.STOP_RIDE"
+        private const val WAKE_TAG = "YABA:ride"
+        private const val WAKE_TIMEOUT_MS = 15 * 60_000L
+        private const val WAKE_RENEW_MS = 10 * 60_000L
     }
 }

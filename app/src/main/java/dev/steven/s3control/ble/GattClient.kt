@@ -112,14 +112,15 @@ class GattClient(private val context: Context, private val onAdapterBackOn: () -
      * timeout. A spec with a service filter takes only a result that [ScanSpec.accepts]: that filter matches
      * every bike of the generation nearby. Without one, every result already matched the address or a name.
      */
-    suspend fun scan(spec: ScanSpec, timeoutMs: Long): BluetoothDevice? {
+    suspend fun scan(spec: ScanSpec, timeoutMs: Long, lowPower: Boolean = false): BluetoothDevice? {
         val scanner = adapter?.bluetoothLeScanner ?: throw GattException(I18n.get(R.string.core_error_bluetooth_off))
         val filters = buildList {
             if (BluetoothAdapter.checkBluetoothAddress(spec.mac)) add(ScanFilter.Builder().setDeviceAddress(spec.mac).build())
             spec.names.forEach { add(ScanFilter.Builder().setDeviceName(it).build()) }
             spec.service?.let { add(ScanFilter.Builder().setServiceUuid(ParcelUuid(it)).build()) }
         }
-        val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
+        val mode = if (lowPower) ScanSettings.SCAN_MODE_BALANCED else ScanSettings.SCAN_MODE_LOW_LATENCY
+        val settings = ScanSettings.Builder().setScanMode(mode).build()
         _link.value = Link.Scanning
         var callback: ScanCallback? = null
         val found = withTimeoutOrNull(timeoutMs) {
@@ -331,7 +332,12 @@ class GattClient(private val context: Context, private val onAdapterBackOn: () -
         try {
             if (!start(g)) throw GattException(I18n.get(R.string.core_error_op_not_started, I18n.get(whatRes)))
             val r = withTimeoutOrNull(timeoutMs) { wait.await() }
-                ?: throw GattException(I18n.get(R.string.core_error_op_timeout, I18n.get(whatRes)))
+            if (r == null) {
+                // Android's BluetoothGatt keeps mDeviceBusy set until ~30 s ATT timeout: tear the wedged link down now.
+                pendingOp = null
+                close()
+                throw GattException(I18n.get(R.string.core_error_op_timeout, I18n.get(whatRes)))
+            }
             if (r.status == DISCONNECTED_STATUS) throw GattException(I18n.get(R.string.core_error_link_lost))
             if (r.status != BluetoothGatt.GATT_SUCCESS) {
                 throw GattException(I18n.get(R.string.core_error_op_failed, I18n.get(whatRes), r.status), r.status)

@@ -65,4 +65,5 @@
     <string name="core_error_s2_pair_mismatch">Le S2 règle région et niveau ensemble, et il indique maintenant %3$s km/h au niveau %4$s au lieu de %1$d km/h au niveau %2$d. Vérifiez les deux réglages.</string>
     <string name="core_log_s2_implausible">Bloc d’état S2 invraisemblable (batterie %1$d %%, module %2$d %%, vitesse %3$d) : la clé du vélo est-elle correcte ?</string>
     <string name="core_detail_s2_frame_implausible">Octets modifiés : %1$s. Valeurs invraisemblables : la clé est-elle correcte ?</string>
+    <string name="core_error_s2_wrong_key">La clé ne correspond pas : le S2 répond avec des valeurs qu’aucun vélo n’envoie. Ajoute de nouveau le vélo dans le garage avec la bonne clé ou recharge-le.</string>
 </resources>

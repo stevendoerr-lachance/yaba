@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Klang-Archiv, Flash-Abbild- und S6-Import, Mikrofonaufnahme, Klangbilder und Tonverlauf im Fahrtenschreiber. -->
+<resources>
+    <string name="archive_title">Archiv</string>
+    <string name="archive_hint">Jeder Ton, den YABA sendet, aufnimmt oder einliest, bleibt dauerhaft auf diesem Handy, bereit zum Anhören, Teilen als ZIP oder Zurücksenden auf jeden Platz.</string>
+    <string name="archive_empty">Auf diesem Handy liegt noch kein Ton im Archiv. Nimm die Töne deines Bikes auf oder importiere eine VM_SOUND-Datei, eine WAV-Datei, ein S6-Audiopaket oder ein Flash-Abbild.</string>
+    <plurals name="archive_summary_count">
+        <item quantity="one">%1$d\u00A0Ton · %2$s</item>
+        <item quantity="other">%1$d\u00A0Töne · %2$s</item>
+    </plurals>
+    <string name="archive_size_kb">%1$d\u00A0kB</string>
+    <string name="archive_size_mb">%1$s\u00A0MB</string>
+
+    <string name="archive_kind_recorded">Mikrofonaufnahme</string>
+    <string name="archive_kind_dump">Original aus Flash-Abbild</string>
+    <string name="archive_kind_s6">VanMoof\u00A0S6</string>
+    <string name="archive_kind_cc0">Klangbild</string>
+    <string name="archive_kind_sent">Gesendet</string>
+    <string name="archive_kind_imported">Importiert</string>
+    <string name="archive_row_meta">%1$s · %2$s</string>
+    <string name="archive_send_action">Senden</string>
+    <string name="archive_delete_action">Löschen</string>
+    <string name="archive_send_sheet_title">Ziel am Bike für „%1$s“</string>
+    <string name="archive_send_bell_slot">Klingelton (ersetzt „%1$s“)</string>
+    <string name="archive_more">Weitere Töne anzeigen</string>
+
+    <!-- Import & ZIP-Sicherung -->
+    <string name="archive_import_button">Datei oder Abbild importieren</string>
+    <string name="archive_import_hint">Liest VM_SOUND, WAV, S6-Audiopakete, ZIP-Sicherungen und 64-MB-Flash-Abbilder. Ein Abbild wird nie kopiert; Schlüsselbereiche bleiben unberührt.</string>
+    <string name="archive_export_zip">Archiv als ZIP teilen</string>
+    <string name="archive_save_zip">ZIP speichern</string>
+    <string name="archive_export_subject">YABA Klang-Archiv</string>
+    <plurals name="archive_imported_ok">
+        <item quantity="one">%1$d\u00A0Ton ins Archiv übernommen.</item>
+        <item quantity="other">%1$d\u00A0Töne ins Archiv übernommen.</item>
+    </plurals>
+    <plurals name="archive_imported_dump">
+        <item quantity="one">%1$d\u00A0Werkston aus dem Flash-Abbild gelesen.</item>
+        <item quantity="other">%1$d\u00A0Werkstöne aus dem Flash-Abbild gelesen.</item>
+    </plurals>
+    <plurals name="archive_imported_s6">
+        <item quantity="one">%1$d\u00A0Ton aus dem S6-Audiopaket übernommen.</item>
+        <item quantity="other">%1$d\u00A0Töne aus dem S6-Audiopaket übernommen.</item>
+    </plurals>
+    <string name="archive_import_failed">In dieser Datei wurden keine lesbaren Töne für das Bike gefunden.</string>
+    <string name="archive_saved_zip_ok">Archiv als ZIP gespeichert.</string>
+
+    <!-- Mikrofonaufnahme -->
+    <string name="archive_run_title">Töne vom Bike aufnehmen</string>
+    <string name="archive_run_hint">YABA spielt die Alltagstöne im Stand nacheinander ab und schneidet jeden Ton über das Handy-Mikrofon mit. Alarme und Apple-Find-My-Töne werden nie automatisch ausgelöst.</string>
+    <string name="archive_run_include_loud">Auch die 6 lauten Klingeln und Hupen aufnehmen</string>
+    <plurals name="archive_run_start">
+        <item quantity="one">%1$d\u00A0Ton aufnehmen</item>
+        <item quantity="other">%1$d\u00A0Töne aufnehmen</item>
+    </plurals>
+    <string name="archive_run_stop">Aufnahme beenden</string>
+    <string name="archive_run_progress">Nimmt „%1$s“ auf (%2$d von %3$d)</string>
+    <string name="archive_run_single_progress">Nimmt „%1$s“ auf …</string>
+    <string name="archive_run_keep_quiet">Bitte halt das Handy nah ans Oberrohr. Beim Abbrechen endet der Durchlauf; der gerade spielende Ton klingt am Bike noch aus.</string>
+    <plurals name="archive_run_done">
+        <item quantity="one">%1$d\u00A0Aufnahme gesichert.</item>
+        <item quantity="other">%1$d\u00A0Aufnahmen gesichert.</item>
+    </plurals>
+    <string name="archive_run_done_notes">%1$d\u00A0ohne hörbaren Pegel, %2$d\u00A0stummgeschaltet übersprungen.</string>
+    <string name="archive_run_disturbed">Aufnahme beendet, weil das Bike bewegt oder eine Taste gedrückt wurde. Fertige Aufnahmen bleiben gesichert.</string>
+    <string name="archive_run_tube_cd">Tonaufnahme %1$d von %2$d</string>
+    <string name="archive_mic_perm_allow">Mikrofon freigeben</string>
+    <string name="archive_mic_perm_settings">Mikrofon in den App-Einstellungen freigeben</string>
+    <string name="archive_mic_perm_hint">Für den Mitschnitt braucht YABA Zugriff auf das Mikrofon. Es hört nur zu, während du eine Aufnahme startest.</string>
+
+    <!-- Schutz vor Überschreiben, Suchton im Stand & Selbstheilung -->
+    <string name="archive_record_first_action">Erst aufnehmen</string>
+    <string name="archive_bell_confirm_title">Klingelton im Bike überschreiben</string>
+    <string name="archive_bell_confirm_text">YABA hat vom Ton, der gerade auf „%1$s“ liegt, noch keine Aufnahme. Du kannst ihn jetzt kurz über das Mikrofon sichern, bevor die neue Datei gesendet wird.</string>
+    <string name="archive_findmy_standstill">Der Suchton schaltet das Bike für fünf Sekunden in den Find-My-Zustand und lässt sich nur im Stand abspielen.</string>
+    <string name="archive_fmn_tiers_note">Auf einem S3 mit Apple Find\u00A0My nutzt die Firmware die Find-My-Töne auch zum Koppeln, Ein- und Ausschalten (2× Power-Taste im entriegelten Stand) und Entkoppeln (5× Power-Taste).</string>
+    <string name="archive_heal_bell_title">Eigener Klingelton unvollständig</string>
+    <string name="archive_heal_bell_text">Die letzte Übertragung von „%1$s“ brach ab. YABA hat die Lenkerklingel vorübergehend auf Ding-Dong gestellt, damit sie hörbar bleibt.</string>
+    <string name="archive_heal_bell_action">„%1$s“ erneut senden</string>
+
+    <!-- Klangbilder -->
+    <string name="archive_sets_title">Klangbilder</string>
+    <string name="archive_sets_hint">Fünf aufeinander abgestimmte Töne für Klingel, Schließen, Öffnen, Start und Ausschalten in einer Übertragung. Jede Datei landet zuvor im Archiv.</string>
+    <string name="archive_set_crystal_name">Kristall</string>
+    <string name="archive_set_crystal_desc">Klare, harmonische Glockentöne</string>
+    <string name="archive_set_analog_name">Analog</string>
+    <string name="archive_set_analog_desc">Warme, präzise Studio-Impulse</string>
+    <string name="archive_set_gracht_name">Gracht</string>
+    <string name="archive_set_gracht_desc">Klassische Messingklingel mit Obertonklang</string>
+    <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
+    <string name="archive_set_s6_desc">Aus deinen importierten S6-Tönen zusammengestellt</string>
+    <string name="archive_set_send">Set senden</string>
+    <string name="archive_set_sending">Sendet %1$s: „%2$s“ (%3$d/%4$d, %5$d\u00A0%%)</string>
+    <string name="archive_set_done">Klangbild „%1$s“ (%2$d\u00A0Töne) übertragen.</string>
+    <string name="archive_set_failed">Klangbild „%1$s“ endete nach %2$d von %3$d\u00A0Tönen.</string>
+
+    <!-- Ton- und Find-My-Verlauf im Fahrtenschreiber -->
+    <string name="archive_log_title">Töne &amp; Find\u00A0My im Protokoll</string>
+    <string name="archive_log_intro">Das Bike schreibt jeden gespielten Ton mit Lautstärkepegel ins Protokoll, auch Alarme und Apple-Find-My-Signale im geparkten Zustand.</string>
+    <string name="archive_log_none">Im gesicherten Protokoll stehen noch keine Ton-Ereignisse.</string>
+    <string name="archive_log_vol">Pegel\u00A0%1$d</string>
+    <string name="archive_log_ble_play">Über Bluetooth ausgelöst</string>
+    <string name="archive_log_stopped">Tonausgabe beendet</string>
+    <string name="archive_log_tag_alarm">Alarm</string>
+    <string name="archive_log_tag_findmy">Apple Find\u00A0My</string>
+    <string name="archive_log_fmn_pair">Find\u00A0My gekoppelt</string>
+    <string name="archive_log_fmn_off">Find\u00A0My ausgeschaltet</string>
+    <string name="archive_log_fmn_on">Find\u00A0My eingeschaltet</string>
+    <string name="archive_log_fmn_locate">Find\u00A0My Lautsuche</string>
+    <plurals name="archive_log_summary">
+        <item quantity="one">%1$d\u00A0Ton protokolliert</item>
+        <item quantity="other">%1$d\u00A0Töne protokolliert</item>
+    </plurals>
+    <plurals name="archive_log_summary_alarms">
+        <item quantity="one">%1$d\u00A0Alarm</item>
+        <item quantity="other">%1$d\u00A0Alarme</item>
+    </plurals>
+    <plurals name="archive_log_summary_findmy">
+        <item quantity="one">%1$d\u00A0Find-My-Signal</item>
+        <item quantity="other">%1$d\u00A0Find-My-Signale</item>
+    </plurals>
+</resources>

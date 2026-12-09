@@ -1,7 +1,6 @@
 package dev.steven.s3control.ble
 
 import android.content.Context
-import dev.steven.s3control.I18n
 import dev.steven.s3control.R
 import dev.steven.s3control.data.BikeCredentials
 import dev.steven.s3control.ride.EventLog
@@ -21,7 +20,39 @@ import kotlinx.coroutines.launch
  * link goes ([onLinkDown]). Each link's [Connection] keeps its own session, so the collector, the poll loop and
  * every queued command run on the session they started with, exactly as the controller's lambdas did.
  */
-class S3Driver(context: Context, private val gatt: GattClient, private val host: DriverHost) : BikeDriver {
+class S3Driver internal constructor(
+    private val gatt: GattPort,
+    private val host: DriverHost,
+    private val shiftJournal: ShiftJournal,
+    private val speedPlusStore: SpeedPlusStore,
+    private val text: Texts = Texts.App,
+    private val timing: Timing = Timing(),
+) : BikeDriver {
+
+    constructor(context: Context, gatt: GattClient, host: DriverHost) : this(
+        gatt = GattClientPort(gatt),
+        host = host,
+        shiftJournal = ShiftJournal.get(context),
+        speedPlusStore = SpeedPlusStore(context.applicationContext),
+        text = Texts.App,
+    )
+
+    data class Timing(
+        val lockWaitMs: Long = 800,
+        val speedWaitMs: Long = 400,
+        val retryWaitMs: Long = 350,
+        val powerWaitMs: Long = 150,
+        val boostWaitMs: Long = 200,
+        val lightWaitMs: Long = 200,
+        val wakeWaitMs: Long = 500,
+        val backupWaitMs: Long = 200,
+        val uploadSettleMs: Long = 300,
+        val regionPointsDelayMs: Long = 2_500,
+    ) {
+        companion object {
+            val ZERO = Timing(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+        }
+    }
 
     override val family: BikeFamily get() = BikeFamily.S3
 
@@ -35,12 +66,12 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
         apply = { ch, v -> apply(ch, v) },
         onCheck = { check -> host.update { it.copy(shiftCheck = check) } },
     )
-    private val shiftJournal = ShiftJournal.get(context)
 
     /** Debug builds: a stand-in bike for the shifting commands while a demo state is shown. */
     @Volatile var demoShiftLink: ShiftLink? = null
 
-    private val speedPlusStore = SpeedPlusStore(context.applicationContext)
+    /** Set when `5513` (`OAD_STATUS`) pushes an error code (`0x16`, `0x17`, `0xF8`, `0xFF`) mid-transfer. */
+    @Volatile private var oadFailureCode: Int? = null
 
     /** The bike's factory wheel size for Speed++ ([SpeedPlus.stock]); [deviceModel] is its 5549, [current] its 5564. */
     fun wheelStock(bike: BikeCredentials?, deviceModel: String?, current: Int?): WheelStock =
@@ -91,11 +122,11 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
     private fun notAnS3(): Exception {
         val refusal = if (gatt.hasService(S2Gatt.SERVICE)) host.state.bike?.refusalFamily?.sharedServiceRefusal else null
         // A refusal is final for this bike ([BikeRefusedException]); "not an S3" stays the ordinary, retried error.
-        return if (refusal != null) BikeRefusedException(I18n.get(refusal)) else GattException(I18n.get(R.string.core_error_not_s3))
+        return if (refusal != null) BikeRefusedException(text.get(refusal)) else GattException(text.get(R.string.core_error_not_s3))
     }
 
     override suspend fun authenticate(bike: BikeCredentials): Connection {
-        val s = BikeSession(gatt, bike)
+        val s = BikeSession(gatt, bike, text)
         // The bike drops unauthenticated links after 30 s, so authenticate before anything else.
         s.authenticate()
         session = s
@@ -154,7 +185,10 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
 
         override suspend fun play(sound: Sound) = this@S3Driver.play(session, sound)
 
-        override suspend fun uploadBell(file: ByteArray, onDone: (Boolean) -> Unit) = this@S3Driver.uploadBell(session, file, onDone)
+        suspend fun playSoundId(soundId: Int) = session.write(Gatt.PLAY_SOUND, byteArrayOf(soundId.toByte(), 1))
+
+        override suspend fun uploadBell(file: ByteArray, onProgress: (Float) -> Unit, onDone: (Boolean) -> Unit) =
+            this@S3Driver.uploadBell(session, file, onProgress, onDone)
 
         override suspend fun readBikeLog(onDone: (String?) -> Unit) = this@S3Driver.readBikeLog(session, onDone)
 
@@ -228,7 +262,7 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
             }
             val fw = versions.firstOrNull { it.first == Gatt.BIKE_FIRMWARE }?.second
             host.update { it.copy(versionValues = versions, firmware = fw ?: it.firmware) }
-            fw?.let { host.log(EventLog.Kind.INFO, I18n.get(R.string.core_log_firmware, it)) }
+            fw?.let { host.log(EventLog.Kind.INFO, text.get(R.string.core_log_firmware, it)) }
         }
         // First, so the real speed is right from the first SPEED value (Speed++ survives app restarts).
         if (onConnect && s.has(Gatt.WHEEL_SIZE)) runCatching { apply(Gatt.WHEEL_SIZE, s.read(Gatt.WHEEL_SIZE)) }
@@ -246,11 +280,11 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
             val check = ShiftCheck.of(modeRaw, pointsRaw)
             host.update { it.copy(shiftCheck = check) }
             val st = host.state
-            val unknown = I18n.get(R.string.shift_unknown)
-            val points = st.shiftPointsCurrent?.let { p -> st.shiftProfile?.label ?: p.short() } ?: unknown
-            host.log(EventLog.Kind.INFO, shiftWhat(I18n.get(R.string.shift_log_state, st.shiftMode?.label ?: unknown, points)))
+            val unknown = text.get(R.string.shift_unknown)
+            val points = st.shiftPointsCurrent?.let { p -> st.shiftProfile?.let { text.get(it.labelRes) } ?: p.short(text) } ?: unknown
+            host.log(EventLog.Kind.INFO, shiftWhat(text.get(R.string.shift_log_state, st.shiftMode?.let { text.get(it.labelRes) } ?: unknown, points)))
             if (check != ShiftCheck.OK) {
-                host.log(EventLog.Kind.ALERT, I18n.get(R.string.shift_check_failed, st.firmware ?: unknown, ShiftCheck.detail(modeRaw, pointsRaw)))
+                host.log(EventLog.Kind.ALERT, text.get(R.string.shift_check_failed, st.firmware ?: unknown, ShiftCheck.detail(modeRaw, pointsRaw)))
             } else if (onConnect) {
                 checkLastShiftWrite(st)
             }
@@ -268,21 +302,21 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
         val fw = st.firmware ?: UNKNOWN
         val notices = buildList {
             if (kept.mode == false) {
-                add(I18n.get(R.string.shift_persist_mode_lost, written.mode?.label ?: UNKNOWN, st.shiftMode?.label ?: UNKNOWN))
+                add(text.get(R.string.shift_persist_mode_lost, written.mode?.let { text.get(it.labelRes) } ?: UNKNOWN, st.shiftMode?.let { text.get(it.labelRes) } ?: UNKNOWN))
             }
             if (kept.points == false) {
-                add(I18n.get(R.string.shift_persist_points_lost, written.points?.short() ?: UNKNOWN, st.shiftPointsCurrent?.short() ?: UNKNOWN))
+                add(text.get(R.string.shift_persist_points_lost, written.points?.short(text) ?: UNKNOWN, st.shiftPointsCurrent?.short(text) ?: UNKNOWN))
             }
         }
-        if (kept.mode == true || kept.points == true) host.log(EventLog.Kind.INFO, I18n.get(R.string.shift_persist_ok, fw))
-        for (n in notices) host.log(EventLog.Kind.ALERT, n, I18n.get(R.string.core_log_firmware, fw))
+        if (kept.mode == true || kept.points == true) host.log(EventLog.Kind.INFO, text.get(R.string.shift_persist_ok, fw))
+        for (n in notices) host.log(EventLog.Kind.ALERT, n, text.get(R.string.core_log_firmware, fw))
         if (notices.isNotEmpty()) host.update { it.copy(shiftNotice = notices.joinToString(" ")) }
         shiftJournal.settle(mac, kept)
     }
 
     /** A shifting log line with the bike's firmware: the handlers were only ever read for 1.07.06. */
-    fun shiftWhat(text: String): String =
-        host.state.firmware?.let { I18n.get(R.string.shift_log_fw, text, it) } ?: text
+    fun shiftWhat(what: String): String =
+        host.state.firmware?.let { text.get(R.string.shift_log_fw, what, it) } ?: what
 
     /** Re-reads 5537 (cheap: a read never touches flash). */
     private suspend fun readShiftPoints(s: BikeSession) {
@@ -341,13 +375,16 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
         host.onValue(ch, v, pushed)
         val b0 = v.u8()
         if (ch == Gatt.UNLOCK_REQUEST && pushed && (b0 ?: 0) == 1) host.onUnlockRequest()
-        if (ch == Gatt.OAD_STATUS && pushed) host.log(EventLog.Kind.INFO, I18n.get(R.string.core_log_transfer, oadStatus(b0)))
+        if (ch == Gatt.OAD_STATUS && pushed) {
+            if (b0 != null && b0 in OAD_ERROR_CODES) oadFailureCode = b0
+            host.log(EventLog.Kind.INFO, text.get(R.string.core_log_transfer, oadStatus(b0)))
+        }
         // Another region means another shift point slot: read 5537 again once the bike has
         // finished persisting the region (about 2 s; reads in between may still give the old slot).
         if (ch == Gatt.SPEED_LIMIT && pushed && before.speedLimit != after.speedLimit && after.shiftSupported) {
             val s = session
             if (s != null) host.scope.launch {
-                delay(2_500)
+                delay(timing.regionPointsDelayMs)
                 if (session === s) host.withCommandLock { readShiftPoints(s) }
             }
         }
@@ -358,24 +395,29 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
 
     private suspend fun unlock(s: BikeSession) {
         s.write(Gatt.LOCK_STATE, byteArrayOf(2))
-        delay(800)
+        delay(timing.lockWaitMs)
         apply(Gatt.LOCK_STATE, s.read(Gatt.LOCK_STATE))
     }
 
     private suspend fun lock(s: BikeSession) {
+        if (host.state.speedKmh == null) {
+            if (s.has(Gatt.SPEED)) runCatching { apply(Gatt.SPEED, s.read(Gatt.SPEED)) }
+            if (s.has(Gatt.ERRORS)) runCatching { apply(Gatt.ERRORS, s.read(Gatt.ERRORS)) }
+        }
+        if (host.state.moving) throw GattException(text.get(R.string.shell_hero_lock_parked))
         s.write(Gatt.LOCK_STATE, byteArrayOf(1))
-        delay(800)
+        delay(timing.lockWaitMs)
         apply(Gatt.LOCK_STATE, s.read(Gatt.LOCK_STATE))
     }
 
     private suspend fun setSpeedLimit(s: BikeSession, limit: SpeedLimit) {
-        apply(Gatt.SPEED_LIMIT, s.writeThenRead(Gatt.SPEED_LIMIT, byteArrayOf(limit.code.toByte(), 1), waitMs = 400, reads = 2))
+        apply(Gatt.SPEED_LIMIT, s.writeThenRead(Gatt.SPEED_LIMIT, byteArrayOf(limit.code.toByte(), 1), waitMs = timing.speedWaitMs, reads = 2))
         // A region change makes the main board persist its config to flash and reconfigure the
         // motor first; meanwhile the BLE chip can still answer with the old region. Give it about
         // two more seconds before calling the change rejected.
         var retries = 0
         while (host.state.speedLimit != limit && retries++ < 6) {
-            delay(350)
+            delay(timing.retryWaitMs)
             apply(Gatt.SPEED_LIMIT, s.read(Gatt.SPEED_LIMIT))
         }
         val got = host.state.speedLimit
@@ -383,9 +425,9 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
             val reported = got?.kmh?.toString() ?: UNKNOWN
             throw GattException(
                 when (val lock = host.state.regionLock) {
-                    2 -> I18n.get(R.string.core_error_region_locked, limit.kmh)
-                    null -> I18n.get(R.string.core_error_speed_rejected, limit.kmh, reported)
-                    else -> I18n.get(R.string.core_error_speed_rejected_lock, limit.kmh, reported, lock)
+                    2 -> text.get(R.string.core_error_region_locked, limit.kmh)
+                    null -> text.get(R.string.core_error_speed_rejected, limit.kmh, reported)
+                    else -> text.get(R.string.core_error_speed_rejected_lock, limit.kmh, reported, lock)
                 },
             )
         }
@@ -398,41 +440,57 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
      * motor controller through its config lines (ble.c case 0x5564 strobes PB9) and saves it to flash.
      */
     private suspend fun setWheelSize(s: BikeSession, wheel: Int) {
-        if (host.state.moving) throw GattException(I18n.get(R.string.speedplus_error_rolling))
-        apply(Gatt.WHEEL_SIZE, s.writeThenRead(Gatt.WHEEL_SIZE, byteArrayOf(wheel.toByte()), waitMs = 400, reads = 2))
+        if (host.state.moving) throw GattException(text.get(R.string.speedplus_error_rolling))
+        apply(Gatt.WHEEL_SIZE, s.writeThenRead(Gatt.WHEEL_SIZE, byteArrayOf(wheel.toByte()), waitMs = timing.speedWaitMs, reads = 2))
         // Like a region change it goes to flash first; give the read-back a little time.
         var retries = 0
         while (host.state.wheelSize != wheel && retries++ < 6) {
-            delay(350)
+            delay(timing.retryWaitMs)
             apply(Gatt.WHEEL_SIZE, s.read(Gatt.WHEEL_SIZE))
         }
-        if (host.state.wheelSize != wheel) throw GattException(I18n.get(R.string.speedplus_error_rejected))
+        if (host.state.wheelSize != wheel) throw GattException(text.get(R.string.speedplus_error_rejected))
     }
 
     private suspend fun setPowerLevel(s: BikeSession, level: Int) {
         // Byte 1 is the stored boost-in-motion flag: send back what the bike last reported, so a plain
         // level change does not silently turn it on again (firmware takes the flag from every 5534 write,
-        // mw/ble.c:457). Only send 0 when we positively know it is off; default to 1 otherwise.
+        // mw/ble.c:457). Read 5534 fresh if it has not been decoded on this link yet.
+        if (host.state.powerBoostInMotion == null && s.has(Gatt.POWER_LEVEL)) {
+            runCatching { apply(Gatt.POWER_LEVEL, s.read(Gatt.POWER_LEVEL)) }
+        }
         val flag: Byte = if (host.state.powerBoostInMotion == false) 0 else 1
-        val back = s.writeThenRead(Gatt.POWER_LEVEL, byteArrayOf(level.toByte(), flag), waitMs = 150)
+        val back = s.writeThenRead(Gatt.POWER_LEVEL, byteArrayOf(level.toByte(), flag), waitMs = timing.powerWaitMs)
         apply(Gatt.POWER_LEVEL, back)
         val got = host.state.powerLevel
-        if (got != level) throw GattException(I18n.get(R.string.core_error_level_rejected, level, got?.toString() ?: UNKNOWN))
+        if (got != level) throw GattException(text.get(R.string.core_error_level_rejected, level, got?.toString() ?: UNKNOWN))
     }
 
     /**
      * POWER_LEVEL (5534) byte 1 (feature module [BikeLab], 1.11): change the stored boost-in-motion flag
      * without touching the assist level. Runs on the command lock so it and [setPowerLevel] never race over
      * the same characteristic, and takes the level from one snapshot. Refuses when the level is unknown
-     * (sending a guessed level would change the assist level as a side effect). [onDone] gets null on success.
+     * (sending a guessed level would change the assist level as a side effect). [onDone] gets null on success
+     * and always receives an error string on failure so [LabOp.BOOST] never stays wedged in busy.
      */
     private suspend fun setBoostInMotion(s: BikeSession, enabled: Boolean, onDone: (String?) -> Unit) {
-        val level = host.state.powerLevel ?: run {
-            onDone(I18n.get(R.string.labx_error_level_unknown))
-            throw GattException(I18n.get(R.string.labx_error_level_unknown))
+        try {
+            if (host.state.powerLevel == null && s.has(Gatt.POWER_LEVEL)) {
+                runCatching { apply(Gatt.POWER_LEVEL, s.read(Gatt.POWER_LEVEL)) }
+            }
+            val level = host.state.powerLevel ?: throw GattException(text.get(R.string.labx_error_level_unknown))
+            val back = s.writeThenRead(Gatt.POWER_LEVEL, byteArrayOf(level.toByte(), if (enabled) 1 else 0), waitMs = timing.boostWaitMs)
+            apply(Gatt.POWER_LEVEL, back)
+            if (LabProtocol.decodeBoostInMotion(back) != enabled) {
+                throw GattException(text.get(R.string.labx_error_not_confirmed))
+            }
+            onDone(null)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            onDone(text.get(R.string.core_error_link_lost))
+            throw e
+        } catch (e: Exception) {
+            onDone(e.message ?: text.get(R.string.lab_error_generic))
+            throw e
         }
-        apply(Gatt.POWER_LEVEL, s.writeThenRead(Gatt.POWER_LEVEL, byteArrayOf(level.toByte(), if (enabled) 1 else 0), waitMs = 200))
-        onDone(null)
     }
 
     // --- Shifting (E_SHIFTER_MODE 5538, E_SHIFT_POINTS 5537; see [ShiftCommands]) ----------------
@@ -467,14 +525,14 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
     }
 
     private suspend fun setLight(s: BikeSession, mode: LightMode) {
-        apply(Gatt.LIGHT_MODE, s.writeThenRead(Gatt.LIGHT_MODE, byteArrayOf(mode.code.toByte()), waitMs = 200))
+        apply(Gatt.LIGHT_MODE, s.writeThenRead(Gatt.LIGHT_MODE, byteArrayOf(mode.code.toByte()), waitMs = timing.lightWaitMs))
     }
 
     /** Alarm on/off through ALARM_MODE (5524): anything but [AlarmStage.DISARMED] switches it on. The core
      *  driver never writes ALARM_STATE (5523); only the Bike-Lab experiments do (siren / alarm stop), parked-only. */
     private suspend fun setAlarm(s: BikeSession, stage: AlarmStage) {
         val on = stage.armed
-        apply(Gatt.ALARM_MODE, s.writeThenRead(Gatt.ALARM_MODE, byteArrayOf(if (on) 1 else 0), waitMs = 200))
+        apply(Gatt.ALARM_MODE, s.writeThenRead(Gatt.ALARM_MODE, byteArrayOf(if (on) 1 else 0), waitMs = timing.lightWaitMs))
         runCatching { apply(Gatt.ALARM_STATE, s.read(Gatt.ALARM_STATE)) }
     }
 
@@ -489,14 +547,14 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
     }
 
     private suspend fun setUnit(s: BikeSession, unit: UnitSystem) {
-        apply(Gatt.UNIT_SYSTEM, s.writeThenRead(Gatt.UNIT_SYSTEM, byteArrayOf(unit.code.toByte()), waitMs = 200))
+        apply(Gatt.UNIT_SYSTEM, s.writeThenRead(Gatt.UNIT_SYSTEM, byteArrayOf(unit.code.toByte()), waitMs = timing.lightWaitMs))
     }
 
     /** MODULE_STATE = 0. Refused while riding: with the lock switch reading "locked" it triggers AUTOWAKEUP. */
     private suspend fun wake(s: BikeSession) {
-        if (host.state.moving) throw GattException(I18n.get(R.string.core_error_wake_riding))
+        if (host.state.moving) throw GattException(text.get(R.string.core_error_wake_riding))
         s.write(Gatt.MODULE_STATE, byteArrayOf(ModuleCommand.WAKE.toByte()))
-        delay(500)
+        delay(timing.wakeWaitMs)
         runCatching { apply(Gatt.MODULE_MODE, s.read(Gatt.MODULE_MODE)) }
     }
 
@@ -509,11 +567,11 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
         val payload = if (code == null) {
             byteArrayOf(-1, -1, -1)
         } else {
-            require(code.length == 3 && code.all { it in '1'..'9' }) { I18n.get(R.string.core_error_backup_digits) }
+            require(code.length == 3 && code.all { it in '1'..'9' }) { text.get(R.string.core_error_backup_digits) }
             byteArrayOf((code[0] - '0').toByte(), (code[1] - '0').toByte(), (code[2] - '0').toByte())
         }
         s.write(Gatt.BACKUP_CODE, payload)
-        delay(200)
+        delay(timing.backupWaitMs)
         runCatching { apply(Gatt.ALARM_MODE, s.read(Gatt.ALARM_MODE)) }
     }
 
@@ -525,7 +583,7 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
     private suspend fun readBikeLog(s: BikeSession, onDone: (String?) -> Unit) {
         host.paused = true
         try {
-            if (!s.has(Gatt.LOG_SIZE) || !s.has(Gatt.LOG_BLOCK)) throw GattException(I18n.get(R.string.core_error_no_bike_log))
+            if (!s.has(Gatt.LOG_SIZE) || !s.has(Gatt.LOG_BLOCK)) throw GattException(text.get(R.string.core_error_no_bike_log))
             if (s.has(Gatt.LOG_MODE)) runCatching { s.write(Gatt.LOG_MODE, byteArrayOf(1)) }
             val sizeRaw = s.read(Gatt.LOG_SIZE)
             val blocks = if (sizeRaw.size >= 4) {
@@ -562,9 +620,16 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
     /**
      * Custom bell: encrypted metadata [0x19, size BE, crc32 BE], then plain blocks of up to 240 bytes,
      * then select the Foghorn slot, which the upload replaces (mooovy UploadStep.tsx; OAD status on 5513).
+     * [onProgress] fires ONLY after each data block (`p > 0f`), when `oad.c` has begun erasing sectors.
      */
-    private suspend fun uploadBell(s: BikeSession, file: ByteArray, onDone: (Boolean) -> Unit) {
+    private suspend fun uploadBell(
+        s: BikeSession,
+        file: ByteArray,
+        onProgress: (Float) -> Unit,
+        onDone: (Boolean) -> Unit,
+    ) {
         host.paused = true
+        oadFailureCode = null
         try {
             val chunk = minOf(240, (gatt.mtu - 3).coerceAtLeast(20))
             val size = file.size
@@ -574,14 +639,19 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
             ) + crc32BigEndian(file)
             host.update { it.copy(upload = 0f) }
             s.write(Gatt.FIRMWARE_METADATA, header)
+            checkOadNoError()
             var offset = 0
             while (offset < size) {
                 val end = minOf(offset + chunk, size)
                 s.writeRaw(Gatt.FIRMWARE_BLOCK, file.copyOfRange(offset, end))
+                checkOadNoError()
                 offset = end
-                host.update { it.copy(upload = offset / size.toFloat()) }
+                val p = offset / size.toFloat()
+                host.update { it.copy(upload = p) }
+                onProgress(p)
             }
-            delay(300)
+            delay(timing.uploadSettleMs)
+            checkOadNoError()
             s.write(Gatt.BELL_SOUND, byteArrayOf(BellTone.FOGHORN.code.toByte(), 1))
             host.update { it.copy(bell = BellTone.FOGHORN, upload = null) }
             onDone(true)
@@ -598,8 +668,8 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
      * Replaces one sound clip (feature module [BikeLab], 2.2): encrypted [metadata] on 5511, then plain
      * [file] blocks on 5512. Runs as a controller command (Op.UPLOAD, command lock, polling paused) so it
      * never interleaves with a bell upload or a log download — a second 5511 during a transfer would reset
-     * the single OAD session and land blocks in the wrong slot. [metadata] is built by the caller
-     * (ClipSlot.metadata), which refuses the brick slot. [onDone] reports success after the last block.
+     * the single OAD session and land blocks in the wrong slot. [onProgress] fires only after each `5512`
+     * block is acknowledged (`p > 0f`), matching when `oad.c` actually erases flash sectors.
      */
     private suspend fun uploadClip(
         s: BikeSession,
@@ -609,21 +679,24 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
         onDone: (Boolean) -> Unit,
     ) {
         host.paused = true
+        oadFailureCode = null
         try {
             val chunk = minOf(240, (gatt.mtu - 3).coerceAtLeast(20))
             host.update { it.copy(upload = 0f) }
-            onProgress(0f)
             s.write(Gatt.FIRMWARE_METADATA, metadata)
+            checkOadNoError()
             var offset = 0
             while (offset < file.size) {
                 val end = minOf(offset + chunk, file.size)
                 s.writeRaw(Gatt.FIRMWARE_BLOCK, file.copyOfRange(offset, end))
+                checkOadNoError()
                 offset = end
                 val p = offset / file.size.toFloat()
                 host.update { it.copy(upload = p) }
                 onProgress(p)
             }
-            delay(300)
+            delay(timing.uploadSettleMs)
+            checkOadNoError()
             host.update { it.copy(upload = null) }
             onDone(true)
         } catch (e: Exception) {
@@ -635,20 +708,28 @@ class S3Driver(context: Context, private val gatt: GattClient, private val host:
         }
     }
 
+    private fun checkOadNoError() {
+        val code = oadFailureCode ?: return
+        oadFailureCode = null
+        throw GattException(oadStatus(code))
+    }
+
     private fun oadStatus(b: Int?): String = when (b) {
-        0x12 -> I18n.get(R.string.core_oad_started)
-        0x13 -> I18n.get(R.string.core_oad_done)
-        0x14 -> I18n.get(R.string.core_oad_block_ok)
-        0x16 -> I18n.get(R.string.core_oad_bad_checksum)
-        0x17 -> I18n.get(R.string.core_oad_not_writable)
-        0xF8 -> I18n.get(R.string.core_oad_bad_type)
-        0xFF -> I18n.get(R.string.core_oad_too_large)
-        else -> I18n.get(R.string.core_oad_code, b?.toString() ?: UNKNOWN)
+        0x12 -> text.get(R.string.core_oad_started)
+        0x13 -> text.get(R.string.core_oad_done)
+        0x14 -> text.get(R.string.core_oad_block_ok)
+        0x16 -> text.get(R.string.core_oad_bad_checksum)
+        0x17 -> text.get(R.string.core_oad_not_writable)
+        0xF8 -> text.get(R.string.core_oad_bad_type)
+        0xFF -> text.get(R.string.core_oad_too_large)
+        else -> text.get(R.string.core_oad_code, b?.toString() ?: UNKNOWN)
     }
 
     private companion object {
         /** Placeholder for a value the bike has not reported. */
         const val UNKNOWN = "?"
+
+        val OAD_ERROR_CODES = setOf(0x16, 0x17, 0xF8, 0xFF)
 
         /** The poll's fast batch while the Wache is armed: gear dropped, alarm state and battery line added. */
         val GUARD_FAST = listOf(

@@ -110,16 +110,28 @@ class BikeGuard(
             }
         }
         scope.launch {
-            bike.state.collect { s -> if (active) inbox.trySend(In(GuardInput.Snapshot(snapshot(s, now())))) }
+            bike.state.collect { s ->
+                if (active) {
+                    inbox.trySend(In(GuardInput.Snapshot(snapshot(s, now()))))
+                } else if (s.isReady) {
+                    val cleanupMac = store.cleanupAlarmModeMac
+                    if (cleanupMac != null && s.bike?.normalizedMac == cleanupMac) {
+                        restoreOwedAlarmMode(cleanupMac)
+                    }
+                }
+            }
         }
         scope.launch {
             bike.valueTap.collect { t -> inbox.trySend(Do { onTap(t) }) }
         }
-        // The 1 s clock runs only while the Wache is active (no wake-ups while it is off).
+        // The 1 s clock runs only while the Wache is active; in a settled LOST state (after the lost notification),
+        // slow to 15 s so an all-night offline Wache does not wake the CPU 3,600 times an hour.
         scope.launch {
             activeFlow.collectLatest { on ->
                 while (on && isActive) {
-                    delay(1_000)
+                    val m = machine
+                    val calmLost = m.phase == GuardPhase.LOST && m.lostNotified && m.busy == null
+                    delay(if (calmLost) 15_000 else 1_000)
                     val at = now()
                     inbox.trySend(In(GuardInput.Snapshot(snapshot(bike.state.value, at))))
                     inbox.trySend(In(GuardInput.Tick(at)))
@@ -275,11 +287,15 @@ class BikeGuard(
             GuardAction.RunRelock -> runSequence(SequenceKind.RELOCK, gap = true) { GuardSequences.relock(it) }
             is GuardAction.RunRearm -> {
                 val path = machine.armPath
-                runSequence(SequenceKind.REARM, gap = !a.owner) { GuardSequences.rearm(it, path) }
+                runSequence(SequenceKind.REARM, gap = !a.owner) {
+                    if (a.silenceOnly) GuardSequences.silenceOnly(it) else GuardSequences.rearm(it, path)
+                }
             }
             GuardAction.RunDisarm -> {
                 val restoreMode = machine.restoreAlarmMode || armModeWritten
-                runSequence(SequenceKind.DISARM, gap = false) { GuardSequences.disarm(it, restoreMode) }
+                runSequence(SequenceKind.DISARM, gap = false) {
+                    GuardSequences.disarm(it, restoreMode).also { if (restoreMode) store.setCleanupAlarmModeMac(null) }
+                }
             }
             GuardAction.CancelSequence -> {
                 seqJob?.cancel()
@@ -329,9 +345,15 @@ class BikeGuard(
         @Volatile var writes = 0
         override suspend fun write(ch: GuardChar, value: Int) {
             writes++
-            if (ch == GuardChar.ALARM_MODE && value == 1) armModeWritten = true
+            if (ch == GuardChar.ALARM_MODE && value == 1) {
+                armModeWritten = true
+                store.setCleanupAlarmModeMac(armedBike?.normalizedMac)
+            }
             ops.write(ch, value)
-            if (ch == GuardChar.ALARM_MODE && value != 1) armModeWritten = false
+            if (ch == GuardChar.ALARM_MODE && value != 1) {
+                armModeWritten = false
+                store.setCleanupAlarmModeMac(null)
+            }
         }
     }
 
@@ -387,11 +409,14 @@ class BikeGuard(
      * false (in onStartCommand or on the next state).
      */
     private fun stop() {
+        val owedCleanupMac = armedBike?.normalizedMac?.takeIf {
+            store.cleanupAlarmModeMac == it && (machine.restoreAlarmMode || armModeWritten)
+        }
         active = false
         serviceWanted = false
         bike.guardArmed = false
         bike.requestPoll(POLL_OWNER, null)
-        store.clear()
+        store.clear(keepCleanupMac = owedCleanupMac)
         armedBike = null
         armModeWritten = false
         lastLogged.clear()
@@ -399,6 +424,27 @@ class BikeGuard(
         seqGate = null
         GuardNotifications.cancel(app, GuardNotifications.ID_RESTART)
         GuardNotifications.cancel(app, GuardNotifications.ID_NOT_LOCKED)
+    }
+
+    @Volatile private var restoringCleanupMode = false
+
+    private fun restoreOwedAlarmMode(mac: String) {
+        if (restoringCleanupMode || active) return
+        restoringCleanupMode = true
+        scope.launch {
+            try {
+                bike.guardCommand(I18n.get(R.string.guard_core_cmd)) { ops ->
+                    ops.write(GuardChar.ALARM_MODE, 0)
+                    ops.pause(300)
+                    ops.read(GuardChar.ALARM_MODE)
+                }
+                if (store.cleanupAlarmModeMac == mac) store.setCleanupAlarmModeMac(null)
+            } catch (_: Exception) {
+                // Retry on the next READY state if the link dropped mid-write.
+            } finally {
+                restoringCleanupMode = false
+            }
+        }
     }
 
     private fun setIssue(issue: GuardIssue) {

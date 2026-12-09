@@ -26,9 +26,16 @@ enum class ClipSlot(val soundId: Int, val filetype: Int, val labelResName: Strin
     CHARGING(0x12, 0x13, "lab_clip_charging");
 
     companion object {
-        const val MAX_CLIP_BYTES = 512 * 1024
+        /**
+         * Max upload size (508 KiB = `0x80000 - 0x1000`): `oad.c` erases one extra 4 KiB sector when a write
+         * lands on a 4 KiB boundary, so an exact 512 KiB file would erase the header of `slot + 1`.
+         */
+        const val MAX_CLIP_BYTES = VmSound.MAX_UPLOAD_BYTES
         /** filetype 0 lands on the bootloader/firmware PACK slot — never writable. */
         const val BRICK_FILETYPE = 0
+        /** Custom bell slot (Foghorn `0x18`, OAD filetype `0x19`). */
+        const val BELL_SOUND_ID = 0x18
+        const val BELL_FILETYPE = 0x19
 
         fun isBrickSlot(filetype: Int): Boolean = filetype == BRICK_FILETYPE
 
@@ -36,13 +43,13 @@ enum class ClipSlot(val soundId: Int, val filetype: Int, val labelResName: Strin
 
         /**
          * Metadata for 5511: [filetype, size BE u32, CRC-32 BE u32] (9 bytes), matching the bell upload.
-         * Throws if the target is the brick slot or the file is empty / oversized / not a VM_SOUND clip.
+         * Throws if the target is the brick slot or the file fails [VmSound]'s firmware header checks.
          */
         fun metadata(slot: ClipSlot, file: ByteArray): ByteArray {
             require(!isBrickSlot(slot.filetype)) { "refusing filetype 0 (bootloader slot)" }
             require(file.isNotEmpty()) { "empty clip" }
-            require(file.size <= MAX_CLIP_BYTES) { "clip larger than 512 KiB" }
-            require(looksLikeVmSound(file)) { "not a VM_SOUND clip" }
+            require(file.size <= MAX_CLIP_BYTES) { "clip larger than 508 KiB" }
+            require(looksLikeVmSound(file)) { "not a valid VM_SOUND clip" }
             val size = file.size
             return byteArrayOf(
                 slot.filetype.toByte(),
@@ -50,15 +57,7 @@ enum class ClipSlot(val soundId: Int, val filetype: Int, val labelResName: Strin
             ) + crc32BigEndian(file)
         }
 
-        /** True if [file] starts with the "VM_SOUND" magic and carries a RIFF/WAVE payload. */
-        fun looksLikeVmSound(file: ByteArray): Boolean {
-            if (file.size < 24 + 4 + 44) return false
-            val magic = String(file.copyOfRange(0, 8), Charsets.US_ASCII)
-            if (magic != "VM_SOUND") return false
-            // The WAV begins right after the 24-byte VM_SOUND header + 4-byte length.
-            val riff = String(file.copyOfRange(28, 32), Charsets.US_ASCII)
-            val wave = String(file.copyOfRange(36, 40), Charsets.US_ASCII)
-            return riff == "RIFF" && wave == "WAVE"
-        }
+        /** True if [file] passes every container and WAV header check `bleware/src/audiotask.c` enforces. */
+        fun looksLikeVmSound(file: ByteArray): Boolean = VmSound.check(file, forUpload = true) != null
     }
 }

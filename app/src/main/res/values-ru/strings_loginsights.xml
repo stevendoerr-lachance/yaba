@@ -49,6 +49,12 @@
         <item quantity="other">Объединено из %d чтения</item>
     </plurals>
     <string name="loginsights_archive_span">С %1$s по %2$s, по часам велосипеда</string>
+    <plurals name="loginsights_archive_clock_unset">
+        <item quantity="one">%d запись сделана до того, как были выставлены часы велосипеда. У неё нет даты, поэтому поездки и время её не учитывают.</item>
+        <item quantity="few">%d записи сделаны до того, как были выставлены часы велосипеда. У них нет даты, поэтому поездки и время их не учитывают.</item>
+        <item quantity="many">%d записей сделаны до того, как были выставлены часы велосипеда. У них нет даты, поэтому поездки и время их не учитывают.</item>
+        <item quantity="other">%d записи сделаны до того, как были выставлены часы велосипеда. У них нет даты, поэтому поездки и время их не учитывают.</item>
+    </plurals>
     <string name="loginsights_archive_empty">На этом телефоне ещё не сохранено ни одной строки измерений.</string>
     <string name="loginsights_archive_hint">Каждое чтение остаётся на телефоне. YABA объединяет их, поэтому сохраняются и поездки, которые велосипед уже перезаписал в своей памяти на 128\u00A0КБ.</string>
     <string name="loginsights_archive_read">Прочитать журнал сейчас</string>
@@ -147,15 +153,23 @@
         <item quantity="many">Переключатель %d раз не нашёл своё положение. Пожалуйста, отдай переключение на проверку.</item>
         <item quantity="other">Переключатель %d раза не нашёл своё положение. Пожалуйста, отдай переключение на проверку.</item>
     </plurals>
+    <plurals name="loginsights_shift_window">
+        <item quantity="one">Подсчитано за последний %1$d день журнала, с %2$s. Записи ниже уходят дальше в прошлое.</item>
+        <item quantity="few">Подсчитано за последние %1$d дня журнала, с %2$s. Записи ниже уходят дальше в прошлое.</item>
+        <item quantity="many">Подсчитано за последние %1$d дней журнала, с %2$s. Записи ниже уходят дальше в прошлое.</item>
+        <item quantity="other">Подсчитано за последние %1$d дня журнала, с %2$s. Записи ниже уходят дальше в прошлое.</item>
+    </plurals>
     <string name="loginsights_shift_retries">Повторы переключения</string>
     <string name="loginsights_shift_retries_hint">Передача не включилась с первой попытки.</string>
     <string name="loginsights_shift_per_hour">%s за час езды</string>
     <string name="loginsights_shift_position">Ошибки положения</string>
     <string name="loginsights_shift_position_hint">Переключатель не нашёл своё положение.</string>
+    <string name="loginsights_shift_last_position">Последний раз %s</string>
     <string name="loginsights_shift_off">Переключатель отключён</string>
     <string name="loginsights_shift_off_hint">Обычно это нормальное отключение после паузы.</string>
     <string name="loginsights_shift_zero">Калибровки нулевой точки</string>
     <string name="loginsights_shift_zero_hint">Переключатель ищет свою нулевую точку, обычно после включения.</string>
+    <string name="loginsights_shift_total">Весь сохранённый журнал: повторы %1$d, ошибки положения %2$d.</string>
     <string name="loginsights_shift_by_gear">Повторы по передачам</string>
     <string name="loginsights_shift_gear">Передача\u00A0%d</string>
     <string name="loginsights_shift_by_gear_cd">Повторы по передачам. Передача\u00A01: %1$d, передача\u00A02: %2$d, передача\u00A03: %3$d, передача\u00A04: %4$d.</string>

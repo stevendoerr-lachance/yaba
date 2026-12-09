@@ -1,6 +1,8 @@
 package dev.steven.s3control
 
 import dev.steven.s3control.ride.BikeLogArchive
+import dev.steven.s3control.ride.BikeLogParser
+import dev.steven.s3control.ride.BikeLogParser.SoundLogKind
 import dev.steven.s3control.ride.LogInsights
 import dev.steven.s3control.ride.LogInsights.DerateCause
 import dev.steven.s3control.ride.LogInsights.Verdict
@@ -162,12 +164,12 @@ class LogInsightsTest {
     }
 
     @Test fun archiveMergesOverlappingDownloads() {
-        val a = listOf("29090 ;21.2;69;27.0", "${t0} A", "${t0 + 1} B", "Wake Reason: WAKE_SRC_BLE", "${t0 + 2} C").joinToString("\r\n")
+        val a = listOf("29090 ;21.2;69;27.0", "${t0} A", "${t0 + 1} B", "${t0 + 1} B", "Wake Reason: WAKE_SRC_BLE", "${t0 + 2} C").joinToString("\r\n")
         val b = listOf("${t0 + 1} B", "Wake Reason: WAKE_SRC_BLE", "${t0 + 2} C", "Wake Reason: WAKE_SRC_BLE", "${t0 + 3} D").joinToString("\r\n")
         val c = listOf("${t0 + 9} after seek").joinToString("\n")
         val merged = BikeLogArchive.merge(listOf(a, b, b, c))
         assertEquals(
-            listOf("${t0} A", "${t0 + 1} B", "Wake Reason: WAKE_SRC_BLE", "${t0 + 2} C", "Wake Reason: WAKE_SRC_BLE", "${t0 + 3} D", "${t0 + 9} after seek"),
+            listOf("${t0} A", "${t0 + 1} B", "${t0 + 1} B", "Wake Reason: WAKE_SRC_BLE", "${t0 + 2} C", "Wake Reason: WAKE_SRC_BLE", "${t0 + 3} D", "${t0 + 9} after seek"),
             merged,
         )
     }
@@ -188,5 +190,49 @@ class LogInsightsTest {
         } finally {
             dir.deleteRecursively()
         }
+    }
+
+    @Test fun parsesSoundAndAppleFindMyEvents() {
+        val text = listOf(
+            "120 SOUND_SA vol 30", // before clock was set -> counted in clockUnset and filtered out of Insights
+            "${t0 + 1} SOUND_S5 vol 30",
+            "${t0 + 2} SOUND_SA vol 38",
+            "${t0 + 3} 09/03:12:04 SOUND_SE vol 38",
+            "${t0 + 4} SOUND_SO vol 38",
+            "${t0 + 5} 09/03:47:11 SOUND_SR vol 30",
+            "${t0 + 6} SOUND_SS vol 20",
+            "${t0 + 7} SOUND_ST vol 30",
+            "${t0 + 8} SOUND_SU vol 38",
+            "${t0 + 9} CMD_BLE_SOUND_PLAY",
+            "${t0 + 10} 09/03:48:00 CMD_AUDIO_STOPPED",
+        ).joinToString("\r\n")
+
+        val ins = LogInsights.analyze(text)
+        assertEquals(1, ins.clockUnset)
+        val sounds = ins.log.sounds
+        assertEquals(10, sounds.size)
+        assertTrue(ins.log.unparsed.isEmpty())
+
+        assertEquals(0x05, sounds[0].soundId)
+        assertEquals(30, sounds[0].volume)
+        assertTrue(sounds[0].isFindMy)
+        assertFalse(sounds[0].isAlarm)
+
+        assertEquals(0x0A, sounds[1].soundId)
+        assertEquals(38, sounds[1].volume)
+
+        assertEquals(0x0E, sounds[2].soundId)
+        assertTrue(sounds[2].isAlarm)
+        assertEquals("SOUND_SE vol 38", sounds[2].raw)
+
+        assertEquals(0x18, sounds[3].soundId) // Foghorn custom slot
+
+        // Apple Find My internal states 0x1B..0x1E (SOUND_SR..SOUND_SU)
+        assertEquals(listOf(0x1B, 0x1C, 0x1D, 0x1E), sounds.subList(4, 8).map { it.soundId })
+        assertTrue(sounds.subList(4, 8).all { it.isFindMy })
+
+        assertEquals(SoundLogKind.BLE_TRIGGER, sounds[8].kind)
+        assertEquals(SoundLogKind.AUDIO_STOPPED, sounds[9].kind)
+        assertNull(BikeLogParser.decodeSoundCode('Z'))
     }
 }

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Archives sonores, import dump SPI et S6, enregistrement micro, ensembles sonores et journal audio. -->
+<resources>
+    <string name="archive_title">Archives</string>
+    <string name="archive_hint">Chaque son que YABA envoie, enregistre ou importe reste conservé sur ce téléphone sans suppression automatique, prêt à être écouté, partagé en ZIP ou envoyé vers un emplacement.</string>
+    <string name="archive_empty">Aucun son archivé sur ce téléphone pour l’instant. Enregistre les sons de ton vélo ou importe un fichier VM_SOUND, WAV, un pack audio S6 ou une image flash SPI.</string>
+    <plurals name="archive_summary_count">
+        <item quantity="one">%1$d\u00A0son · %2$s</item>
+        <item quantity="many">%1$d\u00A0sons · %2$s</item>
+        <item quantity="other">%1$d\u00A0sons · %2$s</item>
+    </plurals>
+    <string name="archive_size_kb">%1$d\u00A0ko</string>
+    <string name="archive_size_mb">%1$s\u00A0Mo</string>
+
+    <string name="archive_kind_recorded">Enregistrement micro</string>
+    <string name="archive_kind_dump">Original extrait de la flash</string>
+    <string name="archive_kind_s6">VanMoof\u00A0S6</string>
+    <string name="archive_kind_cc0">Ensemble sonore</string>
+    <string name="archive_kind_sent">Envoyé</string>
+    <string name="archive_kind_imported">Importé</string>
+    <string name="archive_row_meta">%1$s · %2$s</string>
+    <string name="archive_send_action">Envoyer</string>
+    <string name="archive_delete_action">Supprimer</string>
+    <string name="archive_send_sheet_title">Emplacement cible pour «\u00A0%1$s\u00A0»</string>
+    <string name="archive_send_bell_slot">Sonnerie (remplace «\u00A0%1$s\u00A0»)</string>
+    <string name="archive_more">Afficher plus de sons</string>
+
+    <!-- Import & sauvegarde ZIP -->
+    <string name="archive_import_button">Importer un fichier ou une image flash</string>
+    <string name="archive_import_hint">Lit les fichiers VM_SOUND, WAV, packs audio S6, sauvegardes ZIP et images flash SPI de 64\u00A0Mo. Une image flash n’est jamais copiée et les zones de clés ne sont jamais lues.</string>
+    <string name="archive_export_zip">Partager les archives en ZIP</string>
+    <string name="archive_save_zip">Enregistrer le ZIP</string>
+    <string name="archive_export_subject">Archives sonores YABA</string>
+    <plurals name="archive_imported_ok">
+        <item quantity="one">%1$d\u00A0son ajouté aux archives.</item>
+        <item quantity="many">%1$d\u00A0sons ajoutés aux archives.</item>
+        <item quantity="other">%1$d\u00A0sons ajoutés aux archives.</item>
+    </plurals>
+    <plurals name="archive_imported_dump">
+        <item quantity="one">%1$d\u00A0son d’origine extrait de l’image flash.</item>
+        <item quantity="many">%1$d\u00A0sons d’origine extraits de l’image flash.</item>
+        <item quantity="other">%1$d\u00A0sons d’origine extraits de l’image flash.</item>
+    </plurals>
+    <plurals name="archive_imported_s6">
+        <item quantity="one">%1$d\u00A0son importé du pack audio S6.</item>
+        <item quantity="many">%1$d\u00A0sons importés du pack audio S6.</item>
+        <item quantity="other">%1$d\u00A0sons importés du pack audio S6.</item>
+    </plurals>
+    <string name="archive_import_failed">Aucun son de vélo lisible n’a été trouvé dans ce fichier.</string>
+    <string name="archive_saved_zip_ok">Archives enregistrées en ZIP.</string>
+
+    <!-- Enregistrement micro -->
+    <string name="archive_run_title">Enregistrer les sons du vélo</string>
+    <string name="archive_run_hint">À l’arrêt, YABA joue les signaux courants l’un après l’autre et enregistre chacun avec le microphone du téléphone. Les alarmes et les sons Apple Find\u00A0My ne sont jamais lancés automatiquement.</string>
+    <string name="archive_run_include_loud">Enregistrer aussi les 6 sonnettes et klaxons forts</string>
+    <plurals name="archive_run_start">
+        <item quantity="one">Enregistrer %1$d\u00A0son</item>
+        <item quantity="many">Enregistrer %1$d\u00A0sons</item>
+        <item quantity="other">Enregistrer %1$d\u00A0sons</item>
+    </plurals>
+    <string name="archive_run_stop">Arrêter l’enregistrement</string>
+    <string name="archive_run_progress">Enregistrement de «\u00A0%1$s\u00A0» (%2$d sur %3$d)</string>
+    <string name="archive_run_single_progress">Enregistrement de «\u00A0%1$s\u00A0»…</string>
+    <string name="archive_run_keep_quiet">Garde le téléphone près du tube supérieur. L’arrêt met fin à la série\u00A0; le son déjà lancé finit de jouer sur le vélo.</string>
+    <plurals name="archive_run_done">
+        <item quantity="one">%1$d\u00A0enregistrement conservé.</item>
+        <item quantity="many">%1$d\u00A0enregistrements conservés.</item>
+        <item quantity="other">%1$d\u00A0enregistrements conservés.</item>
+    </plurals>
+    <string name="archive_run_done_notes">%1$d\u00A0sans signal audible, %2$d\u00A0coupés ignorés.</string>
+    <string name="archive_run_disturbed">Enregistrement arrêté car le vélo a bougé ou un bouton a été pressé. Les prises terminées sont conservées.</string>
+    <string name="archive_run_tube_cd">Enregistrement sonore %1$d sur %2$d</string>
+    <string name="archive_mic_perm_allow">Autoriser le microphone</string>
+    <string name="archive_mic_perm_settings">Autoriser le microphone dans les réglages</string>
+    <string name="archive_mic_perm_hint">YABA a besoin du microphone pour capter le haut-parleur du vélo. L’écoute n’a lieu que lorsque tu lances un enregistrement.</string>
+
+    <!-- Protection avant remplacement, Find My à l’arrêt & auto-réparation -->
+    <string name="archive_record_first_action">Enregistrer d’abord</string>
+    <string name="archive_bell_confirm_title">Remplacer la sonnerie actuelle</string>
+    <string name="archive_bell_confirm_text">YABA n’a pas encore d’enregistrement du son actuellement stocké dans «\u00A0%1$s\u00A0». Tu peux l’enregistrer au microphone avant l’envoi du nouveau fichier.</string>
+    <string name="archive_findmy_standstill">Le son de localisation place le vélo dans son mode Find\u00A0My pendant cinq secondes et ne peut être joué qu’à l’arrêt.</string>
+    <string name="archive_fmn_tiers_note">Sur un S3 avec Apple Find\u00A0My, le firmware utilise aussi les sons Find\u00A0My pour l’appairage, l’activation ou la désactivation (double appui sur Power déverrouillé) et la dissociation (5\u00A0appuis sur Power).</string>
+    <string name="archive_heal_bell_title">Sonnerie personnalisée incomplète</string>
+    <string name="archive_heal_bell_text">Le dernier transfert de «\u00A0%1$s\u00A0» s’est interrompu. YABA a basculé temporairement la sonnette du guidon sur Ding-Dong pour qu’elle reste audible.</string>
+    <string name="archive_heal_bell_action">Renvoyer «\u00A0%1$s\u00A0»</string>
+
+    <!-- Ensembles sonores -->
+    <string name="archive_sets_title">Ensembles sonores</string>
+    <string name="archive_sets_hint">Cinq sons assortis pour la sonnette, le verrouillage, le déverrouillage, le démarrage et l’extinction en un seul envoi groupé. Chaque fichier est d’abord stocké dans les archives.</string>
+    <string name="archive_set_crystal_name">Cristal</string>
+    <string name="archive_set_crystal_desc">Carillons harmoniques clairs</string>
+    <string name="archive_set_analog_name">Analogique</string>
+    <string name="archive_set_analog_desc">Impulsions synthétiques chaleureuses</string>
+    <string name="archive_set_gracht_name">Canal</string>
+    <string name="archive_set_gracht_desc">Timbre classique en laiton avec harmoniques</string>
+    <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
+    <string name="archive_set_s6_desc">Assemblé à partir de tes sons S6 importés</string>
+    <string name="archive_set_send">Envoyer l’ensemble</string>
+    <string name="archive_set_sending">Envoi de %1$s\u00A0: «\u00A0%2$s\u00A0» (%3$d/%4$d, %5$d\u00A0%%)</string>
+    <string name="archive_set_done">Ensemble «\u00A0%1$s\u00A0» (%2$d\u00A0sons) transféré.</string>
+    <string name="archive_set_failed">L’ensemble «\u00A0%1$s\u00A0» s’est arrêté après %2$d\u00A0sons sur %3$d.</string>
+
+    <!-- Journal des sons et Apple Find My -->
+    <string name="archive_log_title">Sons et Find\u00A0My dans le journal</string>
+    <string name="archive_log_intro">Le vélo consigne chaque son joué avec son niveau de volume, y compris les alarmes et signaux Apple Find\u00A0My lorsqu’il était garé.</string>
+    <string name="archive_log_none">Aucun événement sonore ne figure encore dans le journal sauvegardé.</string>
+    <string name="archive_log_vol">niveau\u00A0%1$d</string>
+    <string name="archive_log_ble_play">Déclenché en Bluetooth</string>
+    <string name="archive_log_stopped">Sortie audio arrêtée</string>
+    <string name="archive_log_tag_alarm">Alarme</string>
+    <string name="archive_log_tag_findmy">Apple Find\u00A0My</string>
+    <string name="archive_log_fmn_pair">Find\u00A0My jumelé</string>
+    <string name="archive_log_fmn_off">Find\u00A0My désactivé</string>
+    <string name="archive_log_fmn_on">Find\u00A0My activé</string>
+    <string name="archive_log_fmn_locate">Recherche sonore Find\u00A0My</string>
+    <plurals name="archive_log_summary">
+        <item quantity="one">%1$d\u00A0son consigné</item>
+        <item quantity="many">%1$d\u00A0sons consignés</item>
+        <item quantity="other">%1$d\u00A0sons consignés</item>
+    </plurals>
+    <plurals name="archive_log_summary_alarms">
+        <item quantity="one">%1$d\u00A0alarme</item>
+        <item quantity="many">%1$d\u00A0alarmes</item>
+        <item quantity="other">%1$d\u00A0alarmes</item>
+    </plurals>
+    <plurals name="archive_log_summary_findmy">
+        <item quantity="one">%1$d\u00A0signal Find\u00A0My</item>
+        <item quantity="many">%1$d\u00A0signaux Find\u00A0My</item>
+        <item quantity="other">%1$d\u00A0signaux Find\u00A0My</item>
+    </plurals>
+</resources>

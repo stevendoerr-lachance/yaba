@@ -8,3 +8,5 @@ captures/
 .compile.lock
 dist/
 .DS_Store
+*.jks
+*.keystore

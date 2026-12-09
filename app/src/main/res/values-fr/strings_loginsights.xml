@@ -46,6 +46,10 @@
         <item quantity="other">Fusionné à partir de %d lectures</item>
     </plurals>
     <string name="loginsights_archive_span">Du %1$s au %2$s, selon l’horloge du vélo</string>
+    <plurals name="loginsights_archive_clock_unset">
+        <item quantity="one">%d entrée date d’avant le réglage de l’horloge du vélo. Elle n’a pas de date, les trajets et les heures la laissent donc de côté.</item>
+        <item quantity="other">%d entrées datent d’avant le réglage de l’horloge du vélo. Elles n’ont pas de date, les trajets et les heures les laissent donc de côté.</item>
+    </plurals>
     <string name="loginsights_archive_empty">Aucune ligne de mesure n’est encore enregistrée sur ce téléphone.</string>
     <string name="loginsights_archive_hint">Chaque lecture reste sur le téléphone. YABA les fusionne, ainsi les trajets que le vélo a déjà écrasés dans sa mémoire de 128\u00A0Ko sont conservés.</string>
     <string name="loginsights_archive_read">Lire le journal maintenant</string>
@@ -141,15 +145,21 @@
         <item quantity="many">Le shifter n’a pas trouvé sa position %d fois. Fais contrôler le changement de vitesse, s’il te plaît.</item>
         <item quantity="other">Le shifter n’a pas trouvé sa position %d fois. Fais contrôler le changement de vitesse, s’il te plaît.</item>
     </plurals>
+    <plurals name="loginsights_shift_window">
+        <item quantity="one">Compté sur le dernier jour du journal (%1$d), depuis le %2$s. Les entrées ci-dessous remontent plus loin.</item>
+        <item quantity="other">Compté sur les %1$d derniers jours du journal, depuis le %2$s. Les entrées ci-dessous remontent plus loin.</item>
+    </plurals>
     <string name="loginsights_shift_retries">Nouveaux essais</string>
     <string name="loginsights_shift_retries_hint">Une vitesse n’est pas passée du premier coup.</string>
     <string name="loginsights_shift_per_hour">%s par heure de conduite</string>
     <string name="loginsights_shift_position">Erreurs de position</string>
     <string name="loginsights_shift_position_hint">Le shifter n’a pas trouvé sa position.</string>
+    <string name="loginsights_shift_last_position">Dernière fois le %s</string>
     <string name="loginsights_shift_off">Shifter éteint</string>
     <string name="loginsights_shift_off_hint">En général l’arrêt normal après une pause.</string>
     <string name="loginsights_shift_zero">Étalonnages du point zéro</string>
     <string name="loginsights_shift_zero_hint">Le shifter cherche son point zéro, en général après la mise en marche.</string>
+    <string name="loginsights_shift_total">Journal enregistré complet\u00A0: nouveaux essais %1$d, erreurs de position %2$d.</string>
     <string name="loginsights_shift_by_gear">Nouveaux essais par vitesse</string>
     <string name="loginsights_shift_gear">Vitesse\u00A0%d</string>
     <string name="loginsights_shift_by_gear_cd">Nouveaux essais par vitesse. Vitesse\u00A01\u00A0: %1$d, vitesse\u00A02\u00A0: %2$d, vitesse\u00A03\u00A0: %3$d, vitesse\u00A04\u00A0: %4$d.</string>

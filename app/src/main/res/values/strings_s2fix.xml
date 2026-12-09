@@ -19,10 +19,10 @@
     <string name="s2fix_offroad_hint">Shows whether the S2 takes region 2. Only with the bike on its stand, and set your region back right after.</string>
     <string name="s2fix_offroad_reports">The bike reports %1$d\u00A0km/h.</string>
     <string name="s2fix_offroad_send">Test 37\u00A0km/h</string>
-    <string name="s2fix_offroad_back">Back to 25\u00A0km/h</string>
+    <string name="s2fix_offroad_back">Back to %1$d\u00A0km/h</string>
     <string name="s2fix_offroad_standstill">Only at a standstill.</string>
     <string name="s2fix_offroad_confirm_title">Send 37\u00A0km/h?</string>
-    <string name="s2fix_offroad_confirm_text">37\u00A0km/h is not allowed on public roads. YABA sends it only so you can see whether the S2 accepts it. Keep the bike on its stand and set your region back right after.</string>
+    <string name="s2fix_offroad_confirm_text">YABA sends 37\u00A0km/h only so you can see whether the S2 accepts it. Keep the bike on its stand and set your region back right after.</string>
     <string name="s2fix_offroad_confirm_send">Send</string>
     <string name="s2fix_offroad_confirm_cancel">Cancel</string>
     <string name="s2fix_garage_switch_title">Switch to %1$s?</string>

@@ -63,6 +63,9 @@ data class LabState(
     val sirenStage: Int? = null,
     /** True after an alarm stop (5523 = 0) cleared the soft-lock on a bike that was locked: offer a re-lock. */
     val relockSuggested: Boolean = false,
+    /** When the owner confirmed the self-test; the log download that lands after it decides ([BikeLab.selfTestAfterArchive]).
+     *  Kept here, not in the composable, so folding the Lab does not drop the request. Null = none asked. */
+    val selfTestArmedAt: Long? = null,
 ) {
     val calibratedTorque: Int? get() = if (torqueRaw != null && torqueZero != null) torqueRaw - torqueZero else torqueRaw
     val lampsOverridden: Boolean get() = lampOverride != null
@@ -94,11 +97,42 @@ object LabExperiments {
  * means unlocked-and-ready, it reports that standing in a kitchen). So the guard uses [BikeState.moving]
  * (speed ≥ 3 km/h or the wheel-moving bit), never status == RIDING, plus "no button held".
  */
+enum class SoundSendBlock {
+    NOT_CONNECTED,
+    MOVING,
+    BUTTON_HELD,
+    GUARD_ACTIVE,
+    TRANSFER_RUNNING,
+    RECORDING_RUNNING,
+}
+
 object LabProtocol {
 
     fun isParked(s: BikeState): Boolean =
         s.isReady && !s.moving &&
             (s.buttons?.let { !it.horn && !it.boost && !it.powerButton } ?: true)
+
+    fun isMovingOrButtonHeld(s: BikeState): Boolean =
+        s.moving || s.buttons?.let { it.horn || it.boost || it.powerButton } == true
+
+    /**
+     * Single source of truth for why a sound upload (custom bell, clip slot, archive send, sound set)
+     * must wait right now; checked both in Compose and inside [BikeLab.uploadClip] / `AppViewModel.uploadBell`.
+     */
+    fun soundSendBlock(
+        state: BikeState,
+        guardActive: Boolean,
+        otherTransfer: Boolean = false,
+        recording: Boolean = false,
+    ): SoundSendBlock? = when {
+        !state.isReady -> SoundSendBlock.NOT_CONNECTED
+        guardActive -> SoundSendBlock.GUARD_ACTIVE
+        state.moving -> SoundSendBlock.MOVING
+        state.buttons?.let { it.horn || it.boost || it.powerButton } == true -> SoundSendBlock.BUTTON_HELD
+        recording -> SoundSendBlock.RECORDING_RUNNING
+        otherTransfer || Op.UPLOAD in state.busy || Op.BIKE_LOG in state.busy -> SoundSendBlock.TRANSFER_RUNNING
+        else -> null
+    }
 
     /** Whether the clock may be set: the clock risk is a stuck-button mis-detect while Bell/Boost is held,
      *  not assist loss — so this only needs "no button held" (and a live link). */
@@ -139,6 +173,83 @@ object LabProtocol {
     }
 
     enum class ClockVerdict { OK, SWAPPED, UNKNOWN }
+
+    /** Write+read latency (challenge read, write, pause, a read that may wait on the session lock, retries) runs a few seconds. */
+    const val CLOCK_TOLERANCE_S = 90L
+
+    /** What [syncClock] needs of the bike: 5567 read and write, phone time in Unix seconds, a pause. */
+    interface ClockLink {
+        suspend fun read(): ByteArray
+        suspend fun write(value: ByteArray)
+        fun nowSeconds(): Long
+        suspend fun pause(ms: Long)
+    }
+
+    enum class ClockOutcome {
+        /** The bike runs on phone time now. */
+        SET,
+
+        /** Neither byte order took; the clock the bike had before is back (run on by the seconds that passed). */
+        RESTORED,
+
+        /** The write did not land: the clock still reads as before. Nothing was undone because nothing changed. */
+        UNTOUCHED,
+
+        /** The last read-back confirms nothing, and there is no earlier reading that could be put back. */
+        UNCONFIRMED,
+    }
+
+    /** How a clock sync ended, with the bike's clock as last read (little-endian; null when that read gave nothing). */
+    data class ClockResult(val outcome: ClockOutcome, val epoch: Long?)
+
+    /**
+     * The clock sync (pure sequence over [link], tested with a fake bike). Reads the clock first, so there is something to
+     * put back; writes phone time big-endian and reads back little-endian ([clockVerdict]):
+     *  - OK: done.
+     *  - SWAPPED: the bike stored the bytes the other way round, so one little-endian rewrite. If that does not verify
+     *    either, the old clock goes back little-endian (the order this bike was just seen to store), never big-endian
+     *    again: a big-endian write is what left it on the swapped date.
+     *  - UNKNOWN: if the clock still reads as before, the write did not land and nothing is written again. Otherwise the
+     *    old clock goes back big-endian (the documented order, the same as the write it undoes).
+     * Without a first reading nothing is put back; the result then says UNCONFIRMED.
+     */
+    suspend fun syncClock(link: ClockLink, tolerance: Long = CLOCK_TOLERANCE_S): ClockResult {
+        val before = runCatching { clockReadLE(link.read()) }.getOrNull()
+        val beforeAt = link.nowSeconds()
+        // The old clock, run on by the time that passed since it was read.
+        fun original(): Long? = before?.let { it + (link.nowSeconds() - beforeAt) }
+        suspend fun writeAndRead(value: ByteArray): ByteArray {
+            link.write(value)
+            link.pause(400)
+            return link.read()
+        }
+        suspend fun putBack(encode: (Long) -> ByteArray, lastBack: Long?): ClockResult {
+            val target = original() ?: return ClockResult(ClockOutcome.UNCONFIRMED, lastBack)
+            val back = clockReadLE(writeAndRead(encode(target)))
+            val ok = back != null && abs(back - (original() ?: target)) <= tolerance
+            return ClockResult(if (ok) ClockOutcome.RESTORED else ClockOutcome.UNCONFIRMED, back)
+        }
+
+        var wrote = link.nowSeconds()
+        var raw = writeAndRead(clockWriteBE(wrote))
+        var back = clockReadLE(raw)
+        return when (clockVerdict(back, wrote, raw, tolerance)) {
+            ClockVerdict.OK -> ClockResult(ClockOutcome.SET, back)
+            ClockVerdict.SWAPPED -> {
+                // 2.4.1 stores the other byte order: one LE rewrite fixes it.
+                wrote = link.nowSeconds()
+                raw = writeAndRead(clockWriteLE(wrote))
+                back = clockReadLE(raw)
+                if (clockVerdict(back, wrote, raw, tolerance) == ClockVerdict.OK) ClockResult(ClockOutcome.SET, back)
+                else putBack(::clockWriteLE, back)
+            }
+            ClockVerdict.UNKNOWN -> {
+                val was = original()
+                if (was != null && back != null && abs(back - was) <= tolerance) ClockResult(ClockOutcome.UNTOUCHED, back)
+                else putBack(::clockWriteBE, back)
+            }
+        }
+    }
 
     // --- Light sensor 5584 (always 4 bytes; a 2-byte write would silently set the threshold to 0) ---
     /** [0x00, 0x00, thr_hi, thr_lo]. The firmware rejects 0xFFFF, so that is clamped away; 0 is allowed. */
@@ -195,6 +306,82 @@ object LabProtocol {
         if (v.size < 9) null else (v[7].toInt() and 0xFF) or ((v[8].toInt() and 0xFF) shl 8)
 
     fun powerBankPresent(v: ByteArray): Boolean? = if (v.size < 5) null else v[4].toInt() != 0
+
+    // --- Self-test after its log download ----------------------------------------------------------
+    /** Why an armed self-test did not start once its log download landed (nothing is sent to the bike then). */
+    enum class SelfTestBlock { DOWNLOAD_FAILED, INCOMPLETE, NOT_SAVED, STALE }
+
+    /** How long after the download landed the test may still start; later, the Lab was off screen meanwhile and the
+     *  owner would get a diagnosis tone and a standby he no longer expects. */
+    const val SELFTEST_FRESH_MS = 60_000L
+
+    fun selfTestBlock(failed: Boolean, complete: Boolean, saved: Boolean, landedAgoMs: Long): SelfTestBlock? = when {
+        failed -> SelfTestBlock.DOWNLOAD_FAILED
+        !complete -> SelfTestBlock.INCOMPLETE
+        !saved -> SelfTestBlock.NOT_SAVED
+        landedAgoMs > SELFTEST_FRESH_MS -> SelfTestBlock.STALE
+        else -> null
+    }
+
+    // --- Following the link ------------------------------------------------------------------------
+    /**
+     * The slice of [BikeState] the lab follows ([follow]): which bike, which connection, the boost flag, and the states
+     * whose change makes the firmware apply the lamps again (light mode, lock, lock/alarm phase; FIRMWARE_FEATURES 2.4).
+     */
+    data class LinkMark(
+        val mac: String?,
+        val connectedAt: Long?,
+        val boost: Boolean?,
+        val light: LightMode?,
+        val lock: LockState?,
+        val defence: DefenceState?,
+    ) {
+        /** The mark the next emission is compared with: a value not known now keeps its last known one (a connect starts
+         *  from a fresh state and reads them again), except on another bike. */
+        fun then(next: LinkMark): LinkMark =
+            if (otherBike(this, next)) next
+            else next.copy(mac = next.mac ?: mac, light = next.light ?: light, lock = next.lock ?: lock, defence = next.defence ?: defence)
+
+        companion object {
+            fun of(s: BikeState) = LinkMark(s.bike?.normalizedMac, s.connectedAtMillis, s.powerBoostInMotion, s.light, s.lock, s.defence)
+        }
+    }
+
+    private fun otherBike(seen: LinkMark, next: LinkMark) = seen.mac != null && next.mac != null && seen.mac != next.mac
+
+    /** A real state change between two marks: the firmware has switched a lamp the app turned off back on. */
+    fun lampsReapplied(seen: LinkMark, next: LinkMark): Boolean =
+        changed(seen.light, next.light) || changed(seen.lock, next.lock) || changed(seen.defence, next.defence)
+
+    private fun <T> changed(a: T?, b: T?) = a != null && b != null && a != b
+
+    /**
+     * What one change of the link does to the lab state (pure; one reducer, so the boost mirror and the per-connection
+     * reset can never overwrite each other). [seen] is the previous mark after [LinkMark.then], null before the first.
+     *  - Another bike: everything read or overridden is forgotten.
+     *  - A new connection of the same bike: the read-once values are read again, the boost flag is the controller's (an
+     *    automatic reconnect keeps it, so the switch stays usable). A lamp override and its stock stay: the bike did not
+     *    notice the link drop, and a lamp the app switched off stays off until a real state change, so "Reset lamps" must
+     *    stay too. A [LabOp.BOOST] still marked busy belonged to the old link, whose answer will not come: it is dropped.
+     *  - A real state change ([lampsReapplied]): the firmware applied the lamps again, the override is over.
+     */
+    fun follow(lab: LabState, seen: LinkMark?, next: LinkMark): LabState {
+        if (seen == null) return lab.copy(boostInMotion = next.boost ?: lab.boostInMotion)
+        val newBike = otherBike(seen, next)
+        var out = lab
+        out = if (newBike || next.connectedAt != seen.connectedAt) {
+            out.copy(
+                lampStock = if (out.lampOverride == null) null else out.lampStock,
+                sirenStage = null, relockSuggested = false, boostInMotion = next.boost, busy = out.busy - LabOp.BOOST,
+                clockEpoch = null, clockSkewSeconds = null, soundTiers = null,
+                chargeCycles = null, powerBankPresent = null, powerBankCycles = null,
+            )
+        } else {
+            out.copy(boostInMotion = next.boost ?: out.boostInMotion)
+        }
+        if (newBike || lampsReapplied(seen, next)) out = out.copy(lampStock = null, lampOverride = null)
+        return out
+    }
 }
 
 /**
@@ -232,27 +419,22 @@ class BikeLab(
     )
 
     init {
-        // Mirror the boost-in-motion flag (5534 byte 1) the controller decodes from every read and notify,
-        // so the switch never shows a stale value. And clear the read-once / override fields on every new
-        // connection or bike, so a restore never writes one bike's (or one moment's) values to another.
+        // One collector, one reducer ([LabProtocol.follow]): mirror the boost-in-motion flag (5534 byte 1) the controller
+        // decodes from every read and notify, clear the read-once fields on every new connection, and forget a lamp
+        // override only on another bike or a real state change, so a restore never writes one bike's values to another
+        // and a reconnect never hides a lamp that is still switched off.
         scope.launch {
+            var seen: LabProtocol.LinkMark? = null
             controller.state
-                .map { Triple(it.bike?.normalizedMac, it.connectedAtMillis, it.powerBoostInMotion) }
+                .map { LabProtocol.LinkMark.of(it) }
                 .distinctUntilChanged()
-                .collect { (_, _, boost) -> _state.update { it.copy(boostInMotion = boost ?: it.boostInMotion) } }
-        }
-        scope.launch {
-            controller.state
-                .map { it.bike?.normalizedMac to it.connectedAtMillis }
-                .distinctUntilChanged()
-                .collect {
-                    _state.update {
-                        it.copy(
-                            lampStock = null, lampOverride = null, sirenStage = null, relockSuggested = false,
-                            boostInMotion = null, clockEpoch = null, clockSkewSeconds = null, soundTiers = null,
-                            chargeCycles = null, powerBankPresent = null, powerBankCycles = null,
-                        )
-                    }
+                .collect { next ->
+                    val last = seen
+                    val lampsWereRead = _state.value.lampsRead
+                    _state.update { LabProtocol.follow(it, last, next) }
+                    seen = last?.then(next) ?: next
+                    // The firmware switched the lamps itself: read what they are now, so the channels do not sit on "not read".
+                    if (last != null && lampsWereRead && last.mac == next.mac && LabProtocol.lampsReapplied(last, next)) rereadLamps()
                 }
         }
     }
@@ -340,52 +522,44 @@ class BikeLab(
         }
     }
 
+    /** Reads the lamp channels again after the firmware applied them itself. Quiet: a failed read leaves "not read". */
+    private fun rereadLamps() {
+        val s = controller.featureSession ?: return
+        if (!s.has(Gatt.LED_STATE)) return
+        scope.launch {
+            labLock.withLock {
+                controller.runOnCommandLock {
+                    val lamps = runCatching { LabProtocol.decodeLamps(s.read(Gatt.LED_STATE)) }.getOrNull() ?: return@runOnCommandLock
+                    _state.update { it.copy(lampStock = it.lampStock ?: lamps) }
+                }
+            }
+        }
+    }
+
     // --- Clock 1.2 --------------------------------------------------------------------------------
 
     /** Sets the bike's clock to phone time. Needs no button held (a >20 s jump with Bell/Boost held would
      *  be read as a stuck button). Writes big-endian, reads little-endian; falls back to a single LE rewrite
-     *  only when the LE read-back is clearly garbage but its byte-swap matches, so the bike is never left on
-     *  a swapped date. */
+     *  only when the LE read-back is clearly garbage but its byte-swap matches. When no byte order takes, the
+     *  clock read before the sync goes back ([LabProtocol.syncClock]), so the bike is never left on a swapped date. */
     fun syncClock() = run(LabOp.CLOCK) { s ->
         requireClockSettable()
-        suspend fun beWrite(): Long {
-            val now = System.currentTimeMillis() / 1000
-            s.write(Gatt.CLOCK, LabProtocol.clockWriteBE(now))
-            return now
-        }
-        var wrote = beWrite()
-        delay(400)
-        var raw = s.read(Gatt.CLOCK)
-        // Skew against phone time taken at the read, to tolerate the write+read latency (challenge read,
-        // write, delay, a read that may wait on the session lock, retries, a 6 s GATT timeout).
-        var back = LabProtocol.clockReadLE(raw)
-        when (LabProtocol.clockVerdict(back, wrote, raw, toleranceSeconds = skewToleranceSeconds(wrote))) {
-            LabProtocol.ClockVerdict.OK -> Unit
-            LabProtocol.ClockVerdict.SWAPPED -> {
-                // 2.4.1 stores the other byte order: one LE rewrite fixes it.
-                wrote = System.currentTimeMillis() / 1000
-                s.write(Gatt.CLOCK, LabProtocol.clockWriteLE(wrote))
-                delay(400)
-                raw = s.read(Gatt.CLOCK)
-                back = LabProtocol.clockReadLE(raw)
-                if (LabProtocol.clockVerdict(back, wrote, raw, skewToleranceSeconds(wrote)) != LabProtocol.ClockVerdict.OK) {
-                    // The LE attempt did not take either: put the BE value back, so the bike is not left swapped.
-                    wrote = beWrite()
-                    delay(400)
-                    back = LabProtocol.clockReadLE(s.read(Gatt.CLOCK))
-                }
-            }
-            LabProtocol.ClockVerdict.UNKNOWN -> Unit
-        }
+        val result = LabProtocol.syncClock(object : LabProtocol.ClockLink {
+            override suspend fun read() = s.read(Gatt.CLOCK)
+            override suspend fun write(value: ByteArray) = s.write(Gatt.CLOCK, value)
+            override fun nowSeconds() = System.currentTimeMillis() / 1000
+            override suspend fun pause(ms: Long) = delay(ms)
+        })
+        val back = result.epoch
         val nowFinal = System.currentTimeMillis() / 1000
         _state.update { it.copy(clockEpoch = back, clockSkewSeconds = back?.let { e -> e - nowFinal }) }
-        if (back == null || abs(back - nowFinal) > skewToleranceSeconds(nowFinal)) {
-            throw GattException(I18n.get(R.string.labx_error_clock_readback))
+        when (result.outcome) {
+            LabProtocol.ClockOutcome.SET -> Unit
+            LabProtocol.ClockOutcome.RESTORED -> throw GattException(I18n.get(R.string.labx_error_clock_restored))
+            LabProtocol.ClockOutcome.UNTOUCHED -> throw GattException(I18n.get(R.string.labx_error_clock_untouched))
+            LabProtocol.ClockOutcome.UNCONFIRMED -> throw GattException(I18n.get(R.string.labx_error_clock_readback))
         }
     }
-
-    /** Latency between write and read-back can run a few seconds; give the skew check that much slack. */
-    private fun skewToleranceSeconds(@Suppress("UNUSED_PARAMETER") wrote: Long): Long = 90
 
     // --- Light threshold 2.3 ----------------------------------------------------------------------
 
@@ -494,6 +668,28 @@ class BikeLab(
         s.write(Gatt.LOG_MODE, LabProtocol.selfTestPayload)
     }
 
+    /** The owner confirmed the self-test at [atMillis]; the caller starts the log download. */
+    fun armSelfTest(atMillis: Long) = _state.update { it.copy(selfTestArmedAt = atMillis, error = null, errorOp = null) }
+
+    /**
+     * The armed self-test's log download landed: start the test, or say under the button why not
+     * ([LabProtocol.selfTestBlock]; nothing is sent then). [saved] = the file on disk holds exactly that download.
+     */
+    fun selfTestAfterArchive(failed: Boolean, complete: Boolean, saved: Boolean, landedAgoMs: Long) {
+        _state.update { it.copy(selfTestArmedAt = null) }
+        val block = LabProtocol.selfTestBlock(failed, complete, saved, landedAgoMs) ?: return selfTest(archivedLog = true)
+        val msg = I18n.get(
+            when (block) {
+                LabProtocol.SelfTestBlock.DOWNLOAD_FAILED -> R.string.labx_selftest_block_failed
+                LabProtocol.SelfTestBlock.INCOMPLETE -> R.string.labx_selftest_block_incomplete
+                LabProtocol.SelfTestBlock.NOT_SAVED -> R.string.labx_selftest_block_not_saved
+                LabProtocol.SelfTestBlock.STALE -> R.string.labx_selftest_block_stale
+            },
+        )
+        log.add(EventLog.Kind.ERROR, msg)
+        setError(LabOp.SELFTEST, msg)
+    }
+
     // --- Siren 2.x experiment ---------------------------------------------------------------------
 
     /**
@@ -543,6 +739,20 @@ class BikeLab(
         onProgress: (Float) -> Unit = {},
         onDone: (Boolean) -> Unit = {},
     ) {
+        val block = LabProtocol.soundSendBlock(controller.state.value, guardActive())
+        if (block != null) {
+            val msg = I18n.get(
+                when (block) {
+                    SoundSendBlock.NOT_CONNECTED -> R.string.core_error_not_connected_wake
+                    SoundSendBlock.GUARD_ACTIVE -> R.string.guard_core_error_active
+                    SoundSendBlock.MOVING, SoundSendBlock.BUTTON_HELD -> R.string.sound_send_standstill
+                    SoundSendBlock.TRANSFER_RUNNING, SoundSendBlock.RECORDING_RUNNING -> R.string.sound_custom_wait_transfer
+                },
+            )
+            setError(LabOp.CLIP, msg)
+            onDone(false)
+            return
+        }
         val metadata = try {
             ClipSlot.metadata(slot, file)   // throws on brick slot / bad clip
         } catch (e: Exception) {
@@ -606,7 +816,9 @@ class BikeLab(
         scope.launch {
             _state.update { it.copy(busy = it.busy + op, error = null, errorOp = null) }
             try {
-                labLock.withLock { block(s) }
+                labLock.withLock {
+                    controller.runOnCommandLock { block(s) }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

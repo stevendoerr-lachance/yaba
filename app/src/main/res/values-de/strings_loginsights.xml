@@ -46,6 +46,10 @@
         <item quantity="other">Zusammengeführt aus %d Auslesungen</item>
     </plurals>
     <string name="loginsights_archive_span">Vom %1$s bis %2$s, nach der Uhr des Bikes</string>
+    <plurals name="loginsights_archive_clock_unset">
+        <item quantity="one">%d Eintrag stammt aus der Zeit, bevor die Uhr des Bikes gestellt war. Er hat kein Datum, darum fehlt er bei Fahrten und Zeiten.</item>
+        <item quantity="other">%d Einträge stammen aus der Zeit, bevor die Uhr des Bikes gestellt war. Sie haben kein Datum, darum fehlen sie bei Fahrten und Zeiten.</item>
+    </plurals>
     <string name="loginsights_archive_empty">Auf diesem Handy ist noch keine Messzeile gesichert.</string>
     <string name="loginsights_archive_hint">Jede Auslesung bleibt auf dem Handy. YABA führt sie zusammen, so bleiben auch Fahrten erhalten, die das Bike in seinem 128-KB-Speicher schon überschrieben hat.</string>
     <string name="loginsights_archive_read">Protokoll jetzt auslesen</string>
@@ -142,15 +146,21 @@
         <item quantity="one">Der Shifter fand %d-mal seine Position nicht. Bitte lass die Schaltung prüfen.</item>
         <item quantity="other">Der Shifter fand %d-mal seine Position nicht. Bitte lass die Schaltung prüfen.</item>
     </plurals>
+    <plurals name="loginsights_shift_window">
+        <item quantity="one">Gezählt über den letzten %1$d Tag des Protokolls, seit %2$s. Die Einträge unten reichen weiter zurück.</item>
+        <item quantity="other">Gezählt über die letzten %1$d Tage des Protokolls, seit %2$s. Die Einträge unten reichen weiter zurück.</item>
+    </plurals>
     <string name="loginsights_shift_retries">Schaltwiederholungen</string>
     <string name="loginsights_shift_retries_hint">Ein Gang wurde nicht beim ersten Versuch eingelegt.</string>
     <string name="loginsights_shift_per_hour">%s je Fahrstunde</string>
     <string name="loginsights_shift_position">Positionsfehler</string>
     <string name="loginsights_shift_position_hint">Der Shifter fand seine Position nicht.</string>
+    <string name="loginsights_shift_last_position">Zuletzt am %s</string>
     <string name="loginsights_shift_off">Shifter abgeschaltet</string>
     <string name="loginsights_shift_off_hint">Meist das normale Abschalten nach einer Ruhepause.</string>
     <string name="loginsights_shift_zero">Nullpunkt-Kalibrierungen</string>
     <string name="loginsights_shift_zero_hint">Der Shifter sucht seinen Nullpunkt, meist nach dem Einschalten.</string>
+    <string name="loginsights_shift_total">Ganzes gesichertes Protokoll: Wiederholungen %1$d, Positionsfehler %2$d.</string>
     <string name="loginsights_shift_by_gear">Wiederholungen nach Gang</string>
     <string name="loginsights_shift_gear">Gang\u00A0%d</string>
     <string name="loginsights_shift_by_gear_cd">Wiederholungen nach Gang. Gang\u00A01: %1$d, Gang\u00A02: %2$d, Gang\u00A03: %3$d, Gang\u00A04: %4$d.</string>

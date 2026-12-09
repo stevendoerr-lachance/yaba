@@ -25,7 +25,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -54,6 +53,9 @@ import dev.steven.s3control.ble.LabProtocol
 import dev.steven.s3control.ble.LabState
 import dev.steven.s3control.ride.BikeLogArchive
 import dev.steven.s3control.ui.theme.S3
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -85,6 +87,8 @@ fun BikeLabSection(vm: AppViewModel, modifier: Modifier = Modifier) {
     val guardOn = vm.guardState.collectAsStateWithLifecycle().value.active
 
     LaunchedEffect(ready) { if (ready) vm.lab.readConfig() }
+    // Outside the fold: folding the Lab while the self-test's log downloads must not drop the request.
+    SelfTestArchiveWatch(vm, lab)
 
     DisclosureSection(stringResource(R.string.bikelab_title), modifier, foldRow = true) {
         // Composed only while open: the live telemetry runs exactly as long as someone looks at it.
@@ -349,6 +353,8 @@ private fun LampChannels(vm: AppViewModel, lab: LabState, ready: Boolean) {
         }
     }
     if (lab.lampsOverridden) {
+        // The override outlives a reconnect (the bike never noticed the link drop): say that it still holds.
+        LampNote(stringResource(R.string.labx_lamps_overridden), Modifier.padding(top = S3.s))
         Spacer(Modifier.height(S3.s))
         WorkingQuietButton(
             text = stringResource(R.string.bikelab_lamps_restore),
@@ -418,33 +424,44 @@ private fun ReLock(vm: AppViewModel, lab: LabState, enabled: Boolean) {
 }
 
 /**
+ * The self-test's guard, watched outside the fold: once a log download lands after the request
+ * ([LabState.selfTestArmedAt]), [BikeLab.selfTestAfterArchive] starts the test or says why not. The guard is not a
+ * bare Boolean: the download must have reached the last block ([AppViewModel.BikeLog.complete]) and the file must be
+ * on disk ([BikeLogArchive.holds]); a partial download or an unsaved file does not start it.
+ */
+@Composable
+private fun SelfTestArchiveWatch(vm: AppViewModel, lab: LabState) {
+    val context = LocalContext.current
+    val archive = remember(context) { BikeLogArchive(File(context.filesDir, "logs")) }
+    val bikeLog by vm.bikeLog.collectAsStateWithLifecycle()
+    val armedAt = lab.selfTestArmedAt
+    LaunchedEffect(bikeLog, armedAt) {
+        val log = bikeLog
+        if (armedAt == null || log == null || log.atMillis < armedAt) return@LaunchedEffect
+        val text = log.text
+        // AppViewModel publishes the download before its IO job has written the file: give that write a few seconds.
+        val saved = !text.isNullOrEmpty() && withContext(Dispatchers.IO) {
+            var held = archive.holds(text, log.atMillis)
+            repeat(SAVE_POLLS) { if (!held) { delay(SAVE_POLL_MS); held = archive.holds(text, log.atMillis) } }
+            held
+        }
+        vm.lab.selfTestAfterArchive(log.failed, log.complete, saved, System.currentTimeMillis() - log.atMillis)
+    }
+}
+
+private const val SAVE_POLLS = 10
+private const val SAVE_POLL_MS = 300L
+
+/**
  * The self-test (55C1 = 3) archives the bike log first, because its report pushes the oldest lines out
- * of the ring buffer. The guard is not a bare Boolean: the download must have reached the last block
- * ([AppViewModel.BikeLog.complete]) and the file must be on disk ([BikeLogArchive.holds]) before the
- * test is sent; a partial download or an unsaved file does not arm it.
+ * of the ring buffer ([SelfTestArchiveWatch] starts it once the download is saved).
  */
 @Composable
 private fun SelfTest(vm: AppViewModel, lab: LabState, enabled: Boolean) {
     val c = S3.colors
-    val context = LocalContext.current
-    val archive = remember(context) { BikeLogArchive(File(context.filesDir, "logs")) }
-    val bikeLog by vm.bikeLog.collectAsStateWithLifecycle()
     var ask by remember { mutableStateOf(false) }
-    var armedAt by rememberSaveable { mutableLongStateOf(0L) }
-    val archiving = armedAt != 0L
+    val archiving = lab.selfTestArmedAt != null
     val busy = LabOp.SELFTEST in lab.busy
-
-    // Once a fresh, complete, saved log download lands, run the test; otherwise report why not.
-    LaunchedEffect(bikeLog, armedAt) {
-        val log = bikeLog
-        if (armedAt != 0L && log != null && log.atMillis >= armedAt) {
-            armedAt = 0L
-            val text = log.text
-            val saved = !text.isNullOrEmpty() &&
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { archive.holds(text, log.atMillis) }
-            if (!log.failed && log.complete && saved) vm.lab.selfTest(archivedLog = true)
-        }
-    }
 
     WorkingQuietButton(
         text = stringResource(R.string.bikelab_selftest),
@@ -465,7 +482,7 @@ private fun SelfTest(vm: AppViewModel, lab: LabState, enabled: Boolean) {
             confirmButton = {
                 TextButton({
                     ask = false
-                    armedAt = System.currentTimeMillis()
+                    vm.lab.armSelfTest(System.currentTimeMillis())
                     vm.clearBikeLog()
                     vm.readBikeLog()
                 }) { Text(stringResource(R.string.bikelab_selftest_dialog_confirm), style = S3.type.bodyStrong, color = c.lamp) }

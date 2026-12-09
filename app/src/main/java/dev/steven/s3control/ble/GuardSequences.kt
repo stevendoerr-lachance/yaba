@@ -120,6 +120,10 @@ object GuardSequences {
                 ops.pause(800)
                 lock = ops.read(GuardChar.LOCK_STATE)
             }
+            if (lock != 1) {
+                restoreMode()
+                return result(ArmOutcome.LOCK_REFUSED, modeWasOff, value = lock, defence = 2, lock = lock, waited = 800L)
+            }
             return result(ArmOutcome.WATCHING, modeWasOff, ArmPath.NATIVE, defence = 2, lock = lock)
         }
         ops.write(GuardChar.LOCK_STATE, 1)
@@ -206,6 +210,17 @@ object GuardSequences {
             waited += 1_000
             if (ops.read(GuardChar.ALARM_STATE) == 2) break
         }
+        return readback(ops)
+    }
+
+    /**
+     * Stops a sounding siren without writing 5521 = 1 or 5523 = 2 ("Sirene aus" while the bike is rolling: locking
+     * mid-ride would cut assist; [GuardLogic.automatic] re-locks and re-arms once the bike stands).
+     */
+    suspend fun silenceOnly(raw: GuardOps): SequenceReadback {
+        val ops = Counting(raw)
+        ops.write(GuardChar.ALARM_STATE, 0)
+        ops.pause(500)
         return readback(ops)
     }
 

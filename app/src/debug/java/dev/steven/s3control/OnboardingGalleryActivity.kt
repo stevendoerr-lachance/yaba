@@ -58,7 +58,7 @@ import kotlinx.coroutines.launch
  * Debug-only: any onboarding step on its own, with the state a device would not give on demand (Bluetooth access, the
  * search, the lock) made up. The window decides cover or inner screen, the keyboard and the font scale are the system's.
  *
- * adb shell am start -n dev.steven.yaba/dev.steven.s3control.OnboardingGalleryActivity --es step welcome [--ez dark false]
+ * adb shell am start -n dev.steven.yaba.debug/dev.steven.s3control.OnboardingGalleryActivity --es step welcome [--ez dark false]
  * steps: welcome, signin, import, paste, manual, perm, perm_denied, perm_bt_off, find (stopped), find_searching, find_connecting, find_notfound,
  *        find_notfound_app (the VanMoof app is installed), find_notfound_app_quit (and Quit was tapped once), unlock, unlock_unknown, server_http, server_timeout, server_dead
  */

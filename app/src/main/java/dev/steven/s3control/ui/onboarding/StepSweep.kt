@@ -55,31 +55,31 @@ internal fun <T> StepSweep(target: T, reduced: Boolean, modifier: Modifier = Mod
 
     Box(modifier.fillMaxSize()) {
         val old = leaving
-        if (old != null) {
-            key(old) {
+        val activeSteps = if (old != null && old != shown) listOf(old, shown) else listOf(shown)
+        activeSteps.forEach { step ->
+            key(step) {
+                val isOld = step == old && old != shown
                 Box(
                     Modifier
                         .fillMaxSize()
                         .drawWithContent {
-                            clipRect(left = size.width * edge.value) { this@drawWithContent.drawContent() }
+                            if (isOld) {
+                                clipRect(left = size.width * edge.value) { this@drawWithContent.drawContent() }
+                            } else if (edge.value >= 1f) {
+                                drawContent()
+                            } else {
+                                clipRect(right = size.width * edge.value) { this@drawWithContent.drawContent() }
+                            }
                         }
-                        .clearAndSetSemantics {}
-                        .focusProperties { canFocus = false },
-                ) { content(old) }
+                        .then(
+                            if (isOld) {
+                                Modifier.clearAndSetSemantics {}.focusProperties { canFocus = false }
+                            } else {
+                                Modifier
+                            },
+                        ),
+                ) { content(step) }
             }
-        }
-        key(shown) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .drawWithContent {
-                        if (edge.value >= 1f) {
-                            drawContent()
-                        } else {
-                            clipRect(right = size.width * edge.value) { this@drawWithContent.drawContent() }
-                        }
-                    },
-            ) { content(shown) }
         }
         if (old != null) {
             // Everything that is touched while the sweep runs is swallowed here, above both layers.

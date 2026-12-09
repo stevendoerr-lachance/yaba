@@ -127,8 +127,8 @@ sealed interface GuardAction {
     data object RunVerify : GuardAction
     /** 5523 = 3. */
     data object RunSiren : GuardAction
-    /** [owner]: not counted in the write budget. */
-    data class RunRearm(val owner: Boolean) : GuardAction
+    /** [owner]: not counted in the write budget. [silenceOnly]: 5523 = 0 only, used when the bike is rolling. */
+    data class RunRearm(val owner: Boolean, val silenceOnly: Boolean = false) : GuardAction
     /** 5521 = 1 only: puts back the lock YABA's own 5523 = 0 opened. */
     data object RunRelock : GuardAction
     data object RunDisarm : GuardAction
@@ -181,6 +181,8 @@ data class GuardMachine(
     val busyAuto: Boolean = false,
     /** When the running re-arm started: movement after it keeps the alarm open. */
     val rearmStartedAt: Long? = null,
+    /** True while the running re-arm only silences 5523 = 0 because the bike was rolling when requested. */
+    val rearmSilenceOnly: Boolean = false,
     val pendingTrigger: GuardTrigger? = null,
     val pendingDisarm: Boolean = false,
     val pendingSilence: Boolean = false,
@@ -241,6 +243,15 @@ data class GuardMachine(
     fun parked(): Boolean {
         val s = last ?: return false
         return s.ready && s.sameBike && (s.speedRaw ?: 0) == 0 && !(s.wheelMoving && wheelReady) && !s.buttonDown
+    }
+
+    /**
+     * True while the bike is rolling: owner-triggered re-arms ("Sirene aus", "Erneut versuchen") must not lock a
+     * rolling rider, whereas a held button alone is not motion.
+     */
+    fun rolling(): Boolean {
+        val s = last ?: return false
+        return (s.speedRaw ?: 0) > 0 || (s.wheelMoving && wheelReady)
     }
 
     /** What the store keeps of this machine. */
@@ -722,7 +733,7 @@ object GuardLogic {
         if (m.busy != d.kind) return // a cancelled or stale sequence
         if (d.cancelled) {
             // Dropped by the owner's tap before it wrote anything.
-            m = m.copy(busy = null, busyAuto = false, rearmStartedAt = null)
+            m = m.copy(busy = null, busyAuto = false, rearmStartedAt = null, rearmSilenceOnly = false)
             if (d.kind == SequenceKind.SIREN) m = m.copy(sirenCycles = (m.sirenCycles - 1).coerceAtLeast(0))
             st.m = m
             st.log(GuardLogLine.Cancelled(d.kind))
@@ -768,23 +779,24 @@ object GuardLogic {
         if (m.phase != GuardPhase.REARMING && m.phase != GuardPhase.ALARM) return
         val rb = d.readback
         if (d.ok) st.log(GuardLogLine.Rearmed(rb?.defence, rb?.lock))
-        val locked = d.ok && rb?.lock == 1
+        val silenceOnly = m.rearmSilenceOnly
+        val locked = !silenceOnly && d.ok && rb?.lock == 1
         val confirmed = locked && rb?.defence == 2
         val w = watching(m.copy(last = m.last?.withReads(rb?.defence, rb?.lock, null)), freshWheel = false).copy(
             bikeWatch = confirmed,
             settleUntil = if (confirmed) at + SETTLE_MS else m.settleUntil,
-            // Our 5523 = 0 opened the software lock: unless 5521 read 1 at the end, it is put back (re-lock).
-            lockOwed = !locked,
+            // Our 5523 = 0 opened the software lock: unless 5521 read 1 at the end (or writes are held), put it back once parked.
+            lockOwed = if (m.holdWrites) false else (!locked && (rb?.lock != 1)),
             relockTries = 0,
             relockAt = at,
-            needRearm = false,
+            needRearm = silenceOnly && !m.holdWrites,
         )
         // Movement while the re-arm ran (already notified, no siren decided then) keeps the alarm open.
         val moved = w.lastMovementAt
         val started = w.rearmStartedAt
         val stillMoving = moved != null && started != null && moved > started && w.pendingTrigger == null
-        st.m = (if (stillMoving) w.copy(phase = GuardPhase.ALARM) else w).copy(rearmStartedAt = null)
-        if (locked) clearNotLocked(st)
+        st.m = (if (stillMoving) w.copy(phase = GuardPhase.ALARM) else w).copy(rearmStartedAt = null, rearmSilenceOnly = false)
+        if (locked || rb?.lock == 1) clearNotLocked(st)
         // The bike escalated through our re-arm (3 or 4 at the end): its own alarm, handled as a trigger right after.
         if (d.ok && rb?.defence in ALARMING && st.m.pendingTrigger == null) st.m = st.m.copy(pendingTrigger = GuardTrigger.BIKE_ALARM)
         st.add(GuardAction.Persist)
@@ -814,8 +826,9 @@ object GuardLogic {
     }
 
     private fun clearNotLocked(st: Step) {
-        if (st.m.issue != GuardIssue.NOT_LOCKED) return
-        st.m = st.m.copy(issue = null, issueValue = null, issueDetail = null)
+        if (st.m.issue == GuardIssue.NOT_LOCKED) {
+            st.m = st.m.copy(issue = null, issueValue = null, issueDetail = null)
+        }
         st.add(GuardAction.ClearNotLocked)
     }
 
@@ -828,7 +841,7 @@ object GuardLogic {
                 st.m = m.copy(phase = GuardPhase.DISARMING, pendingDisarm = false, pendingSilence = false, pendingTrigger = null)
                 startDisarm(st, at)
             }
-            m.pendingSilence -> startRearm(st, m.copy(pendingSilence = false), at, owner = true)
+            m.pendingSilence -> startOwnerSilenceRearm(st, m.copy(pendingSilence = false), at)
             else -> m.pendingTrigger?.let { t ->
                 // The tick fires it once the siren gap is over (when a siren could follow at all).
                 if (!sirenGapOver(m, at) && m.sirenImmediate && m.defence != 3 && at >= m.snoozeUntil) return
@@ -907,7 +920,7 @@ object GuardLogic {
         if (silenceWaiting) {
             st.m = st.m.copy(pendingSilence = false)
             if (st.m.phase == GuardPhase.ALARM && def in ALARMING && st.m.busy == null) {
-                startRearm(st, st.m.copy(holdWrites = false), at, owner = true)
+                startOwnerSilenceRearm(st, st.m, at)
                 return
             }
         }
@@ -948,7 +961,7 @@ object GuardLogic {
                 if (m.busyAuto) st.add(GuardAction.CancelAuto)
                 st.m = st.m.copy(pendingSilence = true)
             }
-            else -> startRearm(st, st.m.copy(holdWrites = false), at, owner = true)
+            else -> startOwnerSilenceRearm(st, st.m, at)
         }
         st.add(GuardAction.Persist)
     }
@@ -956,17 +969,34 @@ object GuardLogic {
     private fun retryWatch(st: Step, at: Long) {
         val m = st.m
         if (m.phase != GuardPhase.WATCHING || m.busy != null) return
+        if (m.rolling()) {
+            // Defer locking until the bike stands: never lock a rolling rider.
+            st.m = m.copy(holdWrites = false, needRearm = true, rearmNotBefore = 0)
+            st.add(GuardAction.Persist)
+            return
+        }
         startRearm(st, m.copy(holdWrites = false, needRearm = false), at, owner = true)
     }
 
+    /**
+     * Owner "Sirene aus": full re-arm while parked; while rolling, silence only (5523 = 0) without locking, and defer
+     * re-lock/re-arm to [automatic] once parked (keeping [GuardMachine.holdWrites] if the lock was opened while away).
+     */
+    private fun startOwnerSilenceRearm(st: Step, m: GuardMachine, at: Long) {
+        val rolling = m.rolling()
+        val next = if (rolling) m else m.copy(holdWrites = false)
+        startRearm(st, next, at, owner = true, silenceOnly = rolling)
+    }
+
     /** The re-arm sequence (the guard design 3.5); [owner]: "Sirene aus" or "Erneut versuchen", outside the write budget. */
-    private fun startRearm(st: Step, m: GuardMachine, at: Long, owner: Boolean) {
+    private fun startRearm(st: Step, m: GuardMachine, at: Long, owner: Boolean, silenceOnly: Boolean = false) {
         // Its first write (5523 = 0) stops a sounding siren and opens the software lock: the lock is owed until 5521 reads 1.
         st.m = m.copy(
-            phase = GuardPhase.REARMING, busy = SequenceKind.REARM, busyAuto = !owner, rearmStartedAt = at, sirenQuietUntil = 0,
-            lockOwed = true, relockTries = if (owner) 0 else m.relockTries,
+            phase = GuardPhase.REARMING, busy = SequenceKind.REARM, busyAuto = !owner, rearmStartedAt = at,
+            rearmSilenceOnly = silenceOnly, sirenQuietUntil = 0,
+            lockOwed = !m.holdWrites, relockTries = if (owner) 0 else m.relockTries,
         )
-        st.add(GuardAction.RunRearm(owner))
+        st.add(GuardAction.RunRearm(owner, silenceOnly))
         st.add(GuardAction.Persist)
     }
 
