@@ -551,6 +551,8 @@ private fun CustomBell(
                 kept = keptChoices,
                 onKept = { vm.chooseKeptBell(it.id) },
                 onBike = slot?.bundledId?.let { id -> BundledBell.entries.firstOrNull { it.name == id } },
+                targetSoundId = ClipSlot.BELL_SOUND_ID,
+                onBundledS6 = { vm.chooseBundledS6Bell(it) },
             )
         } else {
             when (job) {

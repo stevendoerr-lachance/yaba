@@ -9,6 +9,8 @@ import dev.steven.s3control.audio.ArchiveKind
 import dev.steven.s3control.audio.BellConverter
 import dev.steven.s3control.audio.BellSlotRecord
 import dev.steven.s3control.audio.BellSlotStore
+import dev.steven.s3control.audio.BundledS6
+import dev.steven.s3control.audio.BundledS6Sound
 import dev.steven.s3control.audio.ClipJobs
 import dev.steven.s3control.audio.ClipSlot
 import dev.steven.s3control.audio.KeptBell
@@ -282,6 +284,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     val res = BellConverter.Result(bytes, BellSlotStore.sampleRate(bytes), legacy.seconds, trimmed = false)
                     BellJob.Ready(res, legacy.name, legacy.bundledId)
                 }
+            }.fold(
+                onSuccess = { it },
+                onFailure = { BellJob.Failed(it.message ?: I18n.get(R.string.core_bell_cannot_open)) },
+            )
+        }
+    }
+
+    /** A built-in VanMoof S6 sound directly into the bell slot. */
+    fun chooseBundledS6Bell(item: BundledS6Sound) {
+        _bell.value = BellJob.Converting
+        viewModelScope.launch {
+            _bell.value = runCatching {
+                val app = getApplication<Application>()
+                val clip = withContext(Dispatchers.IO) { BundledS6.loadClip(app, item) }
+                BellJob.Ready(
+                    BellConverter.Result(clip.bytes, clip.sampleRate, clip.seconds, clip.trimmed),
+                    item.name,
+                    null,
+                )
             }.fold(
                 onSuccess = { it },
                 onFailure = { BellJob.Failed(it.message ?: I18n.get(R.string.core_bell_cannot_open)) },

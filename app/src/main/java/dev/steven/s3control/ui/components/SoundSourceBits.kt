@@ -20,6 +20,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,6 +34,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -43,7 +50,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.steven.s3control.R
 import dev.steven.s3control.audio.BundledBell
+import dev.steven.s3control.audio.BundledS6
+import dev.steven.s3control.audio.BundledS6Sound
 import dev.steven.s3control.ui.theme.S3
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /*
  * What the Klang screen shares between its blocks: the one chooser for a new sound (the custom bell's "Eigener Ton"
@@ -206,9 +218,17 @@ internal fun SoundSourceChooser(
     kept: List<KeptSound> = emptyList(),
     onKept: (KeptSound) -> Unit = {},
     onBike: BundledBell? = null,
+    targetSoundId: Int? = null,
+    onBundledS6: ((BundledS6Sound) -> Unit)? = null,
 ) {
     val c = S3.colors
+    val app = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
     val facts = rememberBundledBellFacts()
+    val s6Catalog by produceState(emptyList<BundledS6Sound>(), app, onBundledS6 != null) {
+        value = if (onBundledS6 != null) withContext(Dispatchers.IO) { BundledS6.catalog(app) } else emptyList()
+    }
+    var showAllS6 by rememberSaveable(targetSoundId) { mutableStateOf(false) }
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: java.util.Locale.getDefault()
 
     Column(modifier.fillMaxWidth()) {
@@ -274,6 +294,55 @@ internal fun SoundSourceChooser(
                     locale = locale,
                 )
                 Hairline()
+            }
+        }
+
+        if (onBundledS6 != null && s6Catalog.isNotEmpty()) {
+            val (featured, remaining) = remember(s6Catalog, targetSoundId) {
+                BundledS6.splitForTarget(s6Catalog, targetSoundId)
+            }
+            val visibleS6 = if (showAllS6) featured + remaining else featured
+            Spacer(Modifier.height(S3.l))
+            Text(stringResource(R.string.archive_kind_s6), style = S3.type.label, color = c.fog)
+            Hint(stringResource(R.string.archive_s6_chooser_hint))
+            Spacer(Modifier.height(S3.s))
+            Hairline()
+            visibleS6.forEach { s6 ->
+                key(s6.id) {
+                    val playKey = "s6_${s6.id}"
+                    val s6Facts = remember(s6.id) { BundledBellFacts(s6.seconds, MatrixFrame(s6.wave24)) }
+                    BundledBellRow(
+                        name = s6.shortName,
+                        emoji = s6.emoji,
+                        facts = s6Facts,
+                        playing = preview.playingFileId == playKey,
+                        positionMs = preview::positionMs,
+                        onBike = false,
+                        chooseEnabled = enabled,
+                        onPreview = {
+                            if (preview.playingFileId == playKey) {
+                                preview.stop()
+                            } else {
+                                scope.launch {
+                                    val file = withContext(Dispatchers.IO) { BundledS6.previewFile(app, s6.id) }
+                                    if (file != null) preview.toggleFile(playKey, file, isVmSound = true)
+                                }
+                            }
+                        },
+                        onChoose = { preview.stop(); onBundledS6(s6) },
+                        chooseDescription = stringResource(R.string.soundlab_clip_choose_cd, s6.name, slotName),
+                        locale = locale,
+                    )
+                    Hairline()
+                }
+            }
+            if (!showAllS6 && remaining.isNotEmpty()) {
+                Spacer(Modifier.height(S3.s))
+                QuietButton(
+                    stringResource(R.string.archive_s6_show_all, s6Catalog.size),
+                    onClick = { showAllS6 = true },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }

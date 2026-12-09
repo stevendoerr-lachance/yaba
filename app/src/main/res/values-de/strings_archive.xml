@@ -89,6 +89,10 @@
     <string name="archive_set_gracht_desc">Klassische Messingklingel mit Obertonklang</string>
     <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
     <string name="archive_set_s6_desc">Aus deinen importierten S6-Tönen zusammengestellt</string>
+    <string name="archive_set_s6_builtin_desc">Ping, Schließen, Öffnen, Start und Ausschalten vom S6</string>
+    <string name="archive_s6_chooser_hint">Originale S6-Töne, passend fürs S3 aufbereitet. Tipp eine Zeile an, um sie auf dem Handy probezuhören.</string>
+    <string name="archive_s6_show_all">Alle %1$d\u00A0S6-Töne anzeigen</string>
+    <string name="archive_s6_catalog_summary">%1$d\u00A0Töne eingebaut</string>
     <string name="archive_set_send">Set senden</string>
     <string name="archive_set_sending">Sendet %1$s: „%2$s“ (%3$d/%4$d, %5$d\u00A0%%)</string>
     <string name="archive_set_done">Klangbild „%1$s“ (%2$d\u00A0Töne) übertragen.</string>

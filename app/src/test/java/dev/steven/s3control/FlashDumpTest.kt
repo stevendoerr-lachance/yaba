@@ -167,4 +167,35 @@ class FlashDumpTest {
         assertTrue("downsampled welcome clip must fit 508 KiB upload cap", welcome.vmSound.size <= VmSound.MAX_UPLOAD_BYTES)
         assertNotNull(VmSound.check(welcome.vmSound, forUpload = true))
     }
+
+    @Test
+    fun bundledS6SplitAndSoundSetPicks() {
+        fun item(id: String, short: String, sid: Int?, bell: Boolean) = dev.steven.s3control.audio.BundledS6Sound(
+            id = id, name = "S6 · $short", shortName = short, seconds = 1.2f, sampleRate = 44_100,
+            bytes = 40_000, soundId = sid, wave24 = IntArray(24) { 0b0011100 }, emoji = "🔔", isBell = bell,
+        )
+        val catalog = listOf(
+            item("01", "Bell Ping", 0x18, bell = true),
+            item("02", "Bell Bramm", 0x18, bell = true),
+            item("03", "Lock", 0x0C, bell = false),
+            item("04", "Positive", 0x03, bell = false),
+            item("05", "Startup", 0x10, bell = false),
+            item("06", "Welcome", 0x10, bell = false),
+            item("07", "Shutdown", 0x11, bell = false),
+            item("08", "Charging", 0x12, bell = false),
+            item("09", "Nav Left", null, bell = false),
+        )
+        val (bellFeatured, bellRest) = dev.steven.s3control.audio.BundledS6.splitForTarget(catalog, dev.steven.s3control.audio.ClipSlot.BELL_SOUND_ID)
+        assertEquals(listOf("Bell Ping", "Bell Bramm"), bellFeatured.map { it.shortName })
+        assertEquals(7, bellRest.size)
+
+        val (startFeatured, _) = dev.steven.s3control.audio.BundledS6.splitForTarget(catalog, dev.steven.s3control.audio.ClipSlot.STARTUP.soundId)
+        assertEquals("Startup", startFeatured[0].shortName)
+        assertEquals("Welcome", startFeatured[1].shortName)
+
+        val picks = dev.steven.s3control.audio.BundledS6.soundSetPicks(catalog)
+        assertNotNull(picks)
+        assertEquals("Bell Ping", picks!!.bell.shortName)
+        assertEquals(5, picks.slots.size)
+    }
 }

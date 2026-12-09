@@ -95,6 +95,10 @@
     <string name="archive_set_gracht_desc">Timbre classique en laiton avec harmoniques</string>
     <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
     <string name="archive_set_s6_desc">Assemblé à partir de tes sons S6 importés</string>
+    <string name="archive_set_s6_builtin_desc">Ping, verrouillage, déverrouillage, démarrage et arrêt du S6</string>
+    <string name="archive_s6_chooser_hint">Sons S6 d’origine, adaptés au S3. Touche une ligne pour l’écouter sur ce téléphone.</string>
+    <string name="archive_s6_show_all">Afficher les %1$d\u00A0sons S6</string>
+    <string name="archive_s6_catalog_summary">%1$d\u00A0sons intégrés</string>
     <string name="archive_set_send">Envoyer l’ensemble</string>
     <string name="archive_set_sending">Envoi de %1$s\u00A0: «\u00A0%2$s\u00A0» (%3$d/%4$d, %5$d\u00A0%%)</string>
     <string name="archive_set_done">Ensemble «\u00A0%1$s\u00A0» (%2$d\u00A0sons) transféré.</string>

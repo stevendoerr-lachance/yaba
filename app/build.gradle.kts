@@ -74,6 +74,19 @@ android {
     buildFeatures {
         compose = true
     }
+    androidResources {
+        noCompress += "zip"
+    }
+    sourceSets {
+        getByName("main") {
+            // Optional local S6 sound bundle (gitignored under dist/): embedded into APKs when present,
+            // while keeping the public Git repository free of proprietary firmware audio.
+            val localS6Assets = rootProject.file("dist/s6-pack/assets")
+            if (localS6Assets.isDirectory) {
+                assets.srcDir(localS6Assets)
+            }
+        }
+    }
     testOptions {
         unitTests.isReturnDefaultValues = true
     }

@@ -33,6 +33,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -61,6 +62,8 @@ import dev.steven.s3control.R
 import dev.steven.s3control.audio.ArchiveItem
 import dev.steven.s3control.audio.ArchiveKind
 import dev.steven.s3control.audio.BundledBell
+import dev.steven.s3control.audio.BundledS6
+import dev.steven.s3control.audio.BundledS6Sound
 import dev.steven.s3control.audio.ClipJob
 import dev.steven.s3control.audio.ClipJobs
 import dev.steven.s3control.audio.ClipSlot
@@ -124,7 +127,12 @@ fun SoundArchiveSection(
     var statusIsError by remember { mutableStateOf(false) }
     var importing by remember { mutableStateOf(false) }
     var targetItem by remember { mutableStateOf<ArchiveItem?>(null) }
+    var targetBundledS6 by remember { mutableStateOf<BundledS6Sound?>(null) }
+    var s6CatalogOpen by rememberSaveable { mutableStateOf(false) }
     var shownCount by rememberSaveable { mutableIntStateOf(12) }
+    val bundledS6 by produceState(emptyList<BundledS6Sound>(), app) {
+        value = withContext(Dispatchers.IO) { BundledS6.catalog(app) }
+    }
 
     val totalBytes = remember(items) { items.sumOf { it.bytes.toLong() } }
     val sizeLabel = formatArchiveBytes(totalBytes, locale)
@@ -206,12 +214,13 @@ fun SoundArchiveSection(
             preview = preview,
         )
 
-        // --- 2. Sound Sets (3 CC0 families + S6 family when S6 clips are in archive) ------------
+        // --- 2. Sound Sets (3 CC0 families + built-in or imported S6 family) --------------------
         Spacer(Modifier.height(S3.l))
         SoundSetsBlock(
             vm = vm,
             state = state,
             items = items,
+            bundledS6 = bundledS6,
             setJob = setJob,
             guardOn = guardOn,
             uploading = uploading,
@@ -268,10 +277,70 @@ fun SoundArchiveSection(
             Hint(msg, color = if (statusIsError) c.signal else c.led)
         }
 
-        // --- 4. Archived Sound List -------------------------------------------------------------
+        // --- 4. Built-in VanMoof S6 Catalog & Archived Sound List -------------------------------
+        val sendEnabled = !uploading && !runState.running && setJob !is SoundSetJob.Running
+        if (bundledS6.isNotEmpty()) {
+            Spacer(Modifier.height(S3.m))
+            Hairline()
+            SoundGroupHeader(
+                title = stringResource(R.string.archive_kind_s6),
+                summary = stringResource(R.string.archive_s6_catalog_summary, bundledS6.size),
+                expanded = s6CatalogOpen,
+                onToggle = { s6CatalogOpen = !s6CatalogOpen },
+            )
+            if (s6CatalogOpen) {
+                Hint(stringResource(R.string.archive_s6_chooser_hint))
+                Spacer(Modifier.height(S3.xs))
+                Hairline()
+                bundledS6.forEach { s6 ->
+                    key(s6.id) {
+                        val playKey = "s6_${s6.id}"
+                        val s6Facts = remember(s6.id) { BundledBellFacts(s6.seconds, MatrixFrame(s6.wave24)) }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            BundledBellRow(
+                                name = s6.shortName,
+                                emoji = s6.emoji,
+                                facts = s6Facts,
+                                playing = preview.playingFileId == playKey,
+                                positionMs = preview::positionMs,
+                                onBike = false,
+                                chooseEnabled = sendEnabled,
+                                onPreview = {
+                                    if (preview.playingFileId == playKey) {
+                                        preview.stop()
+                                    } else {
+                                        scope.launch {
+                                            val file = withContext(Dispatchers.IO) { BundledS6.previewFile(app, s6.id) }
+                                            if (file != null) preview.toggleFile(playKey, file, isVmSound = true)
+                                        }
+                                    }
+                                },
+                                onChoose = null,
+                                chooseDescription = s6.name,
+                                modifier = Modifier.weight(1f),
+                                locale = locale,
+                            )
+                            UnderlinedAction(
+                                text = stringResource(R.string.archive_send_action),
+                                enabled = sendEnabled,
+                                onClick = {
+                                    preview.stop()
+                                    targetBundledS6 = s6
+                                },
+                            )
+                        }
+                        Hairline()
+                    }
+                }
+                Spacer(Modifier.height(S3.m))
+            } else {
+                Hairline()
+            }
+        }
+
         Spacer(Modifier.height(S3.m))
         if (items.isEmpty()) {
-            Hint(stringResource(R.string.archive_empty))
+            if (bundledS6.isEmpty()) Hint(stringResource(R.string.archive_empty))
         } else {
             Hairline()
             items.take(shownCount).forEach { entry ->
@@ -310,6 +379,15 @@ fun SoundArchiveSection(
             item = item,
             onDismiss = { targetItem = null },
             onSentQueued = { targetItem = null },
+        )
+    }
+
+    targetBundledS6?.let { s6 ->
+        BundledS6TargetDialog(
+            vm = vm,
+            item = s6,
+            onDismiss = { targetBundledS6 = null },
+            onSentQueued = { targetBundledS6 = null },
         )
     }
 }
@@ -478,6 +556,7 @@ private fun SoundSetsBlock(
     vm: AppViewModel,
     state: BikeState,
     items: List<ArchiveItem>,
+    bundledS6: List<BundledS6Sound>,
     setJob: SoundSetJob,
     guardOn: Boolean,
     uploading: Boolean,
@@ -563,7 +642,8 @@ private fun SoundSetsBlock(
         }
     }
 
-    // If S6 sounds have been imported into SoundArchive, offer an instant 5-slot VanMoof S6 set as well!
+    // Built-in S6 Sound Set out of the box (falls back to user-imported S6 clips if built without dist/s6-pack).
+    val builtinS6Set = remember(bundledS6) { BundledS6.soundSetPicks(bundledS6) }
     val s6Items = remember(items) { items.filter { it.sourceTag == "S6" && it.fitsUploadSlot } }
     val s6Bell = remember(s6Items) { s6Items.firstOrNull { it.name.contains("Ping", ignoreCase = true) } ?: s6Items.firstOrNull { it.soundId == 0x18 } }
     val s6Lock = remember(s6Items) { s6Items.firstOrNull { it.soundId == 0x0C } }
@@ -571,7 +651,39 @@ private fun SoundSetsBlock(
     val s6Shutdown = remember(s6Items) { s6Items.firstOrNull { it.name.contains("Shutdown", ignoreCase = true) } ?: s6Items.firstOrNull { it.soundId == 0x11 } }
     val s6Charging = remember(s6Items) { s6Items.firstOrNull { it.soundId == 0x12 } }
 
-    if (s6Bell != null && s6Lock != null && s6Startup != null && s6Shutdown != null) {
+    if (builtinS6Set != null) {
+        val s6Title = stringResource(R.string.archive_set_s6_name)
+        val s6Desc = stringResource(R.string.archive_set_s6_builtin_desc)
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+                Text(s6Title, style = S3.type.bodyStrong, color = c.paint)
+                Text(s6Desc, style = S3.type.caption, color = c.fog)
+            }
+            UnderlinedAction(
+                text = stringResource(R.string.archive_set_send),
+                enabled = canSend,
+                onClick = {
+                    val app = context.applicationContext
+                    scope.launch {
+                        val bellClip = withContext(Dispatchers.IO) { runCatching { BundledS6.loadClip(app, builtinS6Set.bell) }.getOrNull() }
+                            ?: return@launch
+                        val slotPairs = withContext(Dispatchers.IO) {
+                            builtinS6Set.slots.mapNotNull { (slot, s6) ->
+                                runCatching { BundledS6.loadClip(app, s6) }.getOrNull()?.let { Triple(slot, slotLabel(slot), it) }
+                            }
+                        }
+                        ClipJobs.startSoundSet(
+                            vm = vm,
+                            setTitle = s6Title,
+                            bellClip = bellLabel to bellClip,
+                            slotClips = slotPairs,
+                        )
+                    }
+                },
+            )
+        }
+        Hairline()
+    } else if (s6Bell != null && s6Lock != null && s6Startup != null && s6Shutdown != null) {
         val s6Title = stringResource(R.string.archive_set_s6_name)
         val s6Desc = stringResource(R.string.archive_set_s6_desc)
         Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -752,6 +864,75 @@ private fun SendTargetDialog(
                                 ClipJobs.job.value = ClipJob.Converting(slot, item.name)
                                 scope.launch {
                                     runCatching { ClipJobs.loadFromArchive(context.applicationContext, item) }.fold(
+                                        onSuccess = { clip -> ClipJobs.job.value = ClipJob.Ready(slot, clip) },
+                                        onFailure = { e ->
+                                            ClipJobs.job.value = ClipJob.Failed(
+                                                slot, null, dev.steven.s3control.audio.ClipFailReason.READ, null, e.message,
+                                            )
+                                        },
+                                    )
+                                }
+                                onSentQueued()
+                            },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(slotName, style = S3.type.body, color = c.paint)
+                    }
+                    Hairline()
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.soundlab_clip_cancel), style = S3.type.bodyStrong, color = c.paint)
+            }
+        },
+    )
+}
+
+@Composable
+private fun BundledS6TargetDialog(
+    vm: AppViewModel,
+    item: BundledS6Sound,
+    onDismiss: () -> Unit,
+    onSentQueued: () -> Unit,
+) {
+    val c = S3.colors
+    val app = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
+    val foghorn = BellTone.FOGHORN.label
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(stringResource(R.string.archive_send_sheet_title, item.name), style = S3.type.section, color = c.paint)
+        },
+        text = {
+            Column(Modifier.fillMaxWidth()) {
+                Hairline()
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .clickable(role = Role.Button) {
+                            vm.chooseBundledS6Bell(item)
+                            onSentQueued()
+                        },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.archive_send_bell_slot, foghorn), style = S3.type.bodyStrong, color = c.paint)
+                }
+                Hairline()
+                ClipSlot.entries.forEach { slot ->
+                    val slotName = SOUNDS.firstOrNull { it.id == slot.soundId }?.label ?: slot.name
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 52.dp)
+                            .clickable(role = Role.Button) {
+                                ClipJobs.job.value = ClipJob.Converting(slot, item.name)
+                                scope.launch {
+                                    runCatching { withContext(Dispatchers.IO) { BundledS6.loadClip(app, item) } }.fold(
                                         onSuccess = { clip -> ClipJobs.job.value = ClipJob.Ready(slot, clip) },
                                         onFailure = { e ->
                                             ClipJobs.job.value = ClipJob.Failed(

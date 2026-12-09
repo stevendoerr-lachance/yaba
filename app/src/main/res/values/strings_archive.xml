@@ -89,6 +89,10 @@
     <string name="archive_set_gracht_desc">Classic brass bicycle bell overtones</string>
     <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
     <string name="archive_set_s6_desc">Assembled from your imported S6 sounds</string>
+    <string name="archive_set_s6_builtin_desc">Ping, lock, unlock, startup and shutdown from the S6</string>
+    <string name="archive_s6_chooser_hint">Original S6 tones, converted for the S3. Tap a row to preview on this phone.</string>
+    <string name="archive_s6_show_all">Show all %1$d\u00A0S6 tones</string>
+    <string name="archive_s6_catalog_summary">%1$d\u00A0tones built in</string>
     <string name="archive_set_send">Send set</string>
     <string name="archive_set_sending">Sending %1$s: “%2$s” (%3$d/%4$d, %5$d%%)</string>
     <string name="archive_set_done">Sound set “%1$s” (%2$d\u00A0sounds) transferred.</string>

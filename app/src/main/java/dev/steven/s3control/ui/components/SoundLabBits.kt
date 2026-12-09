@@ -69,6 +69,8 @@ import dev.steven.s3control.audio.ArchiveKind
 import dev.steven.s3control.audio.BellConvertException
 import dev.steven.s3control.audio.BellConverter
 import dev.steven.s3control.audio.BundledBell
+import dev.steven.s3control.audio.BundledS6
+import dev.steven.s3control.audio.BundledS6Sound
 import dev.steven.s3control.audio.Clip
 import dev.steven.s3control.audio.ClipFailReason
 import dev.steven.s3control.audio.ClipJob
@@ -732,6 +734,7 @@ private fun ClipSection(vm: AppViewModel, state: BikeState, wide: Boolean, bellU
                         guardOn = guardOn,
                         preview = preview,
                         onBundled = { bell, name -> load(slot, name) { ClipJobs.loadBundled(app, bell, name) } },
+                        onBundledS6 = { s6 -> load(slot, s6.name) { withContext(Dispatchers.IO) { BundledS6.loadClip(app, s6) } } },
                         onKept = { entry -> load(slot, entry.name) { ClipJobs.loadFromArchive(app, entry) } },
                         onPick = { runCatching { picker.launch(arrayOf("audio/*", "application/octet-stream")) } },
                         onSend = { ready ->
@@ -800,6 +803,7 @@ private fun ClipEditor(
     guardOn: Boolean,
     preview: BellPreview,
     onBundled: (BundledBell, String) -> Unit,
+    onBundledS6: (BundledS6Sound) -> Unit,
     onKept: (ArchiveItem) -> Unit,
     onPick: () -> Unit,
     onSend: (ClipJob.Ready) -> Unit,
@@ -854,6 +858,8 @@ private fun ClipEditor(
                 kept = kept,
                 onKept = { k -> ordered.firstOrNull { it.id == k.id }?.let(onKept) },
                 onBike = slotState?.bundledId?.let { id -> BundledBell.entries.firstOrNull { it.name == id } },
+                targetSoundId = job.slot.soundId,
+                onBundledS6 = onBundledS6,
             )
         }
 
