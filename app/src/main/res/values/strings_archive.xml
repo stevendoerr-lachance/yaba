@@ -97,6 +97,8 @@
     <string name="archive_set_sending">Sending %1$s: “%2$s” (%3$d/%4$d, %5$d%%)</string>
     <string name="archive_set_done">Sound set “%1$s” (%2$d\u00A0sounds) transferred.</string>
     <string name="archive_set_failed">Sound set “%1$s” stopped after %2$d of %3$d\u00A0sounds.</string>
+    <string name="archive_set_confirm_title">Overwrite %1$d\u00A0tones on the bike</string>
+    <string name="archive_set_confirm_text">YABA has no recording yet for: %1$s. You can record those tones over the microphone before “%2$s” is sent.</string>
 
     <!-- Bike-log sound & Apple Find My history -->
     <string name="archive_log_title">Sounds &amp; Find\u00A0My in log</string>

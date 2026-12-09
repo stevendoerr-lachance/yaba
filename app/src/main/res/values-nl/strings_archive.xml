@@ -97,6 +97,8 @@
     <string name="archive_set_sending">Verzendt %1$s: “%2$s” (%3$d/%4$d, %5$d%%)</string>
     <string name="archive_set_done">Geluidsset “%1$s” (%2$d\u00A0geluiden) overgedragen.</string>
     <string name="archive_set_failed">Geluidsset “%1$s” stopte na %2$d van %3$d\u00A0geluiden.</string>
+    <string name="archive_set_confirm_title">%1$d\u00A0geluiden op de fiets overschrijven</string>
+    <string name="archive_set_confirm_text">YABA heeft nog geen opname van: %1$s. Je kunt deze tonen eerst met de microfoon opnemen voordat “%2$s” wordt verzonden.</string>
 
     <!-- Geluids- en Find My-geschiedenis in logboek -->
     <string name="archive_log_title">Geluiden &amp; Find\u00A0My in logboek</string>

@@ -97,6 +97,8 @@
     <string name="archive_set_sending">Sendet %1$s: „%2$s“ (%3$d/%4$d, %5$d\u00A0%%)</string>
     <string name="archive_set_done">Klangbild „%1$s“ (%2$d\u00A0Töne) übertragen.</string>
     <string name="archive_set_failed">Klangbild „%1$s“ endete nach %2$d von %3$d\u00A0Tönen.</string>
+    <string name="archive_set_confirm_title">%1$d\u00A0Töne im Bike überschreiben</string>
+    <string name="archive_set_confirm_text">YABA hat noch keine Aufnahme von: %1$s. Du kannst diese Töne jetzt über das Mikrofon sichern, bevor „%2$s“ gesendet wird.</string>
 
     <!-- Ton- und Find-My-Verlauf im Fahrtenschreiber -->
     <string name="archive_log_title">Töne &amp; Find\u00A0My im Protokoll</string>

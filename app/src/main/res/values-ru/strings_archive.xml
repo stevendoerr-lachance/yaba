@@ -109,6 +109,8 @@
     <string name="archive_set_sending">Отправка %1$s: «%2$s» (%3$d/%4$d, %5$d\u00A0%%)</string>
     <string name="archive_set_done">Звуковой набор «%1$s» (%2$d\u00A0звуков) передан.</string>
     <string name="archive_set_failed">Набор «%1$s» остановился после %2$d из %3$d\u00A0звуков.</string>
+    <string name="archive_set_confirm_title">Перезаписать звуки на велосипеде (%1$d)</string>
+    <string name="archive_set_confirm_text">У YABA ещё нет записи для: %1$s. Их можно сначала записать через микрофон перед отправкой «%2$s».</string>
 
     <!-- Звуки и Apple Find My в журнале -->
     <string name="archive_log_title">Звуки и Find\u00A0My в журнале</string>

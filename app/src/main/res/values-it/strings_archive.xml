@@ -103,6 +103,8 @@
     <string name="archive_set_sending">Invio di %1$s: “%2$s” (%3$d/%4$d, %5$d%%)</string>
     <string name="archive_set_done">Set di suoni “%1$s” (%2$d\u00A0suoni) trasferito.</string>
     <string name="archive_set_failed">Il set “%1$s” si è fermato dopo %2$d di %3$d\u00A0suoni.</string>
+    <string name="archive_set_confirm_title">Sovrascrivere %1$d\u00A0suoni sulla bici</string>
+    <string name="archive_set_confirm_text">YABA non ha ancora una registrazione per: %1$s. Puoi registrarli al microfono prima di inviare “%2$s”.</string>
 
     <!-- Cronologia suoni e Find My nel registro -->
     <string name="archive_log_title">Suoni e Find\u00A0My nel registro</string>

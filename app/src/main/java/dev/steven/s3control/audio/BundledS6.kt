@@ -34,6 +34,8 @@ object BundledS6 {
     private const val ASSET_NAME = "s6_sounds.zip"
 
     private val BELL_ORDER = listOf(
+        "S3 Original · Nebelhorn",
+        "S3 Original · Ping",
         "Bell Ping",
         "Bell Classic",
         "Bell Dingdong",
@@ -180,13 +182,14 @@ object BundledS6 {
         }
         return propsById.map { (id, p) ->
             val fullName = p.getProperty("name")?.trim()?.ifEmpty { null } ?: "S6 · $id"
-            val short = fullName.removePrefix("S6 · ").removePrefix("S6 - ").trim()
+            val isS3Orig = fullName.startsWith("S3 Original", ignoreCase = true) || p.getProperty("sourceTag") == "S3_ORIG"
+            val short = if (isS3Orig) fullName else fullName.removePrefix("S6 · ").removePrefix("S6 - ").trim()
             val seconds = p.getProperty("seconds")?.toFloatOrNull() ?: 0f
             val rate = p.getProperty("sampleRate")?.toIntOrNull() ?: 44_100
             val bytes = p.getProperty("bytes")?.toIntOrNull() ?: 0
             val soundId = p.getProperty("soundId")?.toIntOrNull()
             val wave = parseWave(p.getProperty("wave24"), 24)
-            val isBell = short.startsWith("Bell ", ignoreCase = true)
+            val isBell = short.startsWith("Bell ", ignoreCase = true) || (isS3Orig && soundId == ClipSlot.BELL_SOUND_ID)
             BundledS6Sound(
                 id = id,
                 name = fullName,
@@ -237,6 +240,7 @@ object BundledS6 {
     private fun emojiFor(shortName: String, soundId: Int?): String {
         val low = shortName.lowercase(Locale.ROOT)
         return when {
+            "nebelhorn" in low || "ship" in low -> "🚢"
             "cat" in low -> "🐱"
             "quack" in low -> "🦆"
             "ping" in low -> "🛎️"

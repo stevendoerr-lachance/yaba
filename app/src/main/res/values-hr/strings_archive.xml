@@ -103,6 +103,8 @@
     <string name="archive_set_sending">Slanje %1$s: „%2$s“ (%3$d/%4$d, %5$d\u00A0%%)</string>
     <string name="archive_set_done">Zvučni set „%1$s“ (%2$d\u00A0zvukova) prenesen.</string>
     <string name="archive_set_failed">Zvučni set „%1$s“ stao je nakon %2$d od %3$d\u00A0zvukova.</string>
+    <string name="archive_set_confirm_title">Prebrisati %1$d\u00A0zvukova na biciklu</string>
+    <string name="archive_set_confirm_text">YABA još nema snimku za: %1$s. Možeš ih prvo snimiti mikrofonom prije slanja seta „%2$s“.</string>
 
     <!-- Zvukovi i Find My u zapisniku -->
     <string name="archive_log_title">Zvukovi i Find\u00A0My u zapisniku</string>

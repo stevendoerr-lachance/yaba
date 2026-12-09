@@ -64,6 +64,7 @@ import dev.steven.s3control.audio.ArchiveKind
 import dev.steven.s3control.audio.BundledBell
 import dev.steven.s3control.audio.BundledS6
 import dev.steven.s3control.audio.BundledS6Sound
+import dev.steven.s3control.audio.Clip
 import dev.steven.s3control.audio.ClipJob
 import dev.steven.s3control.audio.ClipJobs
 import dev.steven.s3control.audio.ClipSlot
@@ -226,6 +227,7 @@ fun SoundArchiveSection(
             uploading = uploading,
             recording = runState.running,
             wide = wide,
+            preview = preview,
         )
 
         // --- 3. Import & ZIP Backup Actions -----------------------------------------------------
@@ -551,6 +553,14 @@ private fun RecordingRunBlock(
     }
 }
 
+private class PendingSoundSetSend(
+    val setTitle: String,
+    val bellClip: Pair<String, Clip>,
+    val slotClips: List<Triple<ClipSlot, String, Clip>>,
+    val unbackedIds: List<Int>,
+    val unbackedNames: List<String>,
+)
+
 @Composable
 private fun SoundSetsBlock(
     vm: AppViewModel,
@@ -562,11 +572,60 @@ private fun SoundSetsBlock(
     uploading: Boolean,
     recording: Boolean,
     wide: Boolean,
+    preview: BellPreview,
 ) {
     val c = S3.colors
     val context = LocalContext.current
+    val app = context.applicationContext
+    val haptics = rememberHaptics()
     val scope = rememberCoroutineScope()
+    val activeMac by vm.activeBikeMac.collectAsStateWithLifecycle()
     val canSend = state.isReady && LabProtocol.isParked(state) && !guardOn && !uploading && !recording && !ClipJobs.isSending
+    var confirmSet by remember { mutableStateOf<PendingSoundSetSend?>(null) }
+    var pendingMicForSet by remember { mutableStateOf<PendingSoundSetSend?>(null) }
+
+    val setMicPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val pending = pendingMicForSet
+        pendingMicForSet = null
+        if (granted && pending != null) {
+            preview.stop()
+            vm.soundRunner.recordSpecific(pending.unbackedIds) {
+                ClipJobs.startSoundSet(vm, pending.setTitle, pending.bellClip, pending.slotClips)
+            }
+        }
+    }
+
+    val bellLabel = stringResource(R.string.sound_bell_title)
+    val foghornLabel = BellTone.FOGHORN.label
+    fun slotLabel(slot: ClipSlot): String = SOUNDS.firstOrNull { it.id == slot.soundId }?.label ?: slot.name
+
+    fun queueOrConfirmSet(
+        setTitle: String,
+        bellClip: Pair<String, Clip>,
+        slotClips: List<Triple<ClipSlot, String, Clip>>,
+    ) {
+        preview.stop()
+        scope.launch {
+            val targetPairs = buildList {
+                add(ClipSlot.BELL_SOUND_ID to foghornLabel)
+                slotClips.forEach { (slot, label, _) -> add(slot.soundId to label) }
+            }
+            val unbacked = withContext(Dispatchers.IO) {
+                targetPairs.filter { (sid, _) -> !runCatching { vm.soundArchive.hasOriginalBackup(activeMac, sid) }.getOrDefault(false) }
+            }
+            if (unbacked.isEmpty()) {
+                ClipJobs.startSoundSet(vm, setTitle, bellClip, slotClips)
+            } else {
+                confirmSet = PendingSoundSetSend(
+                    setTitle = setTitle,
+                    bellClip = bellClip,
+                    slotClips = slotClips,
+                    unbackedIds = unbacked.map { it.first },
+                    unbackedNames = unbacked.map { it.second },
+                )
+            }
+        }
+    }
 
     SoundSubTitle(stringResource(R.string.archive_sets_title))
     Spacer(Modifier.height(S3.s))
@@ -607,9 +666,6 @@ private fun SoundSetsBlock(
         SoundSetJob.Idle -> Unit
     }
 
-    val bellLabel = stringResource(R.string.sound_bell_title)
-    fun slotLabel(slot: ClipSlot): String = SOUNDS.firstOrNull { it.id == slot.soundId }?.label ?: slot.name
-
     val families = listOf(
         Triple(SoundSetFamily.CRYSTAL, stringResource(R.string.archive_set_crystal_name), stringResource(R.string.archive_set_crystal_desc)),
         Triple(SoundSetFamily.ANALOG, stringResource(R.string.archive_set_analog_name), stringResource(R.string.archive_set_analog_desc)),
@@ -619,18 +675,51 @@ private fun SoundSetsBlock(
     Hairline()
     families.forEach { (family, title, desc) ->
         key(family) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
-                    Text(title, style = S3.type.bodyStrong, color = c.paint)
-                    Text(desc, style = S3.type.caption, color = c.fog)
+            val playKey = "set_${family.id}"
+            val playing = preview.playingFileId == playKey
+            Row(Modifier.fillMaxWidth().heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier
+                        .weight(1f)
+                        .clickable(role = Role.Button) {
+                            haptics.tick()
+                            if (playing) {
+                                preview.stop()
+                            } else {
+                                scope.launch {
+                                    val file = withContext(Dispatchers.IO) {
+                                        val dir = File(app.cacheDir, "set_previews").apply { mkdirs() }
+                                        val f = File(dir, "${family.id}_bell.vms")
+                                        if (!f.isFile) {
+                                            val gen = family.synthesize(title, bellLabel, ::slotLabel)
+                                            f.writeBytes(gen.bell.bytes)
+                                        }
+                                        f
+                                    }
+                                    preview.toggleFile(playKey, file, isVmSound = true)
+                                }
+                            }
+                        }
+                        .padding(top = 10.dp, bottom = 10.dp, end = S3.s),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PlayGlyph(playing, Modifier.width(24.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(title, style = S3.type.bodyStrong, color = if (playing) c.led else c.paint)
+                        Text(
+                            if (playing) stringResource(R.string.bells_state_playing) else desc,
+                            style = S3.type.caption,
+                            color = if (playing) c.led else c.fog,
+                        )
+                    }
                 }
                 UnderlinedAction(
                     text = stringResource(R.string.archive_set_send),
                     enabled = canSend,
                     onClick = {
                         val gen = family.synthesize(title, bellLabel, ::slotLabel)
-                        ClipJobs.startSoundSet(
-                            vm = vm,
+                        queueOrConfirmSet(
                             setTitle = title,
                             bellClip = bellLabel to gen.bell,
                             slotClips = gen.slots.map { (slot, clip) -> Triple(slot, slotLabel(slot), clip) },
@@ -654,16 +743,41 @@ private fun SoundSetsBlock(
     if (builtinS6Set != null) {
         val s6Title = stringResource(R.string.archive_set_s6_name)
         val s6Desc = stringResource(R.string.archive_set_s6_builtin_desc)
-        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
-                Text(s6Title, style = S3.type.bodyStrong, color = c.paint)
-                Text(s6Desc, style = S3.type.caption, color = c.fog)
+        val playKey = "set_s6_builtin"
+        val playing = preview.playingFileId == playKey
+        Row(Modifier.fillMaxWidth().heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier
+                    .weight(1f)
+                    .clickable(role = Role.Button) {
+                        haptics.tick()
+                        if (playing) {
+                            preview.stop()
+                        } else {
+                            scope.launch {
+                                val file = withContext(Dispatchers.IO) { BundledS6.previewFile(app, builtinS6Set.bell.id) }
+                                if (file != null) preview.toggleFile(playKey, file, isVmSound = true)
+                            }
+                        }
+                    }
+                    .padding(top = 10.dp, bottom = 10.dp, end = S3.s),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PlayGlyph(playing, Modifier.width(24.dp))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(s6Title, style = S3.type.bodyStrong, color = if (playing) c.led else c.paint)
+                    Text(
+                        if (playing) stringResource(R.string.bells_state_playing) else s6Desc,
+                        style = S3.type.caption,
+                        color = if (playing) c.led else c.fog,
+                    )
+                }
             }
             UnderlinedAction(
                 text = stringResource(R.string.archive_set_send),
                 enabled = canSend,
                 onClick = {
-                    val app = context.applicationContext
                     scope.launch {
                         val bellClip = withContext(Dispatchers.IO) { runCatching { BundledS6.loadClip(app, builtinS6Set.bell) }.getOrNull() }
                             ?: return@launch
@@ -672,8 +786,7 @@ private fun SoundSetsBlock(
                                 runCatching { BundledS6.loadClip(app, s6) }.getOrNull()?.let { Triple(slot, slotLabel(slot), it) }
                             }
                         }
-                        ClipJobs.startSoundSet(
-                            vm = vm,
+                        queueOrConfirmSet(
                             setTitle = s6Title,
                             bellClip = bellLabel to bellClip,
                             slotClips = slotPairs,
@@ -696,19 +809,18 @@ private fun SoundSetsBlock(
                 enabled = canSend,
                 onClick = {
                     scope.launch {
-                        val bellClip = runCatching { ClipJobs.loadFromArchive(context.applicationContext, s6Bell) }.getOrNull() ?: return@launch
+                        val bellClip = runCatching { ClipJobs.loadFromArchive(app, s6Bell) }.getOrNull() ?: return@launch
                         val slotPairs = buildList {
                             add(ClipSlot.LOCK to s6Lock)
                             add(ClipSlot.STARTUP to s6Startup)
                             add(ClipSlot.SHUTDOWN to s6Shutdown)
                             if (s6Charging != null) add(ClipSlot.CHARGING to s6Charging)
                         }.mapNotNull { (slot, item) ->
-                            runCatching { ClipJobs.loadFromArchive(context.applicationContext, item) }.getOrNull()?.let {
+                            runCatching { ClipJobs.loadFromArchive(app, item) }.getOrNull()?.let {
                                 Triple(slot, slotLabel(slot), it)
                             }
                         }
-                        ClipJobs.startSoundSet(
-                            vm = vm,
+                        queueOrConfirmSet(
                             setTitle = s6Title,
                             bellClip = bellLabel to bellClip,
                             slotClips = slotPairs,
@@ -718,6 +830,67 @@ private fun SoundSetsBlock(
             )
         }
         Hairline()
+    }
+
+    confirmSet?.let { pending ->
+        val totalSlots = 1 + pending.slotClips.size
+        AlertDialog(
+            onDismissRequest = { confirmSet = null },
+            title = {
+                Text(
+                    stringResource(R.string.archive_set_confirm_title, totalSlots),
+                    style = S3.type.section,
+                    color = c.paint,
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(S3.s)) {
+                    Text(
+                        stringResource(
+                            R.string.archive_set_confirm_text,
+                            pending.unbackedNames.joinToString(", "),
+                            pending.setTitle,
+                        ),
+                        style = S3.type.body,
+                        color = c.paint,
+                    )
+                    Text(stringResource(R.string.labx_clip_factory_warning), style = S3.type.body, color = c.lamp)
+                    if (canSend) {
+                        Spacer(Modifier.height(S3.xs))
+                        QuietButton(
+                            stringResource(R.string.archive_record_first_action),
+                            onClick = {
+                                confirmSet = null
+                                val hasMic = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                                if (hasMic) {
+                                    preview.stop()
+                                    vm.soundRunner.recordSpecific(pending.unbackedIds) {
+                                        ClipJobs.startSoundSet(vm, pending.setTitle, pending.bellClip, pending.slotClips)
+                                    }
+                                } else {
+                                    pendingMicForSet = pending
+                                    runCatching { setMicPermLauncher.launch(Manifest.permission.RECORD_AUDIO) }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmSet = null
+                    ClipJobs.startSoundSet(vm, pending.setTitle, pending.bellClip, pending.slotClips)
+                }) {
+                    Text(stringResource(R.string.soundlab_clip_confirm_ok), style = S3.type.bodyStrong, color = c.lamp)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmSet = null }) {
+                    Text(stringResource(R.string.soundlab_clip_cancel), style = S3.type.bodyStrong, color = c.paint)
+                }
+            },
+        )
     }
 }
 

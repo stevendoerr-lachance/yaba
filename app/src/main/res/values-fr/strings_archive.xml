@@ -103,6 +103,8 @@
     <string name="archive_set_sending">Envoi de %1$s\u00A0: «\u00A0%2$s\u00A0» (%3$d/%4$d, %5$d\u00A0%%)</string>
     <string name="archive_set_done">Ensemble «\u00A0%1$s\u00A0» (%2$d\u00A0sons) transféré.</string>
     <string name="archive_set_failed">L’ensemble «\u00A0%1$s\u00A0» s’est arrêté après %2$d\u00A0sons sur %3$d.</string>
+    <string name="archive_set_confirm_title">Remplacer %1$d\u00A0sons sur le vélo</string>
+    <string name="archive_set_confirm_text">YABA n’a pas encore d’enregistrement pour\u00A0: %1$s. Tu peux d’abord les enregistrer au microphone avant l’envoi de «\u00A0%2$s\u00A0».</string>
 
     <!-- Journal des sons et Apple Find My -->
     <string name="archive_log_title">Sons et Find\u00A0My dans le journal</string>

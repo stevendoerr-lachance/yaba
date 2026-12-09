@@ -157,6 +157,29 @@ class SoundRunner(
         launchSequence(ids = listOf(soundId), singleTake = true, includeLoud = false, onSingleDone = onDone)
     }
 
+    /**
+     * Records a specific list of safe sound IDs (used by "Erst aufnehmen" before sending a multi-slot Sound Set),
+     * then invokes [onComplete] if the takes finished undisturbed.
+     */
+    fun recordSpecific(ids: List<Int>, onComplete: (() -> Unit)? = null) {
+        val safe = ids.filter { it !in SoundRunPolicy.NEVER_AUTO }.distinct()
+        if (safe.isEmpty()) {
+            onComplete?.invoke()
+            return
+        }
+        if (_state.value.running) return
+        launchSequence(
+            ids = safe,
+            singleTake = false,
+            includeLoud = true,
+            onSingleDone = {
+                if (!_state.value.disturbedStopped && _state.value.blocked == null) {
+                    onComplete?.invoke()
+                }
+            },
+        )
+    }
+
     /** Cancels an active run immediately (e.g. Cancel tap or `ON_STOP` when the app leaves the foreground). */
     fun stop() {
         val active = job
