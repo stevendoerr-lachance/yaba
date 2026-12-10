@@ -136,7 +136,7 @@ fun AccountMessages(vm: AppViewModel, modifier: Modifier = Modifier, onRetry: ((
  * list where a full-width button would compete with the row's own action. [description] names what the
  * toggle opens when the label alone does not (several rows with the same label).
  * [foldRow]: the toggle is a full-width row, the label in bodyStrong and a chevron at the end that turns when it
- * opens, as the folding groups on Klang ([SoundGroupHeader]). For a fold that is a place to look something up
+ * opens, as the folding groups of Tonwahl do. For a fold that is a place to look something up
  * (versions, the language, the Bike-Lab), where an outlined button would read as a command.
  */
 @Composable

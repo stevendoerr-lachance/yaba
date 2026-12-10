@@ -26,7 +26,6 @@
     <string name="loginsights_unit_h_min">%1$d\u00A0h %2$d\u00A0min</string>
 
     <!-- Entry in Diagnostics -->
-    <string name="loginsights_entry_intro">The tachograph shows rides, current limiting, shifting, and wake-ups from the bike’s own log.</string>
     <string name="loginsights_entry_empty">No log is saved on this phone yet. Read the bike log once, and the rides appear here.</string>
     <string name="loginsights_entry_no_rides">The saved log does not contain a ride yet.</string>
     <string name="loginsights_entry_open">Open tachograph</string>
@@ -52,11 +51,8 @@
     </plurals>
     <string name="loginsights_archive_empty">No measurement line is saved on this phone yet.</string>
     <string name="loginsights_archive_hint">Every download stays on the phone. YABA merges them, so rides the bike has already overwritten in its 128 KB memory are kept.</string>
-    <string name="loginsights_archive_read">Read log now</string>
-    <string name="loginsights_archive_read_again">Read again</string>
     <string name="loginsights_archive_reading">Reading the log …</string>
     <string name="loginsights_archive_reading_percent">Reading the log, %d%%</string>
-    <string name="loginsights_archive_offline">The bike must be connected to read the log.</string>
     <string name="loginsights_archive_failed">The log did not arrive. Please stay near the bike and read it again.</string>
     <string name="loginsights_archive_partial">The last download ended before the end of the log. What arrived is saved.</string>
 

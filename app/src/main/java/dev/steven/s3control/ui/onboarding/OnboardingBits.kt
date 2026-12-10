@@ -1,11 +1,8 @@
 package dev.steven.s3control.ui.onboarding
 
-import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import androidx.activity.ComponentActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,21 +46,5 @@ internal fun TextLink(text: String, onClick: () -> Unit, modifier: Modifier = Mo
         contentAlignment = Alignment.Center,
     ) {
         Text(text, style = S3.type.label, color = S3.colors.fog, textDecoration = TextDecoration.Underline)
-    }
-}
-
-internal tailrec fun Context.findComponentActivity(): ComponentActivity? = when (this) {
-    is ComponentActivity -> this
-    is ContextWrapper -> baseContext.findComponentActivity()
-    else -> null
-}
-
-/** This app's own settings page: "Permissions" lives there. */
-internal fun openAppSettings(context: Context) {
-    runCatching {
-        context.startActivity(
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        )
     }
 }

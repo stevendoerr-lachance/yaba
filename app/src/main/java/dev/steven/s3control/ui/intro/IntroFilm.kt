@@ -1,8 +1,5 @@
 package dev.steven.s3control.ui.intro
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -64,6 +61,7 @@ import dev.steven.s3control.ui.components.Outbursts
 import dev.steven.s3control.ui.components.rememberHaptics
 import dev.steven.s3control.ui.components.rememberReducedMotion
 import dev.steven.s3control.ui.components.talkBackOn
+import dev.steven.s3control.ui.findActivity
 import dev.steven.s3control.ui.paneSplit
 import dev.steven.s3control.ui.theme.NightRide
 import dev.steven.s3control.ui.theme.S3
@@ -322,10 +320,4 @@ private fun fire(haptics: Haptics, kind: Film.Haptic) {
         Film.Haptic.Thud -> haptics.thud()
         Film.Haptic.Confirm -> haptics.confirm()
     }
-}
-
-internal tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.steven.s3control.ui.findActivity
 import kotlinx.coroutines.delay
 import dev.steven.s3control.AppViewModel
 import dev.steven.s3control.R
@@ -173,7 +174,7 @@ internal fun OnboardingHost(vm: AppViewModel, env: OnboardingEnv, readiness: Ble
     // are never rebuilt out of other state, and the secrets wait in memory for the new activity (see OnboardingSecrets).
     val secrets: OnboardingSecrets = viewModel()
     DisposableEffect(secrets) {
-        onDispose { if (context.findComponentActivity()?.isChangingConfigurations != true) secrets.clear() }
+        onDispose { if (context.findActivity()?.isChangingConfigurations != true) secrets.clear() }
     }
     val login = rememberOnboardingLogin(secrets)
     val manual = rememberOnboardingManual(secrets)

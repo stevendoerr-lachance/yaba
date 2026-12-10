@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -58,8 +59,19 @@ import dev.steven.s3control.ble.WheelStock
 import dev.steven.s3control.data.AppSettings
 import dev.steven.s3control.data.BikeCredentials
 import dev.steven.s3control.data.ThemeChoice
+import dev.steven.s3control.ui.ConsumeShellLink
+import dev.steven.s3control.ui.Destination
 import dev.steven.s3control.ui.FamilyGate
+import dev.steven.s3control.ui.LinkPaths
 import dev.steven.s3control.ui.LocalNavigator
+import dev.steven.s3control.ui.cockpit.CockpitTheme
+import dev.steven.s3control.ui.cockpit.rememberCockpitOpener
+import dev.steven.s3control.ui.components.BikeStage
+import dev.steven.s3control.ui.components.EntryRow
+import dev.steven.s3control.ui.components.StageArrival
+import dev.steven.s3control.ui.components.SubPage
+import dev.steven.s3control.ui.components.UnderlinedAction
+import dev.steven.s3control.ui.query
 import dev.steven.s3control.ui.components.BigButton
 import dev.steven.s3control.ui.components.BikeFeedback
 import dev.steven.s3control.ui.components.BikeFeedbackNote
@@ -95,11 +107,20 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /*
- * The Bike tab, in the order it is used: who the bike is (facts), the link, the settings, the backup code, sharing and
- * the experiments; then, folded, what is looked up rarely (versions and identifiers, the Bike-Lab); and "Über" at the end.
- * The language is not here: it is the app's, not the bike's, and stands in the shell's corner (LanguageButton, ui/AppRoot.kt),
- * reachable without a bike and before the first connect.
+ * The Bike tab (docs/UX_1.2.md 7.1): who the bike is (name, model, link), the bike itself on its stage (BikeStage3D.kt),
+ * the facts, the link's three actions, the settings, and the doors to what is looked up rarely: Cockpit, Ersatzcode,
+ * Teilen, Experimente, Über YABA. Each door opens a sub page in place (SubPage); the page under it keeps its scroll.
+ * The language is not here: it is the app's, not the bike's, and stands in the shell's corner (LanguageButton, ui/AppRoot.kt).
+ *
+ * Inner screen: the left pane carries the stage and the facts (BikePaneBase); the right pane the link, the settings and
+ * the doors.
  */
+
+/** The sub pages of the Bike tab. */
+private enum class BikePage { SETTINGS, COCKPIT, CODE, SHARE, EXPERIMENTS, ABOUT }
+
+/** The cover's stage height (docs/UX_1.2.md 7.1). */
+private val CoverStageHeight = 264.dp
 
 @Composable
 fun BikeScreen(vm: AppViewModel, wide: Boolean, modifier: Modifier = Modifier) {
@@ -118,77 +139,258 @@ fun BikeScreen(vm: AppViewModel, wide: Boolean, modifier: Modifier = Modifier) {
     // Speed++: the bike's factory wheel size, live once 5564 is read, else from the model name and what YABA stored.
     val wheelStock = remember(bike, state.wheelStock, state.versionValues) { vm.bike.wheelStock(bike) }
 
+    var page by rememberSaveable { mutableStateOf<BikePage?>(null) }
+    ConsumeShellLink(Destination.BIKE) { link ->
+        when (link.route) {
+            LinkPaths.BIKE_ROOT -> page = null
+            LinkPaths.BIKE_STAGE -> {
+                page = null
+                // for the stage wherever it stands (the cover's page or the inner screen's left pane)
+                link.query("exploded")?.let { StageArrival.requestExploded(it == "1") }
+                if (link.query("arrival") == "1") StageArrival.replay()
+            }
+            LinkPaths.BIKE_EXPERIMENTS -> page = BikePage.EXPERIMENTS
+            LinkPaths.BIKE_CODE -> page = BikePage.CODE
+            LinkPaths.BIKE_SHARE -> page = BikePage.SHARE
+            LinkPaths.BIKE_ABOUT -> page = BikePage.ABOUT
+            LinkPaths.BIKE_COCKPIT -> page = BikePage.COCKPIT
+        }
+    }
+    // A door that the family does not offer (an S2's Ersatzcode after a bike change) closes again.
+    val shown = page?.takeIf { bike != null || it == BikePage.ABOUT || it == BikePage.SETTINGS }
+    // The main page keeps its place while a sub page is open.
+    val mainScroll = rememberScrollState()
+
+    if (shown != null) {
+        BikeSubPage(vm, shown, state, bike, gate, settings, feedback, wheelStock, wide, modifier) { page = null }
+        return
+    }
+
     Column(
         modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(mainScroll)
             .padding(horizontal = gutter)
             .padding(top = S3.l, bottom = S3.xl),
     ) {
-        // On the inner screen the left pane already shows name, model, link, battery and distance.
+        // On the inner screen the left pane already shows name, model and link, and carries the stage.
         if (!wide) {
             Header(bike, state)
-            Spacer(Modifier.height(S3.l))
+            Spacer(Modifier.height(S3.m))
         }
 
         if (bike == null) {
             // Wide: the left pane carries the loud "pick a bike" button, so this one stays quiet.
             NoBike(loud = !wide)
         } else {
-            FactsGrid(bike, state, gate, withRideFacts = !wide)
+            if (!wide) {
+                BikeStage(
+                    bike = bike,
+                    state = state,
+                    tube = rememberHeroTubeState(vm),
+                    height = CoverStageHeight,
+                    onCallout = nav.open,
+                )
+                Spacer(Modifier.height(S3.m))
+                FactsRow(bike, state, gate)
+            } else {
+                QuietButton(stringResource(R.string.bike_manage_bikes), nav.openGarage)
+            }
             // The S2 has no Klang tab: say why here, once.
             if (gate.family == BikeFamily.S2) {
                 Spacer(Modifier.height(S3.m))
                 Hint(stringResource(R.string.s2ui_sound_none))
             }
-            if (wide) {
-                Spacer(Modifier.height(S3.l))
-                QuietButton(stringResource(R.string.bike_manage_bikes), nav.openGarage)
-            }
-
-            Spacer(Modifier.height(S3.xl))
+            Spacer(Modifier.height(S3.l))
             ConnectionSection(vm, state, feedback)
         }
 
-        Spacer(Modifier.height(S3.xl))
-        SettingsSection(vm, state, gate, settings, feedback, hasBike = bike != null)
-
-        if (bike != null) {
-            // Each section only where the bike's family has it (plan A1): an S3 keeps every one of them.
-            if (FamilyGate.backupCode(gate)) {
-                Spacer(Modifier.height(S3.xl))
-                BackupCodeSection(vm, state, gate, feedback)
-            }
-
-            if (FamilyGate.sharing(gate)) {
-                Spacer(Modifier.height(S3.xl))
-                ShareSection(vm)
-            }
-
-            // Speed++, 37 km/h and Stufe 5 are S3 firmware experiments.
-            if (FamilyGate.s3Experiments(gate)) {
-                Spacer(Modifier.height(S3.xl))
-                ExperimentsSection(vm, state, bike, feedback, wheelStock)
-            }
+        // The settings: inline where the inner screen has the room, a door on the cover (they are set once, and inline
+        // they would make the page more than two screens long).
+        if (wide) {
+            Spacer(Modifier.height(S3.xl))
+            SettingsSection(vm, state, gate, settings, feedback, hasBike = bike != null)
         }
 
-        // The folds stand together as one list of fold rows under one rule, as the groups on Klang: rarely needed, one tap
-        // each. No rule between them: an open fold's own rows would stand on a second one.
-        Spacer(Modifier.height(S3.xl))
-        Hairline()
-        if (bike != null) VersionsSection(bike, state)
-        if (bike != null && FamilyGate.s3Experiments(gate)) BikeLabSection(vm)
-
-        Spacer(Modifier.height(S3.xl))
-        AboutSection(wide, onReplayIntro = vm::replayIntro)
+        // The doors: rarely needed, one tap each (each row brings its own rule).
+        Spacer(Modifier.height(S3.l))
+        if (!wide) {
+            EntryRow(stringResource(R.string.bike_settings_title), { page = BikePage.SETTINGS }, summary = settingsSummary(state, settings, bike != null))
+        }
+        if (bike != null) {
+            EntryRow(stringResource(R.string.bike_entry_cockpit), { page = BikePage.COCKPIT })
+            if (FamilyGate.backupCode(gate)) EntryRow(stringResource(R.string.bike_entry_code), { page = BikePage.CODE })
+            if (FamilyGate.sharing(gate)) EntryRow(stringResource(R.string.bike_entry_share), { page = BikePage.SHARE })
+            if (FamilyGate.s3Experiments(gate)) {
+                EntryRow(
+                    stringResource(R.string.bike_entry_experiments),
+                    { page = BikePage.EXPERIMENTS },
+                    summary = state.wheelSize?.let {
+                        stringResource(if (speedPlusOn(state)) R.string.bike_entry_speedplus_on else R.string.bike_entry_speedplus_off)
+                    },
+                    summaryColor = if (speedPlusOn(state)) S3.colors.lamp else S3.colors.fog,
+                )
+            }
+        }
+        EntryRow(
+            stringResource(R.string.bike_entry_about),
+            { page = BikePage.ABOUT },
+            summary = stringResource(R.string.bike_entry_about_version, rememberVersionName()),
+        )
     }
+}
+
+/**
+ * The inner screen's left pane on Bike, under the hero's connection block: the stage at the pane's width and
+ * min(400 dp, 45 % of the window's height), then the facts row. Nothing without a bike (the hero asks for one).
+ */
+@Composable
+fun BikePaneBase(vm: AppViewModel, modifier: Modifier = Modifier) {
+    val state by vm.bikeState.collectAsStateWithLifecycle()
+    val vault by vm.vault.collectAsStateWithLifecycle()
+    val preferred = remember(vault) { vm.preferredBike() }
+    val bike = state.bike ?: preferred ?: return
+    val s2TestMode by vm.bike.s2Prefs.testMode.collectAsStateWithLifecycle()
+    val gate = FamilyGate.beforeConnect(state, preferred, s2TestMode)
+    val nav = LocalNavigator.current
+    val windowHeight = LocalConfiguration.current.screenHeightDp.dp
+    val height = minOf(400.dp, windowHeight * 0.45f)
+    Column(modifier.fillMaxWidth()) {
+        Spacer(Modifier.height(S3.m))
+        BikeStage(
+            bike = bike,
+            state = state,
+            tube = rememberHeroTubeState(vm),
+            height = height,
+            onCallout = nav.open,
+        )
+        Spacer(Modifier.height(S3.m))
+        FactsRow(bike, state, gate)
+    }
+}
+
+/** The settings door: the units and the colours as they stand („km/h, System“); the colours alone without a bike. */
+@Composable
+private fun settingsSummary(state: BikeState, settings: AppSettings, hasBike: Boolean): String {
+    val theme = stringResource(
+        when (settings.theme) {
+            ThemeChoice.SYSTEM -> R.string.bike_theme_system
+            ThemeChoice.LIGHT -> R.string.bike_theme_light
+            ThemeChoice.DARK -> R.string.bike_theme_dark
+        },
+    )
+    val unit = state.unit?.takeIf { hasBike }?.let {
+        stringResource(if (it == UnitSystem.IMPERIAL) R.string.bike_unit_imperial else R.string.bike_unit_metric)
+    }
+    return if (unit != null) stringResource(R.string.shift_summary, unit, theme) else theme
+}
+
+/** The app's version name ("1.2.0"). */
+@Composable
+private fun rememberVersionName(): String {
+    val context = LocalContext.current
+    return remember(context) {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
+    }
+}
+
+// --- Unterseiten -----------------------------------------------------------------------------------
+
+@Composable
+private fun BikeSubPage(
+    vm: AppViewModel,
+    page: BikePage,
+    state: BikeState,
+    bike: BikeCredentials?,
+    gate: BikeState,
+    settings: AppSettings,
+    feedback: BikeFeedback,
+    wheelStock: WheelStock,
+    wide: Boolean,
+    modifier: Modifier,
+    onBack: () -> Unit,
+) {
+    val title = stringResource(
+        when (page) {
+            BikePage.SETTINGS -> R.string.bike_settings_title
+            BikePage.COCKPIT -> R.string.bike_entry_cockpit
+            BikePage.CODE -> R.string.bike_entry_code
+            BikePage.SHARE -> R.string.bike_entry_share
+            BikePage.EXPERIMENTS -> R.string.bike_entry_experiments
+            BikePage.ABOUT -> R.string.bike_entry_about
+        },
+    )
+    SubPage(
+        title = title,
+        backLabel = stringResource(R.string.shell_dest_bike),
+        onBack = onBack,
+        wide = wide,
+        modifier = modifier,
+    ) {
+        item(key = page.name) {
+            Column(Modifier.fillMaxWidth()) {
+                when (page) {
+                    BikePage.SETTINGS -> SettingsSection(vm, state, gate, settings, feedback, hasBike = bike != null, withTitle = false)
+                    BikePage.COCKPIT -> CockpitPage(vm)
+                    BikePage.CODE -> BackupCodeSection(vm, state, gate, feedback, withTitle = false)
+                    BikePage.SHARE -> ShareSection(vm, withTitle = false)
+                    BikePage.EXPERIMENTS -> if (bike != null) {
+                        ExperimentsSection(vm, state, bike, feedback, wheelStock, withTitle = false)
+                        Spacer(Modifier.height(S3.xl))
+                        Hairline()
+                        BikeLabSection(vm)
+                    }
+                    BikePage.ABOUT -> AboutSection(bike, state, onReplayIntro = vm::replayIntro)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Cockpit (moved here from Diagnose): the way in, and its two settings, the logger switch and the colours. Riding is the
+ * cockpit's job; while the Wache owns the bike it stays shut (a ride and a Wache never run at once).
+ */
+@Composable
+private fun CockpitPage(vm: AppViewModel) {
+    val c = S3.colors
+    val prefs by vm.cockpitPrefs.collectAsStateWithLifecycle()
+    val guardOn = vm.guardState.collectAsStateWithLifecycle().value.active
+    val open = rememberCockpitOpener(vm)
+    if (guardOn) {
+        Hint(stringResource(R.string.guard_core_error_active))
+    } else {
+        QuietButton(stringResource(R.string.cockpit_open), open, Modifier.fillMaxWidth())
+        Hint(stringResource(R.string.cockpit_open_hint), Modifier.fillMaxWidth().padding(top = S3.s))
+    }
+    Spacer(Modifier.height(S3.l))
+    SwitchRow(
+        label = stringResource(R.string.cockpit_with_logger),
+        caption = stringResource(R.string.cockpit_with_logger_hint),
+        checked = prefs.startsLogger,
+        onCheckedChange = { on -> vm.updateCockpitPrefs { it.copy(startsLogger = on) } },
+    )
+    Spacer(Modifier.height(S3.m))
+    Text(stringResource(R.string.cockpit_theme_title), style = S3.type.bodyStrong, color = c.paint)
+    Spacer(Modifier.height(S3.s))
+    ChoiceBar(
+        options = listOf(
+            CockpitTheme.APP to stringResource(R.string.cockpit_theme_app),
+            CockpitTheme.DAY to stringResource(R.string.cockpit_theme_day),
+            CockpitTheme.NIGHT to stringResource(R.string.cockpit_theme_night),
+        ),
+        selected = prefs.theme,
+        onSelect = { theme -> vm.updateCockpitPrefs { it.copy(theme = theme) } },
+    )
+    Hint(stringResource(R.string.cockpit_theme_hint), Modifier.fillMaxWidth().padding(top = S3.s))
 }
 
 // --- Kopf & Fakten -------------------------------------------------------------------------------
 
 private fun BikeState.version(label: String): String? = versions.firstOrNull { it.first == label }?.second
 
-/** Cover screen only: the inner screen's left pane shows all of this already. */
+/** Cover screen only: the name, model and owner, and the link with the way to the garage on the same line. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Header(bike: BikeCredentials?, state: BikeState) {
     val c = S3.colors
@@ -205,12 +407,18 @@ private fun Header(bike: BikeCredentials?, state: BikeState) {
         }
         if (line != null) {
             Spacer(Modifier.height(S3.xs))
-            Text(line, style = S3.type.label, color = c.fog)
+            Text(line, style = S3.type.caption, color = c.fog)
         }
-        Spacer(Modifier.height(S3.m))
-        LinkLine(state)
-        Spacer(Modifier.height(S3.m))
-        QuietButton(stringResource(R.string.bike_manage_bikes), nav.openGarage)
+        Spacer(Modifier.height(S3.s))
+        // The garage link stands at the line's end; where the language makes it too long, it goes under the status.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            LinkLine(state)
+            UnderlinedAction(stringResource(R.string.bike_manage_bikes), nav.openGarage)
+        }
     }
 }
 
@@ -232,20 +440,16 @@ private class BikeFact(val label: String, val value: String, val color: Color)
 private fun speedPlusOn(state: BikeState): Boolean = state.speedFactor > 1f
 
 /**
- * The bike at a glance: mileage and battery ([withRideFacts], the cover screen; the inner screen's left pane has
- * them), model, firmware, and an S2's module battery. Two across on the cover, four from 480 dp. With Speed++ on,
- * the wheel comes first in lamp, and the mileage says it counts short. MAC and frame number are under
- * "Versionen und Kennungen".
+ * The facts under the stage, in the data face, three across: mileage, model, firmware; with Speed++ on, the wheel first
+ * in lamp (and the mileage says it counts short); an S2's module battery last. The battery stands on the stage (its
+ * callout), MAC and frame number under Über YABA › Versionen und Kennungen.
  */
 @Composable
-private fun FactsGrid(bike: BikeCredentials, state: BikeState, gate: BikeState, withRideFacts: Boolean) {
+private fun FactsRow(bike: BikeCredentials, state: BikeState, gate: BikeState) {
     val c = S3.colors
     val locale = appLocale()
-    val charging = state.charging == true
     val speedPlus = speedPlusOn(state)
     val distanceLabel = stringResource(if (speedPlus) R.string.bike_fact_distance_speedplus else R.string.bike_fact_distance)
-    val batteryLabel = stringResource(if (charging) R.string.bike_fact_battery_charging else R.string.bike_fact_battery)
-    val batteryValue = state.battery?.let { stringResource(R.string.bike_value_percent, it) } ?: DASH
     val firmwareLabel = stringResource(R.string.bike_fact_firmware)
     val modelLabel = stringResource(R.string.bike_fact_model)
     val moduleLabel = stringResource(R.string.s2ui_fact_module_battery)
@@ -254,20 +458,7 @@ private fun FactsGrid(bike: BikeCredentials, state: BikeState, gate: BikeState, 
 
     val facts = buildList {
         if (speedPlus) add(BikeFact(stringResource(R.string.bike_fact_wheel), stringResource(R.string.bike_fact_wheel_speedplus), c.lamp))
-        if (withRideFacts) {
-            add(BikeFact(distanceLabel, state.distanceKm?.let { formatDistanceKm(it, locale) } ?: DASH, c.paint))
-            add(
-                BikeFact(
-                    batteryLabel,
-                    batteryValue,
-                    when {
-                        charging -> c.lamp
-                        (state.battery ?: 100) <= 15 -> c.signal
-                        else -> c.paint
-                    },
-                ),
-            )
-        }
+        add(BikeFact(distanceLabel, state.distanceKm?.let { formatDistanceKm(it, locale) } ?: DASH, c.paint))
         add(BikeFact(modelLabel, bike.modelName ?: state.version(Gatt.MODEL.label) ?: s2Model ?: DASH, c.paint))
         add(BikeFact(firmwareLabel, state.firmware ?: state.version(Gatt.BIKE_FIRMWARE.label) ?: DASH, c.paint))
         // S2: the smart module's own battery, which no other page shows.
@@ -282,16 +473,14 @@ private fun FactsGrid(bike: BikeCredentials, state: BikeState, gate: BikeState, 
             )
         }
     }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = if (maxWidth >= 480.dp) 4 else 2
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(S3.m)) {
-            facts.chunked(columns).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(S3.m)) {
-                    row.forEach { f ->
-                        FactCell(f.label, f.value, if (f.value == DASH) c.fog else f.color, Modifier.weight(1f))
-                    }
-                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+    val columns = 3
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(S3.m)) {
+        facts.chunked(columns).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(S3.m)) {
+                row.forEach { f ->
+                    FactCell(f.label, f.value, if (f.value == DASH) c.fog else f.color, Modifier.weight(1f))
                 }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -310,30 +499,32 @@ private fun FactCell(label: String, value: String, valueColor: Color, modifier: 
 
 // --- Verbindung ----------------------------------------------------------------------------------
 
+/**
+ * The link's three actions as one line of underlined links (they wrap to two rows where the language needs it); a running
+ * one says so in its own place. Not connected: what stands between the phone and the link, with the one action.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ConnectionSection(vm: AppViewModel, state: BikeState, fb: BikeFeedback) {
     // While the Wache is active YABA stays with the armed bike: "Trennen" waits until it has ended (the guard design 7.6).
     val guard by vm.guardState.collectAsStateWithLifecycle()
-    BikeSectionTitle(stringResource(R.string.bike_connection_title))
-    Spacer(Modifier.height(S3.m))
     if (state.isReady) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(S3.s), verticalArrangement = Arrangement.spacedBy(S3.s)) {
-            WorkingQuietButton(
-                stringResource(R.string.bike_connection_wake),
-                stringResource(R.string.bike_connection_waking),
-                fb.isBusy("wake"),
-                { fb.run("wake", Op.WAKE) { vm.bike.wakeUp() } },
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(S3.s)) {
+            val waking = fb.isBusy("wake")
+            val refreshing = fb.isBusy("refresh")
+            UnderlinedAction(
+                stringResource(if (waking) R.string.bike_connection_waking else R.string.bike_connection_wake),
+                { if (!waking) fb.run("wake", Op.WAKE) { vm.bike.wakeUp() } },
                 // The controller refuses WAKE while the Wache is active (the guard design 2.4).
                 enabled = !guard.active,
+                color = if (waking) S3.colors.led else S3.colors.fog,
             )
-            WorkingQuietButton(
-                stringResource(R.string.bike_connection_refresh),
-                stringResource(R.string.bike_connection_refreshing),
-                fb.isBusy("refresh"),
-                { fb.run("refresh", Op.REFRESH) { vm.bike.refresh() } },
+            UnderlinedAction(
+                stringResource(if (refreshing) R.string.bike_connection_refreshing else R.string.bike_connection_refresh),
+                { if (!refreshing) fb.run("refresh", Op.REFRESH) { vm.bike.refresh() } },
+                color = if (refreshing) S3.colors.led else S3.colors.fog,
             )
-            QuietButton(stringResource(R.string.bike_connection_disconnect), { vm.bike.disconnect() }, enabled = !guard.active)
+            UnderlinedAction(stringResource(R.string.bike_connection_disconnect), { vm.bike.disconnect() }, enabled = !guard.active)
         }
         if (guard.active) {
             Spacer(Modifier.height(S3.s))
@@ -348,8 +539,7 @@ private fun ConnectionSection(vm: AppViewModel, state: BikeState, fb: BikeFeedba
     } else {
         ConnectPrompt(vm, state)
     }
-    Spacer(Modifier.height(S3.l))
-    OfficialAppNotice(vm)
+    OfficialAppNotice(vm, Modifier.padding(top = S3.l))
 }
 
 // --- Versionen und Kennungen ---------------------------------------------------------------------
@@ -386,9 +576,10 @@ private fun SettingsSection(
     settings: AppSettings,
     fb: BikeFeedback,
     hasBike: Boolean,
+    withTitle: Boolean = true,
 ) {
     val c = S3.colors
-    BikeSectionTitle(stringResource(R.string.bike_settings_title))
+    if (withTitle) BikeSectionTitle(stringResource(R.string.bike_settings_title))
 
     if (hasBike) {
         Spacer(Modifier.height(S3.m))
@@ -461,7 +652,7 @@ private val CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm").with
  * its confirm.
  */
 @Composable
-private fun BackupCodeSection(vm: AppViewModel, state: BikeState, gate: BikeState, fb: BikeFeedback) {
+private fun BackupCodeSection(vm: AppViewModel, state: BikeState, gate: BikeState, fb: BikeFeedback, withTitle: Boolean = true) {
     val c = S3.colors
     // While the Wache is active the controller refuses the backup code (the guard design 2.4): offered as off, with why.
     val guardOn = vm.guardState.collectAsStateWithLifecycle().value.active
@@ -492,8 +683,10 @@ private fun BackupCodeSection(vm: AppViewModel, state: BikeState, gate: BikeStat
         }
     }
 
-    BikeSectionTitle(stringResource(R.string.bike_code_title))
-    Spacer(Modifier.height(S3.s))
+    if (withTitle) {
+        BikeSectionTitle(stringResource(R.string.bike_code_title))
+        Spacer(Modifier.height(S3.s))
+    }
     // The S2 enters its code another way (unverified): its manual describes it, not the S3's bell button.
     Text(
         stringResource(if (FamilyGate.backupCodeClear(gate)) R.string.bike_code_intro else R.string.s2fix_code_intro_s2),
@@ -603,9 +796,18 @@ private fun BackupCodeSection(vm: AppViewModel, state: BikeState, gate: BikeStat
  * shown directly only on a firmware that still knows one of them, and otherwise folded with the reason.
  */
 @Composable
-private fun ExperimentsSection(vm: AppViewModel, state: BikeState, bike: BikeCredentials, fb: BikeFeedback, wheelStock: WheelStock) {
-    BikeSectionTitle(stringResource(R.string.bike_exp_title))
-    Spacer(Modifier.height(S3.m))
+private fun ExperimentsSection(
+    vm: AppViewModel,
+    state: BikeState,
+    bike: BikeCredentials,
+    fb: BikeFeedback,
+    wheelStock: WheelStock,
+    withTitle: Boolean = true,
+) {
+    if (withTitle) {
+        BikeSectionTitle(stringResource(R.string.bike_exp_title))
+        Spacer(Modifier.height(S3.m))
+    }
     SpeedPlusBlock(vm, state, bike, fb, wheelStock)
     Spacer(Modifier.height(S3.l))
     if (state.firmwareHasNoLimit || state.firmwareHasLevel5) {
@@ -876,33 +1078,29 @@ private fun Answer(what: String, text: String, accepted: Boolean) {
 // --- Über ----------------------------------------------------------------------------------------
 
 /**
- * The signature: on the cover the YABA word mark in a still tube (the inner screen has the hero tube on the left),
- * the German lockup under it (it stays German in every language, like a stamp), then version, origin, the
- * mandatory line and the credits.
+ * Über YABA: the YABA word mark in a still tube, the German lockup under it (it stays German in every language, like a
+ * stamp), then version, origin, the mandatory line, „Versionen und Kennungen“ (folded), the credits and the replay.
  */
 @Composable
-private fun AboutSection(wide: Boolean, onReplayIntro: () -> Unit) {
+private fun AboutSection(bike: BikeCredentials?, state: BikeState, onReplayIntro: () -> Unit) {
     val c = S3.colors
-    val context = LocalContext.current
-    BikeSectionTitle(stringResource(R.string.bike_about_title))
-    Spacer(Modifier.height(S3.m))
-    if (!wide) {
-        BikeTube(frame = YabaWordmark, lightsOn = false, columns = 36, description = "YABA", sweepMillis = 0)
-        Spacer(Modifier.height(S3.l))
-    }
+    BikeTube(frame = YabaWordmark, lightsOn = false, columns = 36, description = "YABA", sweepMillis = 0)
+    Spacer(Modifier.height(S3.l))
     Text(stringResource(R.string.bike_about_lockup_1), style = S3.type.title, color = c.paint)
     Spacer(Modifier.height(S3.m))
     Text(stringResource(R.string.bike_about_lockup_2), style = S3.type.body, color = c.paint)
     Spacer(Modifier.height(S3.l))
-    val version = remember(context) {
-        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
-    }
-    Text(stringResource(R.string.bike_about_version, version), style = S3.type.body, color = c.paint)
+    Text(stringResource(R.string.bike_about_version, rememberVersionName()), style = S3.type.body, color = c.paint)
     Spacer(Modifier.height(S3.s))
     Text(stringResource(R.string.bike_about_origin), style = S3.type.body, color = c.paint)
     Spacer(Modifier.height(S3.s))
     Text(stringResource(R.string.bike_about_disclaimer), style = S3.type.body, color = c.paint)
-    Spacer(Modifier.height(S3.s))
+    if (bike != null) {
+        Spacer(Modifier.height(S3.l))
+        Hairline()
+        VersionsSection(bike, state)
+    }
+    Spacer(Modifier.height(S3.l))
     Hint(stringResource(R.string.bike_about_credits))
     Spacer(Modifier.height(S3.xs))
     Hint(stringResource(R.string.s2fix_about_credits_s2))

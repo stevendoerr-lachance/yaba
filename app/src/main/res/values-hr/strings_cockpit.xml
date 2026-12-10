@@ -13,10 +13,8 @@
     <string name="cockpit_theme_night">Noć</string>
     <string name="cockpit_theme_hint">Dan je svijetla tema i najčitljivija je na suncu.</string>
     <string name="cockpit_check_hint">Za testove dok bicikl stoji, primjerice test drmanja kabela Kick Locka.</string>
-    <string name="cockpit_events_no_incidents">Nema incidenata ni oznaka. Prekidi, transportni način, greške i oznake iz kokpita pojavljuju se ovdje.</string>
 
     <!-- Riding suggestion -->
-    <string name="cockpit_suggest">Bicikl se kreće. Na upravljaču je kokpit lakše čitljiv.</string>
     <string name="cockpit_suggest_later">Ne sada</string>
 
     <!-- Frame -->

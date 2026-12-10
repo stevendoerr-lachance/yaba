@@ -633,7 +633,7 @@ private fun TimelineLanes(
                                 c.led.copy(alpha = 0.6f), Offset(x, g.speedTop), Offset(x, g.speedBottom),
                                 strokeWidth = 1.dp.toPx(), pathEffect = markDash,
                             )
-                            ringed(Offset(x, g.speedTop), c.led, c.asphalt)
+                            ringedDot(Offset(x, g.speedTop), c.led, c.asphalt)
                         }
                         // Event rug under the speed plot.
                         rugRank.forEach { (px, rank) ->
@@ -835,15 +835,15 @@ private fun TimelineCursor(
                 if (!s.ready) return@drawBehind
                 s.gpsKmh?.let { k ->
                     val y = (g.speedBottom - (g.speedBottom - g.speedTop) * (k / axis.high)).toFloat()
-                    ringed(Offset(x, y), c.paint, c.asphalt)
+                    ringedDot(Offset(x, y), c.paint, c.asphalt)
                 }
                 s.kmh?.let { k ->
                     val y = (g.speedBottom - (g.speedBottom - g.speedTop) * (k / axis.high)).toFloat()
-                    ringed(Offset(x, y), c.led, c.asphalt)
+                    ringedDot(Offset(x, y), c.led, c.asphalt)
                 }
                 if (!compact) s.battery?.let { b ->
                     val y = g.batBottom - (g.batBottom - g.batTop) * (b.coerceIn(0, 100) / 100f)
-                    ringed(Offset(x, y), c.lamp, c.asphalt)
+                    ringedDot(Offset(x, y), c.lamp, c.asphalt)
                 }
             },
     )
@@ -899,7 +899,8 @@ private fun Path.addRun(r: List<Offset>) {
     for (i in 1 until r.size) lineTo(r[i].x, r[i].y)
 }
 
-private fun DrawScope.ringed(center: Offset, color: Color, surface: Color) {
+/** A dot in [color] with a ring in the [surface] colour, so it stays readable on a line. */
+internal fun DrawScope.ringedDot(center: Offset, color: Color, surface: Color) {
     drawCircle(surface, radius = 6.dp.toPx(), center = center)
     drawCircle(color, radius = 4.dp.toPx(), center = center)
 }
@@ -946,11 +947,8 @@ fun ChartButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
 
 /** Dot patterns for the small buttons of the log viewer, drawn like the top tube's matrix (7 rows). */
 object LogGlyphs {
-    val PLUS = rows(".....", "..#..", "..#..", "#####", "..#..", "..#..", ".....")
-    val MINUS = rows(".....", ".....", ".....", "#####", ".....", ".....", ".....")
     val UP = rows("..#..", ".###.", "#.#.#", "..#..", "..#..", "..#..", "..#..")
     val DOWN = rows("..#..", "..#..", "..#..", "..#..", "#.#.#", ".###.", "..#..")
-    val NEWEST = rows("..#..", "..#..", "#.#.#", ".###.", "..#..", ".....", "#####")
 
     /** Rows of '#' and '.' (top first) to one 7-bit mask per column, as [MatrixFont] keeps them. */
     private fun rows(vararg r: String): IntArray = IntArray(r[0].length) { col ->

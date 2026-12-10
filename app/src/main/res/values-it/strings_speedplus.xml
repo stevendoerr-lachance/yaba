@@ -2,9 +2,6 @@
 <resources>
     <string name="speedplus_title">Speed++ (ruote da 24″)</string>
     <string name="speedplus_text" formatted="false">Imposta la tua bici su ruote da 24″. Conta allora l’84% della velocità reale e taglia l’assistenza solo a circa 29,7\u00A0km/h (EU) o 38\u00A0km/h (US). YABA ti mostra ovunque la velocità reale; il tachimetro della bici mostra meno.</string>
-    <string name="speedplus_on">Attiva Speed++</string>
-    <string name="speedplus_off">Torna a 28″</string>
-    <string name="speedplus_active">Attivo. YABA moltiplica la velocità della bici per 1,1875.</string>
     <string name="speedplus_odometer" formatted="false">Finché è attivo, il contachilometri della bici conta circa il 16% in meno.</string>
     <string name="speedplus_unknown">YABA legge la misura delle ruote quando si collega alla bici.</string>
     <string name="speedplus_unread">YABA non è riuscito a leggere la misura delle ruote.</string>

@@ -8,48 +8,25 @@
     <!-- Bell tone -->
     <string name="sound_bell_title">Bell tone</string>
     <string name="sound_bell_hint">The sound your bell button plays.</string>
-    <string name="sound_listen">Listen</string>
     <string name="sound_bell_switching">Switching to %1$s…</string>
     <string name="sound_bell_unknown">The bike has not reported its bell tone yet.</string>
     <string name="sound_bell_plays">Plays %1$s on the bike.</string>
-    <string name="sound_tone_custom">Your own sound</string>
     <string name="sound_tone_custom_option">Or your own sound</string>
     <string name="sound_tile_busy">Switching</string>
 
     <!-- Custom bell tone -->
-    <plurals name="sound_custom_intro">
-        <item quantity="one">The sound replaces “Foghorn” and may be up to %1$d\u00A0second long. Sending takes about one minute.</item>
-        <item quantity="other">The sound replaces “Foghorn” and may be up to %1$d\u00A0seconds long. Sending takes about one minute.</item>
-    </plurals>
-    <string name="sound_custom_sending_named">Sending %1$s</string>
     <string name="sound_custom_keep_close" formatted="false">Please keep your phone close to the bike until the transfer reaches 100%.</string>
-    <string name="sound_custom_pick">Choose your own file</string>
     <string name="sound_custom_converting">Converting…</string>
-    <string name="sound_custom_done">Bell tone transferred. The bike plays it from now on, even when YABA is not running. Please press the bell button on the handlebar to try it.</string>
-    <string name="sound_custom_sound_name">Custom sound</string>
-    <string name="sound_custom_waveform">Waveform of %1$s</string>
-    <string name="sound_custom_trimmed">Trimmed to %1$d\u00A0s</string>
-    <string name="sound_fact_length">Length</string>
-    <string name="sound_fact_sample_rate">Sample rate</string>
-    <string name="sound_fact_size">Size</string>
     <string name="sound_value_seconds">%1$s\u00A0s</string>
     <string name="sound_value_khz">%1$s\u00A0kHz</string>
     <string name="sound_value_kb">%1$d\u00A0kB</string>
-    <string name="sound_custom_send">Send to bike</string>
     <string name="sound_custom_connect_first">Please connect to your bike first.</string>
-    <string name="sound_custom_other_file">Pick another file</string>
     <string name="sound_audio_file">Audio file</string>
 
     <!-- Soundboard -->
-    <string name="sound_board_title">All sounds on the bike</string>
     <string name="sound_board_quiet">The bike stays silent during the transfer.</string>
     <string name="sound_board_hint">Tap to play a sound on the bike.</string>
     <string name="sound_board_alarm_warning">Very loud. Please do not test it near other people.</string>
-
-    <!-- Upload meter (TalkBack + figure) -->
-    <string name="sound_upload_done_state">Transfer complete</string>
-    <string name="sound_upload_progress_state">Transfer at %1$d percent</string>
-    <string name="sound_upload_percent">%1$d%%</string>
 
     <!-- Connect notice -->
     <string name="sound_connect_ble_denied">Bluetooth not allowed</string>
@@ -111,14 +88,277 @@
         <item quantity="one">%1$d\u00A0week</item>
         <item quantity="other">%1$d\u00A0weeks</item>
     </plurals>
-    <string name="sound_custom_row_none">Replaces “%1$s”</string>
     <string name="sound_tone_custom_record">Your own sound instead of %1$s</string>
-    <string name="sound_custom_failed_at">The transfer broke off at %1$d%%. “%2$s” stays silent until a file arrives in full.</string>
     <string name="sound_custom_failed_before">The transfer did not start. “%1$s” keeps its previous sound.</string>
     <string name="sound_custom_resend">Send again</string>
     <string name="sound_send_standstill">Sending starts at a standstill. During the transfer, YABA reads no values for about one minute.</string>
     <string name="sound_custom_wait_transfer">Sending waits until the running transfer has finished.</string>
-    <string name="sound_custom_sending_percent">Sending “%1$s”, %2$d%%</string>
-    <string name="sound_lab_title">Sound lab</string>
     <string name="sound_custom_replace_cd">Choose your own sound instead of “%1$s”</string>
+    <!-- klang 1.2 (generated block, UX 1.2 section 6): begin -->
+    <string name="klang_rail_bell">Bell</string>
+    <string name="klang_rail_tones">Tones</string>
+    <string name="klang_rail_sets">Sound sets</string>
+    <string name="klang_rail_archive">Archive</string>
+    <string name="klang_matrix_new">NEW</string>
+    <string name="klang_place_bell">Own bell sound</string>
+    <string name="klang_rohr_cd_idle">Bell sound: %1$s</string>
+    <string name="klang_rohr_cd_preview">Playing on the phone: %1$s</string>
+    <string name="klang_rohr_cd_set">Sound set “%1$s”, playing %2$s</string>
+    <string name="klang_rohr_cd_recording">Recording %1$s</string>
+    <string name="klang_rohr_cd_queue">Transfer %1$d of %2$d, %3$s, %4$d percent</string>
+    <string name="klang_rohr_cd_done">All sounds are on the bike</string>
+    <string name="klang_rohr_cd_failed">Transfer %1$d of %2$d did not arrive</string>
+    <string name="klang_pane_queue">Transfer %1$d of %2$d: %3$s, %4$d\u00A0%%</string>
+    <string name="klang_moment_bell">Plays when “Foghorn” is chosen and you press the bell button. 12 seconds at most.</string>
+    <string name="klang_moment_lock">Plays when the bike locks.</string>
+    <string name="klang_moment_unlock">Plays when the bike unlocks.</string>
+    <string name="klang_moment_startup">Plays when the bike switches on.</string>
+    <string name="klang_moment_shutdown">Plays when the bike switches off.</string>
+    <string name="klang_moment_charging">Plays when the bike starts to charge.</string>
+    <string name="klang_now_factory_dump">Factory sound, saved from the flash dump</string>
+    <string name="klang_now_factory_pack">Factory sound, saved as S3 original</string>
+    <string name="klang_now_factory_recorded">Factory sound, saved as a recording from %1$s</string>
+    <string name="klang_now_factory_none">Factory sound, not saved</string>
+    <string name="klang_now_missing">Sound from YABA, no longer in the archive</string>
+    <string name="klang_now_silent">Probably silent</string>
+    <string name="klang_now_label">Now: %1$s</string>
+    <string name="klang_step_waiting">Waiting</string>
+    <string name="klang_step_recording">Recording …</string>
+    <string name="klang_step_sending">Sending, %1$d\u00A0%%</string>
+    <string name="klang_status_secured">saved</string>
+    <string name="klang_status_unsecured">not saved</string>
+    <string name="klang_status_gone">gone</string>
+    <string name="klang_place_cd">%1$s: %2$s. Factory sound %3$s.</string>
+    <string name="klang_play_on_bike_cd">Play %1$s on the bike</string>
+    <string name="klang_play_bike_blocked">Playing on the bike works only when connected and standing.</string>
+    <string name="klang_bell_silent_title">“%1$s” did not fully arrive</string>
+    <string name="klang_bell_silent_text">The own bell sound is probably silent.</string>
+    <string name="klang_bell_silent_fallback">Until the next complete transfer the bell button plays %1$s.</string>
+    <string name="klang_bell_silent_resend">Send “%1$s” again</string>
+    <string name="klang_bell_silent_other">Choose another sound</string>
+    <string name="klang_tones_status_factory">On the bike: only factory sounds.</string>
+    <string name="klang_tones_status_set">On the bike: sound set “%1$s”, %2$d of %3$d sounds.</string>
+    <string name="klang_tones_status_mixed">On the bike: %1$s and %2$s.</string>
+    <string name="klang_tones_status_silent">A sound on the bike is probably silent.</string>
+    <string name="klang_s6_all">Switch everything to S6</string>
+    <string name="klang_tones_title">Replaceable sounds</string>
+    <string name="klang_entry_secure">Save factory sounds</string>
+    <string name="klang_entry_secure_all">all saved</string>
+    <string name="klang_entry_all">Play all sounds</string>
+    <string name="klang_entry_all_summary">Volume too</string>
+    <string name="klang_all_title">Play all sounds</string>
+    <string name="klang_all_mode_play">Play</string>
+    <string name="klang_all_mode_volume">Volume</string>
+    <string name="klang_pad_yaba_cd">holds a sound from YABA</string>
+    <string name="klang_pick_on_phone">On the phone</string>
+    <string name="klang_pick_on_bike">On the bike</string>
+    <string name="klang_pick_no_copy">No copy on this phone</string>
+    <string name="klang_pick_bike_blocked">Only connected and standing</string>
+    <string name="klang_pick_unsecured">YABA has no copy of the factory sound.</string>
+    <string name="klang_pick_record_now">Record now</string>
+    <string name="klang_pick_caption">A tap selects the sound and plays it on the phone.</string>
+    <string name="klang_group_suggest">Suggestions</string>
+    <string name="klang_group_s6">S6 sounds</string>
+    <string name="klang_group_s6_hint">From the VanMoof S6, converted for the S3.</string>
+    <string name="klang_group_yaba">From YABA</string>
+    <string name="klang_group_yaba_hint">Made by YABA itself, free to use (CC0).</string>
+    <string name="klang_group_archive">From the archive</string>
+    <string name="klang_group_archive_hint">What YABA sent, recorded or read in.</string>
+    <string name="klang_group_file">Own file</string>
+    <string name="klang_group_file_hint">Audio file or VM_SOUND file from this phone. YABA converts it for the bike.</string>
+    <string name="klang_file_choose">Choose file</string>
+    <string name="klang_tag_s6">S6</string>
+    <string name="klang_tag_s3">S3 original</string>
+    <string name="klang_tag_yaba">YABA</string>
+    <string name="klang_tag_recorded">Recording</string>
+    <string name="klang_tag_dump">Flash dump</string>
+    <string name="klang_tag_sent">Sent</string>
+    <string name="klang_tag_imported">Read in</string>
+    <string name="klang_tag_file">File</string>
+    <string name="klang_unfit_long">Too long for this place: 12\u00A0seconds at most.</string>
+    <string name="klang_unfit_big">Too large for this place: 508\u00A0kB at most.</string>
+    <string name="klang_cand_selected">selected</string>
+    <string name="klang_send_hint">Tap a sound. It plays on the phone and is then selected.</string>
+    <string name="klang_send_new">New: “%1$s”, %2$s</string>
+    <string name="klang_send_facts">%1$s, %2$s, %3$s</string>
+    <string name="klang_send">Send to the bike</string>
+    <string name="klang_send_same">Already on the bike</string>
+    <string name="klang_send_recording">Recording “%1$s” … Please be quiet for a moment.</string>
+    <string name="klang_send_sending">Sending, %1$d\u00A0%%</string>
+    <string name="klang_send_close_note">Closing does not stop the transfer.</string>
+    <string name="klang_send_listen">Listen on the bike</string>
+    <string name="klang_send_failed_at">The transfer broke off at %1$d\u00A0%%. “%2$s” is probably silent until a sound arrives in full.</string>
+    <string name="klang_safe_copy">The factory sound stays as a copy in the archive.</string>
+    <string name="klang_safe_yaba">“%1$s” stays in the archive.</string>
+    <string name="klang_done_bell">“%1$s” now replaces “Foghorn”, and the bell button plays it. Press the bell button to try it.</string>
+    <string name="klang_done_lock">“%1$s” is now the lock tone. You hear it the next time the bike locks.</string>
+    <string name="klang_done_unlock">“%1$s” is now the unlock tone. You hear it the next time the bike unlocks.</string>
+    <string name="klang_done_startup">“%1$s” is now the startup tone. You hear it the next time the bike switches on.</string>
+    <string name="klang_done_shutdown">“%1$s” is now the shutdown tone. You hear it the next time the bike switches off.</string>
+    <string name="klang_done_charging">“%1$s” is now the charging tone. You hear it as soon as the charger is plugged in.</string>
+    <string name="klang_over_title">Replace factory sound</string>
+    <string name="klang_over_body_none">The bike does not give the factory sound “%1$s” out over Bluetooth, and YABA has no copy. Record it first, then it stays in the archive.</string>
+    <string name="klang_over_record">Record first, then send</string>
+    <string name="klang_over_without">Replace without a copy</string>
+    <string name="klang_over_back">Back to the choice</string>
+    <string name="klang_over_cannot_record">Recording works only while the bike is connected and standing.</string>
+    <string name="klang_over_body_recorded">YABA has the factory sound as a recording from %1$s. A recording comes close to it but is not the same file.</string>
+    <string name="klang_over_listen">Listen to the recording on the phone</string>
+    <string name="klang_over_replace">Replace and send</string>
+    <string name="klang_record_blocked">Recording works only when connected and standing.</string>
+    <string name="klang_record_silent">The recording stayed silent. Please put the phone closer to the handlebar.</string>
+    <string name="klang_record_muted">This sound is muted on the bike. Turn it up under “Play all sounds”, then YABA can record it.</string>
+    <string name="klang_sets_intro">A sound set replaces several sounds on the bike at once.</string>
+    <string name="klang_sets_keeps">stays</string>
+    <string name="klang_sets_listen_all">Listen to all</string>
+    <string name="klang_sets_playing">Playing on the phone: %1$s</string>
+    <string name="klang_set_badge_all">On the bike</string>
+    <string name="klang_set_badge_part">On the bike: %1$d of %2$d</string>
+    <string name="klang_plan_now">Now</string>
+    <string name="klang_plan_new">New</string>
+    <string name="klang_plan_keeps">“%1$s”, stays in the archive</string>
+    <string name="klang_plan_same">Already on the bike, skipped.</string>
+    <string name="klang_plan_listen_all">Listen to all</string>
+    <string name="klang_plan_warn_one">YABA has no copy of the factory sound “%1$s”. After sending it cannot be brought back.</string>
+    <string name="klang_plan_warn_many">YABA has no copy of %1$d factory sounds: %2$s. After sending they cannot be brought back.</string>
+    <string name="klang_plan_and">and</string>
+    <string name="klang_plan_record_caption">The bike plays each sound once, the phone records it over the microphone.</string>
+    <string name="klang_plan_without">Send without a copy</string>
+    <string name="klang_plan_stay">Please stay with the phone near the bike.</string>
+    <string name="klang_plan_step_waiting">waiting</string>
+    <string name="klang_plan_step_recording">recording</string>
+    <string name="klang_plan_step_sending">sending %1$d\u00A0%%</string>
+    <string name="klang_plan_step_done">done</string>
+    <string name="klang_plan_step_skipped">skipped</string>
+    <string name="klang_plan_step_failed">did not arrive</string>
+    <string name="klang_plan_step_silent">probably silent</string>
+    <string name="klang_plan_done_bell">Press the bell button to try it.</string>
+    <string name="klang_plan_listen_bike">Listen to all on the bike</string>
+    <string name="klang_plan_resume">Send the rest</string>
+    <string name="klang_plan_later">Later</string>
+    <string name="klang_plan_set_title">Send sound set “%1$s”</string>
+    <string name="klang_plan_set_lead">YABA replaces the own bell sound and four sounds of your bike with “%1$s”. The charging tone stays.</string>
+    <string name="klang_plan_factory_title">Bring back factory sounds</string>
+    <string name="klang_plan_factory_lead">YABA plays the factory sounds from your copies and the S3 originals back into the bike.</string>
+    <string name="klang_plan_secure_title">Save factory sounds</string>
+    <string name="klang_plan_secure_lead">The bike plays each sound once, and YABA records it over the microphone. Please put the phone close to the handlebar.</string>
+    <string name="klang_plan_src_recorded">From your recording from %1$s, not bit-exact</string>
+    <string name="klang_plan_src_dump">From the flash dump</string>
+    <string name="klang_plan_src_pack">From the S3 original in the pack</string>
+    <string name="klang_plan_src_none">No copy available. The sound stays as it is.</string>
+    <string name="klang_plan_already_factory">Already the factory sound</string>
+    <string name="klang_plan_secure_overwritten">Already replaced. The factory sound can no longer be recorded.</string>
+    <string name="klang_plan_secure_more">Also record the other everyday sounds (%1$d)</string>
+    <string name="klang_plan_secure_more_hint">YABA never plays alarm and Find My sounds.</string>
+    <string name="klang_plan_play_now_phone_cd">Play the current sound on the phone</string>
+    <string name="klang_plan_play_now_bike_cd">Play the current sound on the bike</string>
+    <string name="klang_plan_play_new_cd">Play the new sound on the phone</string>
+    <string name="klang_archive_backup">Back up and read in</string>
+    <string name="klang_archive_group_bike">On the bike</string>
+    <string name="klang_archive_group_recorded">Recordings</string>
+    <string name="klang_archive_group_sent">Sent</string>
+    <string name="klang_archive_group_unsent">Did not arrive</string>
+    <string name="klang_archive_group_imported">Read in</string>
+    <string name="klang_origin_recorded">Microphone recording</string>
+    <string name="klang_origin_dump">Flash dump</string>
+    <string name="klang_origin_sent">Sent to “%1$s”</string>
+    <string name="klang_origin_unsent">Did not arrive</string>
+    <string name="klang_origin_imported">Read in</string>
+    <string name="klang_origin_s6">VanMoof\u00A0S6</string>
+    <string name="klang_origin_yaba">Made by YABA</string>
+    <string name="klang_row_caption">%1$s, %2$s</string>
+    <string name="klang_archive_to_place">Send to a place</string>
+    <string name="klang_archive_share">Share</string>
+    <string name="klang_archive_delete">Delete</string>
+    <string name="klang_delete_title">Delete sound</string>
+    <string name="klang_delete_text">“%1$s” disappears from the archive on this phone. It stays on the bike until you replace it.</string>
+    <string name="klang_delete_only_copy" formatted="false">This is the only copy of the factory sound “%2$s”. Without it, it cannot be brought back.</string>
+    <string name="klang_delete_confirm">Delete</string>
+    <string name="klang_delete_cancel">Cancel</string>
+    <string name="klang_picker_title">Send to a place</string>
+    <string name="klang_picker_bell_long">Too long for the own bell sound: %1$s\u00A0seconds, 12 at most.</string>
+    <string name="klang_archive_s6_entry">S6 sounds</string>
+    <plurals name="klang_tones_own">
+        <item quantity="one">%1$d own sound</item>
+        <item quantity="other">%1$d own sounds</item>
+    </plurals>
+    <plurals name="klang_tones_factory_n">
+        <item quantity="one">%1$d factory sound</item>
+        <item quantity="other">%1$d factory sounds</item>
+    </plurals>
+    <plurals name="klang_entry_secure_summary">
+        <item quantity="one">%1$d without a copy</item>
+        <item quantity="other">%1$d without a copy</item>
+    </plurals>
+    <plurals name="klang_over_caption">
+        <item quantity="one">Please put the phone close to the handlebar. The bike plays the sound once, YABA records for about %1$d second.</item>
+        <item quantity="other">Please put the phone close to the handlebar. The bike plays the sound once, YABA records for about %1$d seconds.</item>
+    </plurals>
+    <plurals name="klang_plan_send">
+        <item quantity="one">Send %1$d sound</item>
+        <item quantity="other">Send %1$d sounds</item>
+    </plurals>
+    <plurals name="klang_plan_time">
+        <item quantity="one">Takes about %1$d minute. Please stay with the phone near the bike.</item>
+        <item quantity="other">Takes about %1$d minutes. Please stay with the phone near the bike.</item>
+    </plurals>
+    <plurals name="klang_plan_done">
+        <item quantity="one">The sound is on the bike.</item>
+        <item quantity="other">All %1$d sounds are on the bike.</item>
+    </plurals>
+    <plurals name="klang_archive_summary">
+        <item quantity="one">%1$d sound on this phone, %2$s</item>
+        <item quantity="other">%1$d sounds on this phone, %2$s</item>
+    </plurals>
+    <plurals name="klang_archive_s6_summary">
+        <item quantity="one">%1$d sound</item>
+        <item quantity="other">%1$d sounds</item>
+    </plurals>
+    <plurals name="klang_s6_lead">
+        <item quantity="one">%1$d sound from the VanMoof S6, converted for the S3.</item>
+        <item quantity="other">%1$d sounds from the VanMoof S6, converted for the S3.</item>
+    </plurals>
+    <plurals name="klang_plan_s6_lead">
+        <item quantity="one">YABA replaces %d sound of your bike with its counterpart from the VanMoof S6.</item>
+        <item quantity="other">YABA replaces %d sounds of your bike with their counterparts from the VanMoof S6.</item>
+    </plurals>
+    <plurals name="klang_s6_lead_originals">
+        <item quantity="one">Plus %1$d original sound of the S3.</item>
+        <item quantity="other">Plus %1$d original sounds of the S3.</item>
+    </plurals>
+    <string name="klang_s6_lead_tap">A tap plays a sound on the phone.</string>
+    <string name="klang_plan_failed_head">Sound %1$d of %2$d did not arrive: %3$s.</string>
+    <string name="klang_plan_failed_none">No sound is on the bike yet.</string>
+    <plurals name="klang_plan_failed_arrived">
+        <item quantity="one">The first one is on the bike.</item>
+        <item quantity="other">The first %1$d are on the bike.</item>
+    </plurals>
+    <string name="klang_plan_failed_keeps">“%1$s” keeps its previous sound.</string>
+    <string name="klang_plan_failed_silent">“%1$s” is probably silent.</string>
+    <string name="klang_fail_link">The connection broke off. Move closer to the bike and try again.</string>
+    <plurals name="klang_plan_warn_bar">
+        <item quantity="one">%1$d factory sound without a copy</item>
+        <item quantity="other">%1$d factory sounds without a copy</item>
+    </plurals>
+    <string name="klang_plan_now_factory_none">Factory sound, no copy</string>
+    <string name="klang_plan_now_factory_secured">Factory sound, saved</string>
+    <string name="klang_now_yaba_secured">“%1$s”, since %2$s. Factory sound saved</string>
+    <string name="klang_now_yaba_gone">“%1$s”, since %2$s. Factory sound gone</string>
+    <string name="klang_safe_pack">The factory sound is ready in YABA as the S3 original.</string>
+    <string name="klang_play_bike_hint">plays the sound on the bike.</string>
+    <string name="klang_counts_label">Factory sounds</string>
+    <plurals name="klang_count_secured">
+        <item quantity="one">%1$d saved</item>
+        <item quantity="other">%1$d saved</item>
+    </plurals>
+    <plurals name="klang_count_unsecured">
+        <item quantity="one">%1$d not saved</item>
+        <item quantity="other">%1$d not saved</item>
+    </plurals>
+    <plurals name="klang_count_gone">
+        <item quantity="one">%1$d gone</item>
+        <item quantity="other">%1$d gone</item>
+    </plurals>
+    <string name="klang_over_new">New: “%1$s”</string>
+    <string name="klang_plan_listen_all_short">All</string>
 </resources>

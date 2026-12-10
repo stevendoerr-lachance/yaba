@@ -2,9 +2,6 @@
 <resources>
     <string name="speedplus_title">Speed++ (24″ wheel setting)</string>
     <string name="speedplus_text" formatted="false">Sets your bike to 24″ wheels. It then counts 84% of the real speed and cuts assist only at about 29.7\u00A0km/h (EU) or 38\u00A0km/h (US). YABA shows you the real speed everywhere; the bike’s own speedo shows less.</string>
-    <string name="speedplus_on">Turn on Speed++</string>
-    <string name="speedplus_off">Back to 28″</string>
-    <string name="speedplus_active">On. YABA multiplies the bike’s speed by 1.1875.</string>
     <string name="speedplus_odometer" formatted="false">While it is on, the bike’s odometer counts about 16% too little.</string>
     <string name="speedplus_unknown">YABA reads the wheel size when it connects to the bike.</string>
     <string name="speedplus_unread">YABA could not read the wheel size.</string>

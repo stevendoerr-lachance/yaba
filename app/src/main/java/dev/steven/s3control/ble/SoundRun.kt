@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 
 /**
  * Pure policy, state and cancellable sequencer for recording bike sounds over the phone microphone.
@@ -137,50 +139,40 @@ class SoundRunner(
         demoMic = mic
     }
 
-    /** Starts an automatic multi-sound recording run (never plays [SoundRunPolicy.NEVER_AUTO]). */
-    fun startRun(includeLoud: Boolean) {
-        if (_state.value.running) return
-        val ids = SoundRunPolicy.plannedIds(includeLoud)
-        launchSequence(ids = ids, singleTake = false, includeLoud = includeLoud, onSingleDone = null)
-    }
-
     /**
      * Records one specific [soundId] (used for manual takes of excluded sounds while parked AND for the
-     * pre-overwrite "Erst aufnehmen" step before replacing a factory slot). Invokes [onDone] with the
-     * saved [ArchiveItem], or null if silent/cancelled/blocked.
+     * pre-overwrite "Erst aufnehmen" step before replacing a factory slot). The outcome is in [state].
      */
-    fun recordSingle(soundId: Int, onDone: ((ArchiveItem?) -> Unit)? = null) {
-        if (_state.value.running) {
-            onDone?.invoke(null)
-            return
-        }
-        launchSequence(ids = listOf(soundId), singleTake = true, includeLoud = false, onSingleDone = onDone)
+    fun recordSingle(soundId: Int) {
+        if (_state.value.running) return
+        launchSequence(ids = listOf(soundId), singleTake = true, includeLoud = false, onSingleDone = null)
     }
 
     /**
-     * Records a specific list of safe sound IDs (used by "Erst aufnehmen" before sending a multi-slot Sound Set),
-     * then invokes [onComplete] if the takes finished undisturbed.
+     * Records a specific list of safe sound IDs ("Werkstöne sichern"; ids in [SoundRunPolicy.NEVER_AUTO] are dropped).
+     * The outcome is in [state].
      */
-    fun recordSpecific(ids: List<Int>, onComplete: (() -> Unit)? = null) {
+    fun recordSpecific(ids: List<Int>) {
         val safe = ids.filter { it !in SoundRunPolicy.NEVER_AUTO }.distinct()
-        if (safe.isEmpty()) {
-            onComplete?.invoke()
-            return
-        }
-        if (_state.value.running) return
-        launchSequence(
-            ids = safe,
-            singleTake = false,
-            includeLoud = true,
-            onSingleDone = {
-                if (!_state.value.disturbedStopped && _state.value.blocked == null) {
-                    onComplete?.invoke()
-                }
-            },
-        )
+        if (safe.isEmpty() || _state.value.running) return
+        launchSequence(ids = safe, singleTake = false, includeLoud = true, onSingleDone = null)
     }
 
-    /** Cancels an active run immediately (e.g. Cancel tap or `ON_STOP` when the app leaves the foreground). */
+    /**
+     * Records [ids] (safe ids only, see [SoundRunPolicy.NEVER_AUTO]) and returns the ids that got a take, empty when
+     * the run was blocked, disturbed or another run is going. Used by the send queue's "Erst aufnehmen, dann senden".
+     */
+    suspend fun recordAndWait(ids: List<Int>): Set<Int> {
+        val safe = ids.filter { it !in SoundRunPolicy.NEVER_AUTO }.distinct()
+        if (safe.isEmpty() || _state.value.running) return emptySet()
+        return suspendCancellableCoroutine { cont ->
+            launchSequence(ids = safe, singleTake = false, includeLoud = true, onSingleDone = {
+                if (cont.isActive) cont.resume(_state.value.savedIds.intersect(safe.toSet()))
+            })
+        }
+    }
+
+    /** Cancels an active run immediately (the Stop button of "Werkstöne sichern"). Takes already saved stay. */
     fun stop() {
         val active = job
         job = null
@@ -194,12 +186,6 @@ class SoundRunner(
                     finishedAtMillis = System.currentTimeMillis(),
                 )
             }
-        }
-    }
-
-    fun clearNotice() {
-        if (!_state.value.running) {
-            _state.update { it.copy(blocked = null, errorDetail = null, disturbedStopped = false) }
         }
     }
 

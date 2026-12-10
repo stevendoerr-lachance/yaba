@@ -13,10 +13,8 @@
     <string name="cockpit_theme_night">Ночь</string>
     <string name="cockpit_theme_hint">День: светлая тема, лучше всего читается на солнце.</string>
     <string name="cockpit_check_hint">Для проверок на месте, например теста покачиванием кабеля Kick Lock.</string>
-    <string name="cockpit_events_no_incidents">Нет происшествий и меток. Здесь появятся обрывы связи, транспортный режим, ошибки и метки кокпита.</string>
 
     <!-- Riding suggestion -->
-    <string name="cockpit_suggest">Велосипед едет. На руле кокпит читается легче.</string>
     <string name="cockpit_suggest_later">Не сейчас</string>
 
     <!-- Frame -->

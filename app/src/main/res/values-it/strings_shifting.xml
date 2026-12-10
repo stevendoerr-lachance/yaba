@@ -98,4 +98,5 @@
     <string name="shift_error_no_region">La regione della bici è sconosciuta, quindi YABA non sa quale memoria dei punti di cambiata vale. Non è stato inviato nulla.</string>
     <string name="shift_error_region_moved">La regione è cambiata da quando hai impostato questi punti. Non è stato inviato nulla; controllali di nuovo.</string>
     <string name="shift_speedplus_note">La bici cambia in base al proprio tachimetro, non alla velocità reale che mostra YABA. Il segno della velocità sulla striscia segue la velocità della bici: il suo punto a %1$d\u00A0km/h arriva in realtà a circa %2$d\u00A0km/h.</string>
+    <string name="shift_summary">%1$s, %2$s</string>
 </resources>

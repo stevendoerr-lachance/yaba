@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Diagnose (ui/screens/DiagnosisScreen.kt): the doors to its sub pages and the line without a fault. -->
+<resources>
+    <string name="diag_entry_logger">Ritregistratie</string>
+    <string name="diag_entry_logger_running">loopt sinds %1$s</string>
+    <string name="diag_entry_logger_idle">loopt niet</string>
+    <string name="diag_entry_events">Gebeurtenissen</string>
+    <plurals name="diag_entry_events_count">
+        <item quantity="one">%1$d incident</item>
+        <item quantity="other">%1$d incidenten</item>
+    </plurals>
+    <string name="diag_entry_events_none">geen incidenten</string>
+    <string name="diag_entry_lookup">Foutcode opzoeken</string>
+    <string name="diag_entry_bike_log">Logboek van de fiets</string>
+    <string name="diag_entry_bike_log_unread">nog niet gelezen</string>
+    <string name="diag_entry_bike_log_read">gelezen om %1$s</string>
+    <string name="diag_entry_raw">Ruwe data</string>
+    <string name="diag_no_fault">De fiets meldt geen storing.</string>
+</resources>

@@ -22,7 +22,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -35,7 +38,17 @@ import androidx.compose.ui.unit.dp
 import dev.steven.s3control.ble.LightMode
 import dev.steven.s3control.ble.SOUNDS
 import dev.steven.s3control.ble.SpeedLimit
+import dev.steven.s3control.ui.Destination
 import dev.steven.s3control.ui.components.BigButton
+import dev.steven.s3control.ui.components.EntryRow
+import dev.steven.s3control.ui.components.LocalSheetHost
+import dev.steven.s3control.ui.components.RailBadge
+import dev.steven.s3control.ui.components.RailItem
+import dev.steven.s3control.ui.components.SegmentRail
+import dev.steven.s3control.ui.components.SheetHost
+import dev.steven.s3control.ui.components.SheetHostLayer
+import dev.steven.s3control.ui.components.SubPage
+import dev.steven.s3control.ui.components.YabaSheet
 import dev.steven.s3control.ui.components.BikeTube
 import dev.steven.s3control.ui.components.ChoiceBar
 import dev.steven.s3control.ui.components.ErrorOrServerNotice
@@ -58,12 +71,23 @@ import dev.steven.s3control.ui.components.rememberOutburstStage
 import dev.steven.s3control.ui.theme.S3
 import dev.steven.s3control.ui.theme.S3Theme
 
-/** Debug-only gallery of the design-system components. adb shell am start -n dev.steven.yaba.debug/dev.steven.s3control.ComponentGalleryActivity --ez light false */
+/**
+ * Debug-only gallery of the design-system components. adb shell am start -n dev.steven.yaba.debug/dev.steven.s3control.ComponentGalleryActivity --ez light false
+ * [--es part shell] the 1.2 shell pieces instead: the rail ([SegmentRail], with [--ez long true] a set that breaks), door rows
+ * ([EntryRow]) with a badge, the compact assist ladder, the slider relabelled for the Wache, a sub page ([SubPage]) and a sheet
+ * ([YabaSheet]); [--es open sheet|sub] opens one of them at once.
+ */
 class ComponentGalleryActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val light = intent.getBooleanExtra("light", false)
+        if (intent.getStringExtra("part") == "shell") {
+            val open = intent.getStringExtra("open")
+            val long = intent.getBooleanExtra("long", false)
+            setContent { S3Theme(darkTheme = !light) { ShellGallery(open, long) } }
+            return
+        }
         setContent {
             S3Theme(darkTheme = !light) {
                 var limit by remember { mutableIntStateOf(1) }
@@ -134,6 +158,90 @@ private fun GrummelPreview() {
             words.forEach { word ->
                 QuietButton(word.label, { stage.rehearseIn(scope, word.outburst, sentence = word.outburst.heat != Heat.Thunder) })
             }
+        }
+    }
+}
+
+/** The 1.2 shell pieces (see the class comment), with a sheet host of their own as AppRoot provides one. */
+@Composable
+private fun ShellGallery(open: String?, long: Boolean) {
+    val host = remember { SheetHost() }
+    var sheet by rememberSaveable { mutableStateOf(open == "sheet") }
+    var sub by rememberSaveable { mutableStateOf(open == "sub") }
+    var page by rememberSaveable { mutableIntStateOf(1) }
+    var level by remember { mutableIntStateOf(2) }
+    var picked by rememberSaveable { mutableIntStateOf(-1) }
+    val tabs = Destination.entries.map { stringResource(it.labelRes) }
+    // A long set: the four tab names and two more, so the rail has to shrink and break.
+    val labels = if (long) tabs + listOf(stringResource(R.string.core_gallery_soundboard), stringResource(R.string.core_gallery_speed_limit)) else tabs
+    val badges = listOf(null, RailBadge.FAULT, RailBadge.RUNNING, RailBadge.ATTENTION, null, null)
+    val sounds = SOUNDS.take(12)
+    CompositionLocalProvider(LocalSheetHost provides host) {
+        Box(Modifier.fillMaxSize().background(S3.colors.asphalt)) {
+            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                if (sub) {
+                    SubPage(
+                        title = stringResource(R.string.core_gallery_soundboard),
+                        backLabel = tabs[1],
+                        onBack = { sub = false },
+                        wide = false,
+                    ) {
+                        items(sounds.size) { i ->
+                            EntryRow(sounds[i].emoji + "\u2002" + sounds[i].label, onClick = {}, summary = stringResource(R.string.core_gallery_send_bell))
+                        }
+                    }
+                } else {
+                    Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = S3.gutter),
+                        verticalArrangement = Arrangement.spacedBy(S3.l),
+                    ) {
+                        Spacer(Modifier.height(S3.m))
+                        Text(tabs[1], style = S3.type.display, color = S3.colors.paint)
+                        SegmentRail(
+                            items = labels.mapIndexed { i, l -> RailItem(i, l, badges.getOrNull(i)) },
+                            selected = page,
+                            onSelect = { page = it },
+                        )
+                        Column {
+                            EntryRow(stringResource(R.string.core_gallery_soundboard), onClick = { sub = true }, summary = stringResource(R.string.core_gallery_send_bell))
+                            EntryRow(stringResource(R.string.core_sound_lock), onClick = { sheet = true }, summary = stringResource(R.string.core_gallery_search_again), badge = RailBadge.ATTENTION)
+                            EntryRow(stringResource(R.string.core_gallery_light), onClick = {}, enabled = false, summary = stringResource(R.string.core_gallery_level))
+                        }
+                        SectionTitle(stringResource(R.string.core_gallery_assist))
+                        PowerLadder(level, 4, onSelect = { level = it }, height = 72.dp)
+                        UnlockSlider(
+                            locked = true, busy = false, onUnlock = {}, onLock = null,
+                            trackText = stringResource(R.string.core_gallery_search_again),
+                            unlockActionLabel = stringResource(R.string.core_gallery_send_bell),
+                        )
+                        BigButton(stringResource(R.string.core_sound_lock), { sheet = true })
+                        Spacer(Modifier.height(S3.xl))
+                    }
+                }
+            }
+            if (sheet) {
+                YabaSheet(
+                    title = stringResource(R.string.core_sound_lock),
+                    onDismiss = { sheet = false },
+                    lead = stringResource(R.string.bike_outbursts_caption),
+                    header = {
+                        Spacer(Modifier.height(S3.m))
+                        Row(horizontalArrangement = Arrangement.spacedBy(S3.s)) {
+                            QuietButton(tabs[0], {})
+                            QuietButton(tabs[3], {})
+                        }
+                    },
+                    bottomBar = {
+                        Text(if (picked >= 0) sounds[picked].label else stringResource(R.string.core_gallery_soundboard), style = S3.type.body, color = S3.colors.paint)
+                        BigButton(stringResource(R.string.core_gallery_send_bell), { sheet = false }, enabled = picked >= 0)
+                    },
+                ) {
+                    items(sounds.size) { i ->
+                        EntryRow(sounds[i].emoji + "\u2002" + sounds[i].label, onClick = { picked = i }, summary = if (picked == i) "\u25CF" else null)
+                    }
+                }
+            }
+            SheetHostLayer(host, Modifier.fillMaxSize())
         }
     }
 }

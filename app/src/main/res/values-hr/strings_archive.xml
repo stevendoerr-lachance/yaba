@@ -1,29 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Zvučna arhiva, uvoz SPI preslike i S6 paketa, snimanje mikrofonom, zvučni setovi i povijest zvukova. -->
 <resources>
-    <string name="archive_title">Arhiva</string>
-    <string name="archive_hint">Svaki zvuk koji YABA pošalje, snimi ili uveze ostaje trajno na ovom telefonu, spreman za slušanje, dijeljenje kao ZIP ili slanje na bilo koje mjesto.</string>
     <string name="archive_empty">Na ovom telefonu još nema spremljenih zvukova. Snimi zvukove bicikla ili uvezi VM_SOUND, WAV, S6 zvučni paket ili SPI flash presliku.</string>
-    <plurals name="archive_summary_count">
-        <item quantity="one">%1$d\u00A0zvuk · %2$s</item>
-        <item quantity="few">%1$d\u00A0zvuka · %2$s</item>
-        <item quantity="other">%1$d\u00A0zvukova · %2$s</item>
-    </plurals>
     <string name="archive_size_kb">%1$d\u00A0kB</string>
     <string name="archive_size_mb">%1$s\u00A0MB</string>
 
-    <string name="archive_kind_recorded">Snimka mikrofonom</string>
-    <string name="archive_kind_dump">Izvornik iz flash preslike</string>
-    <string name="archive_kind_s6">VanMoof\u00A0S6</string>
-    <string name="archive_kind_cc0">Zvučni set</string>
     <string name="archive_kind_sent">Poslano</string>
-    <string name="archive_kind_imported">Uvezeno</string>
-    <string name="archive_row_meta">%1$s · %2$s</string>
-    <string name="archive_send_action">Pošalji</string>
-    <string name="archive_delete_action">Izbriši</string>
-    <string name="archive_send_sheet_title">Mjesto na biciklu za „%1$s“</string>
-    <string name="archive_send_bell_slot">Zvuk zvona (zamjenjuje „%1$s“)</string>
-    <string name="archive_more">Prikaži više zvukova</string>
 
     <!-- Uvoz i ZIP sigurnosna kopija -->
     <string name="archive_import_button">Uvezi datoteku ili flash presliku</string>
@@ -50,9 +32,6 @@
     <string name="archive_saved_zip_ok">Arhiva spremljena kao ZIP.</string>
 
     <!-- Snimanje mikrofonom -->
-    <string name="archive_run_title">Snimi zvukove s bicikla</string>
-    <string name="archive_run_hint">Dok bicikl miruje, YABA redom pušta svakodnevne signale i snima svaki mikrofonom telefona. Alarmi i Apple Find\u00A0My tonovi nikad se ne pokreću automatski.</string>
-    <string name="archive_run_include_loud">Snimi i 6 glasnih zvona i truba</string>
     <plurals name="archive_run_start">
         <item quantity="one">Snimi %1$d\u00A0zvuk</item>
         <item quantity="few">Snimi %1$d\u00A0zvuka</item>
@@ -60,7 +39,6 @@
     </plurals>
     <string name="archive_run_stop">Zaustavi snimanje</string>
     <string name="archive_run_progress">Snimanje „%1$s“ (%2$d od %3$d)</string>
-    <string name="archive_run_single_progress">Snimanje „%1$s“…</string>
     <string name="archive_run_keep_quiet">Drži telefon blizu gornje cijevi. Zaustavljanje prekida niz; zvuk koji već svira završit će na biciklu.</string>
     <plurals name="archive_run_done">
         <item quantity="one">Spremljena %1$d\u00A0snimka.</item>
@@ -70,41 +48,11 @@
     <string name="archive_run_done_notes">%1$d\u00A0bez čujnog signala, %2$d\u00A0utišanih preskočeno.</string>
     <string name="archive_run_disturbed">Snimanje je zaustavljeno jer se bicikl pomaknuo ili je pritisnuta tipka. Dovršene snimke su sačuvane.</string>
     <string name="archive_run_tube_cd">Snimanje zvuka %1$d od %2$d</string>
-    <string name="archive_mic_perm_allow">Dopusti mikrofon</string>
-    <string name="archive_mic_perm_settings">Dopusti mikrofon u postavkama aplikacije</string>
     <string name="archive_mic_perm_hint">YABA treba pristup mikrofonu za snimanje zvučnika bicikla. Sluša samo dok pokreneš snimanje.</string>
 
     <!-- Zaštita prije prepisivanja, Find My u mirovanju i samopopravak -->
-    <string name="archive_record_first_action">Najprije snimi</string>
-    <string name="archive_bell_confirm_title">Prepiši trenutačni zvuk zvona</string>
-    <string name="archive_bell_confirm_text">YABA još nema snimku zvuka koji je trenutačno na mjestu „%1$s“. Možeš ga sada kratko snimiti mikrofonom prije slanja nove datoteke.</string>
     <string name="archive_findmy_standstill">Ton traženja prebacuje bicikl na pet sekundi u stanje Find\u00A0My i može se pustiti samo dok bicikl miruje.</string>
     <string name="archive_fmn_tiers_note">Na modelu S3 s Apple Find\u00A0My sustavom firmware koristi Find\u00A0My tonove i za uparivanje, uključivanje ili isključivanje (2× tipka Power dok je otključan) te rasparivanje (5× tipka Power).</string>
-    <string name="archive_heal_bell_title">Prijenos vlastitog zvona nije dovršen</string>
-    <string name="archive_heal_bell_text">Posljednji prijenos za „%1$s“ je prekinut. YABA je privremeno prebacila zvono na upravljaču na Ding-Dong kako bi ostalo čujno.</string>
-    <string name="archive_heal_bell_action">Ponovno pošalji „%1$s“</string>
-
-    <!-- Zvučni setovi -->
-    <string name="archive_sets_title">Zvučni setovi</string>
-    <string name="archive_sets_hint">Pet usklađenih tonova za zvono, zaključavanje, otključavanje, pokretanje i gašenje u jednom prijenosu. Svaka se datoteka najprije sprema u arhivu.</string>
-    <string name="archive_set_crystal_name">Kristal</string>
-    <string name="archive_set_crystal_desc">Čisti harmonijski tonovi zvona</string>
-    <string name="archive_set_analog_name">Analog</string>
-    <string name="archive_set_analog_desc">Topli studijski impulsi</string>
-    <string name="archive_set_gracht_name">Kanal</string>
-    <string name="archive_set_gracht_desc">Klasično mjedeno zvono s alikvotima</string>
-    <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
-    <string name="archive_set_s6_desc">Sastavljeno iz tvojih uvezenih S6 zvukova</string>
-    <string name="archive_set_s6_builtin_desc">Ping, zaključavanje, otključavanje, pokretanje i gašenje sa S6</string>
-    <string name="archive_s6_chooser_hint">Izvorni S6 zvukovi prilagođeni za S3. Dodirni redak za preslušavanje na ovom mobitelu.</string>
-    <string name="archive_s6_show_all">Prikaži svih %1$d\u00A0S6 zvukova</string>
-    <string name="archive_s6_catalog_summary">%1$d\u00A0ugrađenih zvukova</string>
-    <string name="archive_set_send">Pošalji set</string>
-    <string name="archive_set_sending">Slanje %1$s: „%2$s“ (%3$d/%4$d, %5$d\u00A0%%)</string>
-    <string name="archive_set_done">Zvučni set „%1$s“ (%2$d\u00A0zvukova) prenesen.</string>
-    <string name="archive_set_failed">Zvučni set „%1$s“ stao je nakon %2$d od %3$d\u00A0zvukova.</string>
-    <string name="archive_set_confirm_title">Prebrisati %1$d\u00A0zvukova na biciklu</string>
-    <string name="archive_set_confirm_text">YABA još nema snimku za: %1$s. Možeš ih prvo snimiti mikrofonom prije slanja seta „%2$s“.</string>
 
     <!-- Zvukovi i Find My u zapisniku -->
     <string name="archive_log_title">Zvukovi i Find\u00A0My u zapisniku</string>
@@ -134,4 +82,81 @@
         <item quantity="few">%1$d\u00A0Find\u00A0My signala</item>
         <item quantity="other">%1$d\u00A0Find\u00A0My signala</item>
     </plurals>
+    <!-- klang 1.2 (generated block, UX 1.2 section 6): begin -->
+    <string name="sets_s6_name">VanMoof\u00A0S6</string>
+    <string name="sets_s6_tag">iz VanMoofa S6</string>
+    <string name="sets_s6_origin">Šest tonova iz VanMoofa S6, preračunato za S3.</string>
+    <string name="sets_factory_name">Tvornički tonovi</string>
+    <string name="sets_factory_tag">spremljeno: %1$d od 6</string>
+    <string name="sets_factory_origin">Zvuk iz tvornice, iz tvojih kopija i S3 izvornika.</string>
+    <string name="sets_factory_primary">Vrati tvorničke tonove</string>
+    <string name="sets_crystal_name">Kristal</string>
+    <string name="sets_analog_name">Analogno</string>
+    <string name="sets_brass_name">Mjed</string>
+    <string name="sets_selfmade_tag">vlastita izrada</string>
+    <string name="sets_crystal_origin">Jasni zvukovi zvona, izradila ih je sama YABA i slobodni su za korištenje (CC0). Ton punjenja ostaje.</string>
+    <string name="sets_analog_origin">Topli, kratki tonovi kao sa starog sintesajzera, izradila ih je sama YABA i slobodni su za korištenje (CC0). Ton punjenja ostaje.</string>
+    <string name="sets_brass_origin">Svijetla mjedena zvona s alikvotima, izradila ih je sama YABA i slobodna su za korištenje (CC0). Ton punjenja ostaje.</string>
+    <string name="sets_send">Pošalji na bicikl</string>
+    <string name="s6cat_bells">Zvona</string>
+    <string name="s6cat_controls">Upravljanje</string>
+    <string name="s6cat_assist">Pomoć</string>
+    <string name="s6cat_system">Sustav</string>
+    <string name="s6cat_find_my">Find My</string>
+    <string name="s6cat_navigation">Navigacija</string>
+    <string name="s6cat_alarm">Alarm</string>
+    <string name="s6name_bell_ping">Ping</string>
+    <string name="s6name_bell_classic">Klasično</string>
+    <string name="s6name_bell_dingdong">Ding-dong</string>
+    <string name="s6name_bell_bramm">Bramm</string>
+    <string name="s6name_bell_laser">Laser</string>
+    <string name="s6name_bell_flash">Bljesak</string>
+    <string name="s6name_bell_cat">Mačka</string>
+    <string name="s6name_bell_quack">Kva</string>
+    <string name="s6name_positive">Potvrda</string>
+    <string name="s6name_negative">Odbijanje</string>
+    <string name="s6name_setting">Postavka</string>
+    <string name="s6name_error">Pogreška</string>
+    <string name="s6name_code">Kod</string>
+    <string name="s6name_lock">Zaključaj</string>
+    <string name="s6name_unlock_fail">Otključavanje nije uspjelo</string>
+    <string name="s6name_locate">Lociraj</string>
+    <string name="s6name_power0">Pomoć 0</string>
+    <string name="s6name_power1">Pomoć 1</string>
+    <string name="s6name_power2">Pomoć 2</string>
+    <string name="s6name_power3">Pomoć 3</string>
+    <string name="s6name_power4">Pomoć 4</string>
+    <string name="s6name_boost">Boost</string>
+    <string name="s6name_boot">Podizanje</string>
+    <string name="s6name_startup">Pokretanje</string>
+    <string name="s6name_welcome">Dobrodošlica</string>
+    <string name="s6name_shutdown">Gašenje</string>
+    <string name="s6name_sleep">Spavanje</string>
+    <string name="s6name_charging">Punjenje</string>
+    <string name="s6name_reset">Resetiranje</string>
+    <string name="s6name_update">Ažuriranje</string>
+    <string name="s6name_update_success">Ažuriranje gotovo</string>
+    <string name="s6name_update_fail">Ažuriranje nije uspjelo</string>
+    <string name="s6name_findmy_pair">Uparivanje Find My</string>
+    <string name="s6name_findmy_success">Find My spreman</string>
+    <string name="s6name_findmy_fail">Find My nije uspio</string>
+    <string name="s6name_findmy_enabled">Find My uključen</string>
+    <string name="s6name_findmy_disabled">Find My isključen</string>
+    <string name="s6name_alarm">Alarm</string>
+    <string name="s6name_alarm_warning1">Upozorenje alarma 1</string>
+    <string name="s6name_alarm_warning2">Upozorenje alarma 2</string>
+    <string name="s6name_nav_start">Početak rute</string>
+    <string name="s6name_nav_straight">Ravno</string>
+    <string name="s6name_nav_left">Skreni lijevo</string>
+    <string name="s6name_nav_right">Skreni desno</string>
+    <string name="s6name_nav_wrong">Pogrešno skretanje</string>
+    <string name="s6name_nav_finish">Stigao si</string>
+    <string name="s6name_indicator">Žmigavac</string>
+    <string name="s6name_crash">Pad</string>
+    <string name="s6name_crash_success">Pad prijavljen</string>
+    <string name="s6name_s3_nebelhorn">Brodska sirena</string>
+    <string name="s6name_s3_ping">Ping</string>
+    <string name="s6name_s3_positive">Potvrda</string>
+    <string name="s6name_s3_code">Kod</string>
+    <string name="sets_brass_formerly">Prije se zvao „Kanal“.</string>
 </resources>

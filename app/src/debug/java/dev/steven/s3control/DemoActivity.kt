@@ -21,6 +21,7 @@ import dev.steven.s3control.ble.Faults
 import dev.steven.s3control.ble.Gatt
 import dev.steven.s3control.ble.GuardAlarm
 import dev.steven.s3control.ble.GuardEvent
+import dev.steven.s3control.ble.GuardEventKind
 import dev.steven.s3control.ble.GuardIssue
 import dev.steven.s3control.ble.GuardPhase
 import dev.steven.s3control.ble.GuardState
@@ -50,6 +51,11 @@ import dev.steven.s3control.ble.BikeFamily
 import dev.steven.s3control.data.BikeCredentials
 import dev.steven.s3control.ride.BikeLogArchive
 import dev.steven.s3control.ride.EventLog
+import dev.steven.s3control.ui.Destination
+import dev.steven.s3control.ui.LinkPaths
+import dev.steven.s3control.ui.ShellLink
+import dev.steven.s3control.ui.ShellLinks
+import dev.steven.s3control.ui.tabRoot
 import dev.steven.s3control.ui.cockpit.CockpitRuntime
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -103,6 +109,25 @@ import java.util.Random
  *   waits for it, at most 8 s).
  * Without stock/answer the stored values stay as they are. E.g. the owner after a new install with Speed++ on:
  *   --es mode ready --es model VM01-203-EU --es wheel 24 --es stock 24 --es answer none
+ *
+ * YABA 1.2 (docs/UX_1.2.md section 8), all with the demo bike "My S3" and E42 unless said otherwise. A mode opens its tab,
+ * page, sub page or sheet through a [ShellLink] (the app's own deep links, [ShellLinks]); [--es dest ride|sound|diagnosis|bike]
+ * opens a tab for any mode. Klang (see [DemoKlang]; every sound is synthesised at run time, the S6 set comes from the pack
+ * only in a build with -Pyaba.private=true, and every mode also looks right without it):
+ *   klang_tones (Klang, Töne: the bell holds a sound of the S6 set, Sperrton factory with a microphone copy, Entsperrton
+ *   factory, its S3 original with the pack, Startton factory without copy, Abschaltton overwritten without copy, Ladeton
+ *   probably silent), klang_hub (the bell holds „The Hub Chime“, bundled id HUB, and the archive an ORIGINAL_LOUD entry; the
+ *   bell page), klang_mojibake (archive names „S6 Â· Power2“ and „S3 Original Â· Nebelhorn“, repaired on screen),
+ *   klang_bell_sheet (Tonwahl on „Eigener Klingelton“), klang_lock_sheet (Tonwahl on „Sperrton“, the S6 „Lock“ chosen with
+ *   the pack, else YABA's Kristall), klang_overwrite (the same, the lock tone factory without any copy, the overwrite step
+ *   shown), klang_s6_plan (the plan „Alles auf S6 umstellen“, three places without copy; pack only), klang_queue (a plan
+ *   of six running at 2/6, 34 %), klang_queue_failed (failed at 4/6 after the first block), klang_sets (Klangbilder, the S6
+ *   set on the bike with the pack, else Kristall), klang_archive (the archive with every group), klang_all (the sub page
+ *   „Alle Töne am Bike“).
+ * Wache: guard_arm_sheet (Wache off, the arm sheet open), guard_lost_long (LOST for 6 minutes), guard_alarm_klang
+ *   (guard_triggered with Klang open: the alarm bar over the tab).
+ * Bike: bike_stage (the Bike tab, E42, the arrival plays again), bike_stage_exploded (the exploded view), bike_stage_offline
+ *   (not connected). Diagnose: diag_events (Diagnose, Ereignisse, with the Wache's raw value lines).
  */
 class DemoActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -122,8 +147,11 @@ class DemoActivity : Activity() {
             modelName = intent.getStringExtra("model").let { if (it == null) "S3 2022" else it.takeUnless { m -> m == "none" } },
             colorPrimary = "#2B2E33", fromAccount = false,
         )
-        // Back to the live Wache (normally OFF) unless a guard mode sets it below.
+        // Back to the live Wache (normally OFF) unless a guard mode sets it below; the same for the Klang queue.
         if (mode !in GUARD_MODES) graph.guard.demo(null)
+        if (mode !in DemoKlang.MODES) DemoKlang.leave(graph)
+        ShellLinks.clear()
+        var link: ShellLink? = null
         if (mode == "empty") {
             graph.soundRunner.setDemoStandIn(null, null)
             graph.account.contents.value.bikes.forEach { graph.account.remove(it.mac) }
@@ -174,10 +202,10 @@ class DemoActivity : Activity() {
                     light = LightMode.ON, battery = 64, connectedAtMillis = System.currentTimeMillis() - 754_000,
                     raw = mapOf(Gatt.ERRORS.short to ByteArray(8)),
                 )
-                "offline" -> base.copy(link = Link.LOST, linkMessage = getString(R.string.core_link_bike_not_found))
+                "offline", "bike_stage_offline" -> base.copy(link = Link.LOST, linkMessage = getString(R.string.core_link_bike_not_found))
                 "guard_armed", "guard_arming" -> guarded
-                "guard_triggered" -> guarded.copy(defence = DefenceState.ALARM_TWO, raw = guarded.raw + (Gatt.ALARM_STATE.short to byteArrayOf(3)))
-                "guard_lost" -> guarded.copy(link = Link.LOST, linkMessage = getString(R.string.core_link_bike_not_found))
+                "guard_triggered", "guard_alarm_klang" -> guarded.copy(defence = DefenceState.ALARM_TWO, raw = guarded.raw + (Gatt.ALARM_STATE.short to byteArrayOf(3)))
+                "guard_lost", "guard_lost_long" -> guarded.copy(link = Link.LOST, linkMessage = getString(R.string.core_link_bike_not_found))
                 "guard_unconfirmed" -> guarded.copy(defence = DefenceState.LOCKED, raw = guarded.raw + (Gatt.ALARM_STATE.short to byteArrayOf(1)))
                 "guard_not_locked" -> guarded.copy(
                     lock = LockState.UNLOCKED, defence = DefenceState.UNLOCKED, raw = guarded.raw + (Gatt.ALARM_STATE.short to byteArrayOf(0)),
@@ -198,12 +226,25 @@ class DemoActivity : Activity() {
             }
             if (mode in GUARD_MODES) {
                 graph.guard.demo(guardDemo(mode, bike), notify = intent.getBooleanExtra("notify", false))
-                if (mode == "guard_triggered") {
+                if (mode == "guard_triggered" || mode == "guard_alarm_klang") {
                     graph.log.add(
                         EventLog.Kind.ALERT, GuardTexts.trigger(GuardTrigger.WHEEL),
                         GuardTexts.siren(SirenNote.YABA, 1), EventLog.Code.GUARD_ALARM,
                     )
                 }
+            }
+            link = when (mode) {
+                in DemoKlang.MODES -> DemoKlang.seed(this, graph, bike, mode)
+                "guard_arm_sheet" -> ShellLink(Destination.RIDE, LinkPaths.RIDE_GUARD_ARM)
+                "guard_alarm_klang" -> ShellLink(Destination.SOUND, "sound")
+                "bike_stage" -> ShellLink(Destination.BIKE, LinkPaths.BIKE_STAGE + "?arrival=1")
+                "bike_stage_exploded" -> ShellLink(Destination.BIKE, LinkPaths.BIKE_STAGE + "?exploded=1")
+                "bike_stage_offline" -> ShellLink(Destination.BIKE, LinkPaths.BIKE_STAGE)
+                "diag_events" -> {
+                    seedGuardTrace(graph)
+                    ShellLink(Destination.DIAGNOSIS, LinkPaths.DIAG_EVENTS)
+                }
+                else -> null
             }
             val fault = Faults.describe(42)
             graph.log.add(EventLog.Kind.LINK, getString(R.string.core_log_connected), getString(R.string.core_log_mtu, 247))
@@ -223,6 +264,14 @@ class DemoActivity : Activity() {
         if (mode != "empty" && intent.getBooleanExtra("ridelog", false)) {
             runCatching { DemoLogs.write(this) }
         }
+        // A tab for any mode (--es dest), else the mode's own link. The shell brings the link's tab to the front and the
+        // tab opens what the path names; a bare tab name is the tab's own first page (tabRoot), so it only opens the tab.
+        val dest = intent.getStringExtra("dest")?.let { d -> Destination.entries.firstOrNull { it.name.equals(DEST_NAMES[d] ?: d, ignoreCase = true) } }
+        val opening = when {
+            dest != null && link?.destination != dest -> tabRoot(dest)
+            else -> link
+        }
+        if (opening != null) ShellLinks.post(opening)
         if (mode in COCKPIT_MODES) {
             CockpitRuntime.requestOpenOnLaunch()
             runCockpitScenario(graph, mode, intent.getIntExtra("at", 12_000).toLong(), intent.getIntExtra("stop", -1).toLong())
@@ -280,6 +329,7 @@ class DemoActivity : Activity() {
             armedAt,
             getString(R.string.guard_core_log_armed_native, String.format(resources.configuration.locales[0], "%.1f", 6.5)),
             alert = false,
+            kind = GuardEventKind.ARMED,
         )
         val watching = GuardState(
             phase = GuardPhase.WATCHING, bikeWatch = true, defence = 2, sirenImmediate = true,
@@ -292,14 +342,14 @@ class DemoActivity : Activity() {
         )
         return when (mode) {
             "guard_arming" -> watching.copy(phase = GuardPhase.ARMING, bikeWatch = false, defence = null, armedAtMillis = now, events = emptyList())
-            "guard_triggered" -> {
+            "guard_triggered", "guard_alarm_klang" -> {
                 val at = now - 25_000L
                 val alarm = GuardAlarm(at, GuardTrigger.WHEEL, SirenNote.YABA, 1, GuardTexts.alarm(GuardTrigger.WHEEL, SirenNote.YABA, 1))
                 watching.copy(
                     phase = GuardPhase.ALARM, defence = 3, lastAlarm = alarm, sirenCycles = 1,
                     events = listOf(
-                        GuardEvent(at + 700L, getString(R.string.guard_core_log_siren, "03"), alert = false),
-                        GuardEvent(at, alarm.text, alert = true),
+                        GuardEvent(at + 700L, getString(R.string.guard_core_log_siren, "03"), alert = false, kind = GuardEventKind.SIREN),
+                        GuardEvent(at, alarm.text, alert = true, kind = GuardEventKind.TRIGGER),
                         GuardEvent(at - 300L, value(Gatt.ERRORS, "00 00 00 00 00 00 01 00", "00 00 00 00 00 00 00 00", read), alert = false),
                         GuardEvent(at - 900L, value(Gatt.SPEED, "04 00", "00 00", pushed), alert = false),
                     ) + watching.events,
@@ -307,14 +357,23 @@ class DemoActivity : Activity() {
             }
             "guard_lost" -> watching.copy(
                 phase = GuardPhase.LOST, lostNotified = true, armedAtMillis = now - 2 * 3_600_000L,
+                lostSinceMillis = now - 41_000L,
                 events = listOf(
-                    GuardEvent(now - 41_000L, getString(R.string.guard_core_log_lost), alert = false),
+                    GuardEvent(now - 41_000L, getString(R.string.guard_core_log_lost), alert = false, kind = GuardEventKind.LOST),
+                    nativeLine.copy(atMillis = now - 2 * 3_600_000L),
+                ),
+            )
+            "guard_lost_long" -> watching.copy(
+                phase = GuardPhase.LOST, lostNotified = true, armedAtMillis = now - 2 * 3_600_000L,
+                lostSinceMillis = now - 6 * 60_000L,
+                events = listOf(
+                    GuardEvent(now - 6 * 60_000L, getString(R.string.guard_core_log_lost), alert = false, kind = GuardEventKind.LOST),
                     nativeLine.copy(atMillis = now - 2 * 3_600_000L),
                 ),
             )
             "guard_unconfirmed" -> watching.copy(
                 bikeWatch = false, defence = 1, armedAtMillis = now - 3 * 60_000L,
-                events = listOf(GuardEvent(now - 3 * 60_000L + 15_000L, getString(R.string.guard_core_log_armed_unconfirmed, "1"), alert = false)),
+                events = listOf(GuardEvent(now - 3 * 60_000L + 15_000L, getString(R.string.guard_core_log_armed_unconfirmed, "1"), alert = false, kind = GuardEventKind.ARMED_UNCONFIRMED)),
             )
             "guard_not_locked" -> {
                 val at = now - 40_000L
@@ -322,10 +381,10 @@ class DemoActivity : Activity() {
                 watching.copy(
                     bikeWatch = false, defence = 0, lastAlarm = alarm, issue = GuardIssue.NOT_LOCKED, issueValue = 0,
                     events = listOf(
-                        GuardEvent(at, alarm.text, alert = true),
-                        GuardEvent(at - 10L, getString(R.string.guard_core_log_held), alert = false),
-                        GuardEvent(at - 20L, getString(R.string.guard_core_log_back, "0", "0"), alert = false),
-                        GuardEvent(at - 25 * 60_000L, getString(R.string.guard_core_log_lost), alert = false),
+                        GuardEvent(at, alarm.text, alert = true, kind = GuardEventKind.TRIGGER),
+                        GuardEvent(at - 10L, getString(R.string.guard_core_log_held), alert = false, kind = GuardEventKind.ISSUE),
+                        GuardEvent(at - 20L, getString(R.string.guard_core_log_back, "0", "0"), alert = false, kind = GuardEventKind.BACK),
+                        GuardEvent(at - 25 * 60_000L, getString(R.string.guard_core_log_lost), alert = false, kind = GuardEventKind.LOST),
                     ) + watching.events,
                 )
             }
@@ -460,9 +519,38 @@ class DemoActivity : Activity() {
         }
     }
 
+    /**
+     * diag_events: what the Wache wrote into the event log while it watched (the raw value lines, TRACE in its history),
+     * so Diagnose › Ereignisse shows them with their values.
+     */
+    private fun seedGuardTrace(graph: AppGraph) {
+        val pushed = getString(R.string.guard_core_log_pushed)
+        val read = getString(R.string.guard_core_log_read)
+        fun value(ch: Gatt.Char, bytes: String, before: String, source: String) =
+            getString(R.string.guard_core_log_value, ch.label, ch.short, bytes, before, source)
+        graph.log.add(
+            EventLog.Kind.INFO,
+            getString(R.string.guard_core_log_armed_native, String.format(resources.configuration.locales[0], "%.1f", 6.5)),
+            null, EventLog.Code.GUARD,
+        )
+        graph.log.add(EventLog.Kind.STATE, value(Gatt.MODULE_MODE, "02", "01", pushed), null, EventLog.Code.GUARD)
+        graph.log.add(EventLog.Kind.STATE, value(Gatt.SUPPLY_OK, "01", "00", read), null, EventLog.Code.GUARD)
+        graph.log.add(EventLog.Kind.STATE, value(Gatt.SPEED, "04 00", "00 00", pushed), null, EventLog.Code.GUARD)
+        graph.log.add(EventLog.Kind.STATE, value(Gatt.ERRORS, "00 00 00 00 00 00 01 00", "00 00 00 00 00 00 00 00", read), null, EventLog.Code.GUARD)
+    }
+
     private companion object {
         val COCKPIT_MODES = setOf("cockpit", "cockpit_lost", "cockpit_stale", "shipping", "kicklock")
-        val GUARD_MODES = setOf("guard_armed", "guard_triggered", "guard_lost", "guard_unconfirmed", "guard_arming", "guard_not_locked")
+        val GUARD_MODES = setOf(
+            "guard_armed", "guard_triggered", "guard_lost", "guard_unconfirmed", "guard_arming", "guard_not_locked",
+            "guard_lost_long", "guard_alarm_klang",
+        )
+
+        /** --es dest takes the tabs' internal names in lower case, plus the German labels. */
+        val DEST_NAMES = mapOf(
+            "ride" to "RIDE", "fahren" to "RIDE", "sound" to "SOUND", "klang" to "SOUND",
+            "diagnosis" to "DIAGNOSIS", "diagnose" to "DIAGNOSIS", "bike" to "BIKE",
+        )
 
         /** Debug only: sets the controller's state without the disconnect that [BikeController.demo] does first. */
         @Suppress("UNCHECKED_CAST")

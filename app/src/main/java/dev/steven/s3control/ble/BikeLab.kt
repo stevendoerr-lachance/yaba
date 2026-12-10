@@ -73,21 +73,15 @@ data class LabState(
     val lampsRead: Boolean get() = lampStock != null || lampOverride != null
 }
 
-/**
- * The firmware verdicts for the three speed and odometer experiments, verified against the
- * decomp on this run. The UI shows the reason and builds no control for them.
- * (Kept as data so the Experimente screen can gate on it instead of hard-coding the outcome.)
+/*
+ * The firmware verdicts for the three speed and odometer experiments, verified against the decomp. The app builds no
+ * control for the ones that cannot work:
+ *  - 5531 odometer: bleware's 0x5530 switch has no case for char 1 (default return -1). Not writable over BLE.
+ *  - 5564 wheel size is writable (single 0/1 flag): built as Speed++, see [SpeedPlus]. YABA scales the speed back,
+ *    so its own readouts stay real while the bike's speedo reads low.
+ *  - Off-road region 3 was removed in 1.08.02; 1.9.3 caps the BLE level at 4 and the regions at 0 to 2, so neither
+ *    off-road nor level 5 can be reached.
  */
-object LabExperiments {
-    /** 5531 odometer: bleware's 0x5530 switch has no case for char 1 → default return -1. Not writable over BLE. */
-    const val ODOMETER_WRITABLE = false
-    /** 5564 wheel size is writable (single 0/1 flag): built as Speed++, see [SpeedPlus]. YABA scales the
-     *  speed back, so its own readouts stay real while the bike's speedo reads low. */
-    const val SPEEDPP_BUILT = true
-    /** Off-road region 3 removed in 1.08.02; 1.9.3 caps BLE level at 4 and regions at 0–2. */
-    const val OFFROAD_REACHABLE = false
-    const val LEVEL5_REACHABLE = false
-}
 
 /**
  * Pure protocol helpers for the lab features: payload builders, read-back decoders and the
@@ -112,12 +106,14 @@ object LabProtocol {
         s.isReady && !s.moving &&
             (s.buttons?.let { !it.horn && !it.boost && !it.powerButton } ?: true)
 
+    /** Only the debug demo (DemoActivity) uses this; the app's guards ask [isParked]. */
     fun isMovingOrButtonHeld(s: BikeState): Boolean =
         s.moving || s.buttons?.let { it.horn || it.boost || it.powerButton } == true
 
     /**
      * Single source of truth for why a sound upload (custom bell, clip slot, archive send, sound set)
-     * must wait right now; checked both in Compose and inside [BikeLab.uploadClip] / `AppViewModel.uploadBell`.
+     * must wait right now; checked in Compose (Tonwahl), by the send queue before every transfer
+     * (`AppSoundQueueOps.block`) and inside [BikeLab.uploadClip].
      */
     fun soundSendBlock(
         state: BikeState,
@@ -391,7 +387,8 @@ object LabProtocol {
  * bike through the one authenticated session [BikeController] exposes; every read/write is serialised
  * with the core traffic by the session lock, and lab actions are serialised with each other here.
  *
- * It never writes the wheel size (5564) or odometer (5531): see [LabExperiments].
+ * It never writes the wheel size (5564, that is [SpeedPlus]) or the odometer (5531, not writable over BLE): see the
+ * firmware verdicts above [SoundSendBlock].
  */
 class BikeLab(
     private val controller: BikeController,

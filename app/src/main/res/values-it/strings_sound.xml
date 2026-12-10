@@ -8,49 +8,25 @@
     <!-- Bell tone -->
     <string name="sound_bell_title">Suono del campanello</string>
     <string name="sound_bell_hint">Il suono che riproduce il pulsante del campanello.</string>
-    <string name="sound_listen">Ascolta</string>
     <string name="sound_bell_switching">Passaggio a %1$s…</string>
     <string name="sound_bell_unknown">La bici non ha ancora comunicato il suono del suo campanello.</string>
     <string name="sound_bell_plays">Riproduce %1$s sulla bici.</string>
-    <string name="sound_tone_custom">Il tuo suono</string>
     <string name="sound_tone_custom_option">Oppure il tuo suono</string>
     <string name="sound_tile_busy">Cambio in corso</string>
 
     <!-- Custom bell tone -->
-    <plurals name="sound_custom_intro">
-        <item quantity="one">Il suono sostituisce “Sirena da nebbia” e può durare fino a %1$d\u00A0secondo. L’invio richiede circa un minuto.</item>
-        <item quantity="many">Il suono sostituisce “Sirena da nebbia” e può durare fino a %1$d\u00A0secondi. L’invio richiede circa un minuto.</item>
-        <item quantity="other">Il suono sostituisce “Sirena da nebbia” e può durare fino a %1$d\u00A0secondi. L’invio richiede circa un minuto.</item>
-    </plurals>
-    <string name="sound_custom_sending_named">Invio di %1$s</string>
     <string name="sound_custom_keep_close" formatted="false">Tieni il telefono vicino alla bici, per favore, finché il trasferimento non raggiunge il 100%.</string>
-    <string name="sound_custom_pick">Scegli un tuo file</string>
     <string name="sound_custom_converting">Conversione…</string>
-    <string name="sound_custom_done">Suono del campanello trasferito. La bici lo riproduce da ora, anche quando YABA non è in esecuzione. Premi il pulsante del campanello sul manubrio per provarlo, per favore.</string>
-    <string name="sound_custom_sound_name">Suono personalizzato</string>
-    <string name="sound_custom_waveform">Forma d’onda di %1$s</string>
-    <string name="sound_custom_trimmed">Tagliato a %1$d\u00A0s</string>
-    <string name="sound_fact_length">Durata</string>
-    <string name="sound_fact_sample_rate">Frequenza di campionamento</string>
-    <string name="sound_fact_size">Dimensione</string>
     <string name="sound_value_seconds">%1$s\u00A0s</string>
     <string name="sound_value_khz">%1$s\u00A0kHz</string>
     <string name="sound_value_kb">%1$d\u00A0kB</string>
-    <string name="sound_custom_send">Invia alla bici</string>
     <string name="sound_custom_connect_first">Connetti prima il telefono alla bici, per favore.</string>
-    <string name="sound_custom_other_file">Scegli un altro file</string>
     <string name="sound_audio_file">File audio</string>
 
     <!-- Soundboard -->
-    <string name="sound_board_title">Tutti i suoni della bici</string>
     <string name="sound_board_quiet">Durante il trasferimento la bici resta in silenzio.</string>
     <string name="sound_board_hint">Un tocco riproduce il suono sulla bici.</string>
     <string name="sound_board_alarm_warning">Molto forte. Non provarlo vicino ad altre persone, per favore.</string>
-
-    <!-- Upload meter (TalkBack + figure) -->
-    <string name="sound_upload_done_state">Trasferimento completato</string>
-    <string name="sound_upload_progress_state">Trasferimento al %1$d percento</string>
-    <string name="sound_upload_percent">%1$d%%</string>
 
     <!-- Connect notice -->
     <string name="sound_connect_ble_denied">Bluetooth non consentito</string>
@@ -116,14 +92,277 @@
         <item quantity="many">%1$d\u00A0settimane</item>
         <item quantity="other">%1$d\u00A0settimane</item>
     </plurals>
-    <string name="sound_custom_row_none">Sostituisce “%1$s”</string>
     <string name="sound_tone_custom_record">Il tuo suono al posto di %1$s</string>
-    <string name="sound_custom_failed_at">Il trasferimento si è interrotto al %1$d%%. Il suono “%2$s” resta muto finché un file non arriva per intero.</string>
     <string name="sound_custom_failed_before">Il trasferimento non è partito. “%1$s” mantiene il suono precedente.</string>
     <string name="sound_custom_resend">Invia di nuovo</string>
     <string name="sound_send_standstill">L’invio parte a bici ferma. Durante il trasferimento YABA non legge valori per circa un minuto.</string>
     <string name="sound_custom_wait_transfer">L’invio attende la fine del trasferimento in corso.</string>
-    <string name="sound_custom_sending_percent">Invio di “%1$s”, %2$d%%</string>
-    <string name="sound_lab_title">Laboratorio suoni</string>
     <string name="sound_custom_replace_cd">Scegli il tuo suono al posto di “%1$s”</string>
+    <!-- klang 1.2 (generated block, UX 1.2 section 6): begin -->
+    <string name="klang_rail_bell">Campanello</string>
+    <string name="klang_rail_tones">Suoni</string>
+    <string name="klang_rail_sets">Set sonori</string>
+    <string name="klang_rail_archive">Archivio</string>
+    <string name="klang_matrix_new">NUOVO</string>
+    <string name="klang_place_bell">Suono campanello proprio</string>
+    <string name="klang_rohr_cd_idle">Suono campanello: %1$s</string>
+    <string name="klang_rohr_cd_preview">Suona sul telefono: %1$s</string>
+    <string name="klang_rohr_cd_set">Set “%1$s”, suona %2$s</string>
+    <string name="klang_rohr_cd_recording">Registra %1$s</string>
+    <string name="klang_rohr_cd_queue">Trasferimento %1$d di %2$d, %3$s, %4$d per cento</string>
+    <string name="klang_rohr_cd_done">Tutti i suoni sono sulla bici</string>
+    <string name="klang_rohr_cd_failed">Il trasferimento %1$d di %2$d non è arrivato</string>
+    <string name="klang_pane_queue">Trasferimento %1$d di %2$d: %3$s, %4$d\u00A0%%</string>
+    <string name="klang_moment_bell">Suona quando è scelta “Sirena da nebbia” e premi il pulsante del campanello. Al massimo 12\u00A0secondi.</string>
+    <string name="klang_moment_lock">Suona quando la bici si blocca.</string>
+    <string name="klang_moment_unlock">Suona quando la bici si sblocca.</string>
+    <string name="klang_moment_startup">Suona quando la bici si accende.</string>
+    <string name="klang_moment_shutdown">Suona quando la bici si spegne.</string>
+    <string name="klang_moment_charging">Suona quando la bici inizia a caricarsi.</string>
+    <string name="klang_now_factory_dump">Suono di fabbrica, salvato dal dump flash</string>
+    <string name="klang_now_factory_pack">Suono di fabbrica, salvato come originale S3</string>
+    <string name="klang_now_factory_recorded">Suono di fabbrica, salvato come registrazione del %1$s</string>
+    <string name="klang_now_factory_none">Suono di fabbrica, non salvato</string>
+    <string name="klang_now_missing">Suono di YABA, non più nell’archivio</string>
+    <string name="klang_now_silent">Probabilmente muto</string>
+    <string name="klang_now_label">Ora: %1$s</string>
+    <string name="klang_step_waiting">In attesa</string>
+    <string name="klang_step_recording">Registra …</string>
+    <string name="klang_step_sending">Invio, %1$d\u00A0%%</string>
+    <string name="klang_status_secured">salvato</string>
+    <string name="klang_status_unsecured">non salvato</string>
+    <string name="klang_status_gone">non più presente</string>
+    <string name="klang_place_cd">%1$s: %2$s. Suono di fabbrica %3$s.</string>
+    <string name="klang_play_on_bike_cd">Riproduci %1$s sulla bici</string>
+    <string name="klang_play_bike_blocked">La riproduzione sulla bici funziona solo connessa e ferma.</string>
+    <string name="klang_bell_silent_title">“%1$s” non è arrivato del tutto</string>
+    <string name="klang_bell_silent_text">Il suono campanello proprio è probabilmente muto.</string>
+    <string name="klang_bell_silent_fallback">Fino al prossimo trasferimento completo il pulsante del campanello suona %1$s.</string>
+    <string name="klang_bell_silent_resend">Invia di nuovo “%1$s”</string>
+    <string name="klang_bell_silent_other">Scegli un altro suono</string>
+    <string name="klang_tones_status_factory">Sulla bici: solo suoni di fabbrica.</string>
+    <string name="klang_tones_status_set">Sulla bici: set “%1$s”, %2$d suoni su %3$d.</string>
+    <string name="klang_tones_status_mixed">Sulla bici: %1$s e %2$s.</string>
+    <string name="klang_tones_status_silent">Un suono sulla bici è probabilmente muto.</string>
+    <string name="klang_s6_all">Passa tutto a S6</string>
+    <string name="klang_tones_title">Suoni sostituibili</string>
+    <string name="klang_entry_secure">Salva i suoni di fabbrica</string>
+    <string name="klang_entry_secure_all">tutti salvati</string>
+    <string name="klang_entry_all">Riproduci tutti i suoni</string>
+    <string name="klang_entry_all_summary">Anche il volume</string>
+    <string name="klang_all_title">Riproduci tutti i suoni</string>
+    <string name="klang_all_mode_play">Riproduci</string>
+    <string name="klang_all_mode_volume">Volume</string>
+    <string name="klang_pad_yaba_cd">contiene un suono di YABA</string>
+    <string name="klang_pick_on_phone">Sul telefono</string>
+    <string name="klang_pick_on_bike">Sulla bici</string>
+    <string name="klang_pick_no_copy">Nessuna copia su questo telefono</string>
+    <string name="klang_pick_bike_blocked">Solo connessa e ferma</string>
+    <string name="klang_pick_unsecured">YABA non ha una copia del suono di fabbrica.</string>
+    <string name="klang_pick_record_now">Registra ora</string>
+    <string name="klang_pick_caption">Un tocco sceglie il suono e lo riproduce sul telefono.</string>
+    <string name="klang_group_suggest">Suggerimenti</string>
+    <string name="klang_group_s6">Suoni S6</string>
+    <string name="klang_group_s6_hint">Dal VanMoof S6, convertiti per l’S3.</string>
+    <string name="klang_group_yaba">Da YABA</string>
+    <string name="klang_group_yaba_hint">Creati da YABA stessa, liberi da usare (CC0).</string>
+    <string name="klang_group_archive">Dall’archivio</string>
+    <string name="klang_group_archive_hint">Ciò che YABA ha inviato, registrato o importato.</string>
+    <string name="klang_group_file">File proprio</string>
+    <string name="klang_group_file_hint">File audio o VM_SOUND da questo telefono. YABA lo converte per la bici.</string>
+    <string name="klang_file_choose">Scegli file</string>
+    <string name="klang_tag_s6">S6</string>
+    <string name="klang_tag_s3">Originale S3</string>
+    <string name="klang_tag_yaba">YABA</string>
+    <string name="klang_tag_recorded">Registrazione</string>
+    <string name="klang_tag_dump">Dump flash</string>
+    <string name="klang_tag_sent">Inviato</string>
+    <string name="klang_tag_imported">Importato</string>
+    <string name="klang_tag_file">File</string>
+    <string name="klang_unfit_long">Troppo lungo per questo posto: al massimo 12\u00A0secondi.</string>
+    <string name="klang_unfit_big">Troppo grande per questo posto: al massimo 508\u00A0kB.</string>
+    <string name="klang_cand_selected">scelto</string>
+    <string name="klang_send_hint">Tocca un suono. Suona sul telefono e poi è scelto.</string>
+    <string name="klang_send_new">Nuovo: “%1$s”, %2$s</string>
+    <string name="klang_send_facts">%1$s, %2$s, %3$s</string>
+    <string name="klang_send">Invia alla bici</string>
+    <string name="klang_send_same">Già sulla bici</string>
+    <string name="klang_send_recording">Registra “%1$s” … Resta in silenzio un momento, per favore.</string>
+    <string name="klang_send_sending">Invio, %1$d\u00A0%%</string>
+    <string name="klang_send_close_note">Chiudere non interrompe il trasferimento.</string>
+    <string name="klang_send_listen">Ascolta sulla bici</string>
+    <string name="klang_send_failed_at">Il trasferimento si è interrotto al %1$d\u00A0%%. “%2$s” è probabilmente muto finché un suono non arriva per intero.</string>
+    <string name="klang_safe_copy">Il suono di fabbrica resta come copia nell’archivio.</string>
+    <string name="klang_safe_yaba">“%1$s” resta nell’archivio.</string>
+    <string name="klang_done_bell">“%1$s” ora sostituisce “Sirena da nebbia” e il pulsante del campanello lo suona. Premi il campanello per provare.</string>
+    <string name="klang_done_lock">“%1$s” ora è il suono di blocco. Lo senti al prossimo blocco.</string>
+    <string name="klang_done_unlock">“%1$s” ora è il suono di sblocco. Lo senti al prossimo sblocco.</string>
+    <string name="klang_done_startup">“%1$s” ora è il suono di avvio. Lo senti alla prossima accensione.</string>
+    <string name="klang_done_shutdown">“%1$s” ora è il suono di spegnimento. Lo senti al prossimo spegnimento.</string>
+    <string name="klang_done_charging">“%1$s” ora è il suono di ricarica. Lo senti appena il caricatore è collegato.</string>
+    <string name="klang_over_title">Sostituisci il suono di fabbrica</string>
+    <string name="klang_over_body_none">La bici non cede il suono di fabbrica “%1$s” via Bluetooth e YABA non ne ha una copia. Registralo prima, così resta nell’archivio.</string>
+    <string name="klang_over_record">Prima registra, poi invia</string>
+    <string name="klang_over_without">Sostituisci senza copia</string>
+    <string name="klang_over_back">Torna alla scelta</string>
+    <string name="klang_over_cannot_record">La registrazione funziona solo con la bici connessa e ferma.</string>
+    <string name="klang_over_body_recorded">YABA ha il suono di fabbrica come registrazione del %1$s. Una registrazione gli si avvicina, ma non è lo stesso file.</string>
+    <string name="klang_over_listen">Ascolta la registrazione sul telefono</string>
+    <string name="klang_over_replace">Sostituisci e invia</string>
+    <string name="klang_record_blocked">La registrazione funziona solo connessa e ferma.</string>
+    <string name="klang_record_silent">La registrazione è rimasta muta. Per favore, avvicina il telefono al manubrio.</string>
+    <string name="klang_record_muted">Questo suono è muto sulla bici. Alzalo in “Riproduci tutti i suoni”, poi YABA può registrarlo.</string>
+    <string name="klang_sets_intro">Un set sonoro sostituisce più suoni della bici in una volta.</string>
+    <string name="klang_sets_keeps">resta</string>
+    <string name="klang_sets_listen_all">Ascolta tutti</string>
+    <string name="klang_sets_playing">Suona sul telefono: %1$s</string>
+    <string name="klang_set_badge_all">Sulla bici</string>
+    <string name="klang_set_badge_part">Sulla bici: %1$d di %2$d</string>
+    <string name="klang_plan_now">Ora</string>
+    <string name="klang_plan_new">Nuovo</string>
+    <string name="klang_plan_keeps">“%1$s”, resta nell’archivio</string>
+    <string name="klang_plan_same">Già sulla bici, viene saltato.</string>
+    <string name="klang_plan_listen_all">Ascolta tutti</string>
+    <string name="klang_plan_warn_one">YABA non ha una copia del suono di fabbrica “%1$s”. Dopo l’invio non si potrà più recuperare.</string>
+    <string name="klang_plan_warn_many">YABA non ha una copia di %1$d suoni di fabbrica: %2$s. Dopo l’invio non si potranno più recuperare.</string>
+    <string name="klang_plan_and">e</string>
+    <string name="klang_plan_record_caption">La bici suona ogni suono una volta, il telefono lo registra col microfono.</string>
+    <string name="klang_plan_without">Invia senza copia</string>
+    <string name="klang_plan_stay">Per favore, resta col telefono vicino alla bici.</string>
+    <string name="klang_plan_step_waiting">in attesa</string>
+    <string name="klang_plan_step_recording">registra</string>
+    <string name="klang_plan_step_sending">invio %1$d\u00A0%%</string>
+    <string name="klang_plan_step_done">fatto</string>
+    <string name="klang_plan_step_skipped">saltato</string>
+    <string name="klang_plan_step_failed">non arrivato</string>
+    <string name="klang_plan_step_silent">probabilmente muto</string>
+    <string name="klang_plan_done_bell">Premi il campanello per provare.</string>
+    <string name="klang_plan_listen_bike">Ascolta tutti sulla bici</string>
+    <string name="klang_plan_resume">Invia il resto</string>
+    <string name="klang_plan_later">Più tardi</string>
+    <string name="klang_plan_set_title">Invia il set “%1$s”</string>
+    <string name="klang_plan_set_lead">YABA sostituisce il suono campanello proprio e quattro suoni della tua bici con “%1$s”. Il suono di ricarica resta.</string>
+    <string name="klang_plan_factory_title">Ripristina i suoni di fabbrica</string>
+    <string name="klang_plan_factory_lead">YABA riporta nella bici i suoni di fabbrica dalle tue copie e dagli originali S3.</string>
+    <string name="klang_plan_secure_title">Salva i suoni di fabbrica</string>
+    <string name="klang_plan_secure_lead">La bici suona ogni suono una volta e YABA lo registra col microfono. Per favore, metti il telefono vicino al manubrio.</string>
+    <string name="klang_plan_src_recorded">Dalla tua registrazione del %1$s, non identica al bit</string>
+    <string name="klang_plan_src_dump">Dal dump flash</string>
+    <string name="klang_plan_src_pack">Dall’originale S3 nel pacchetto</string>
+    <string name="klang_plan_src_none">Nessuna copia disponibile. Il suono resta com’è.</string>
+    <string name="klang_plan_already_factory">Già il suono di fabbrica</string>
+    <string name="klang_plan_secure_overwritten">Già sostituito. Il suono di fabbrica non si può più registrare.</string>
+    <string name="klang_plan_secure_more">Registra anche gli altri suoni quotidiani (%1$d)</string>
+    <string name="klang_plan_secure_more_hint">YABA non riproduce mai i suoni di allarme e Find My.</string>
+    <string name="klang_plan_play_now_phone_cd">Riproduci il suono attuale sul telefono</string>
+    <string name="klang_plan_play_now_bike_cd">Riproduci il suono attuale sulla bici</string>
+    <string name="klang_plan_play_new_cd">Riproduci il nuovo suono sul telefono</string>
+    <string name="klang_archive_backup">Salva e importa</string>
+    <string name="klang_archive_group_bike">Sulla bici</string>
+    <string name="klang_archive_group_recorded">Registrazioni</string>
+    <string name="klang_archive_group_sent">Inviati</string>
+    <string name="klang_archive_group_unsent">Non arrivati</string>
+    <string name="klang_archive_group_imported">Importati</string>
+    <string name="klang_origin_recorded">Registrazione microfono</string>
+    <string name="klang_origin_dump">Dump flash</string>
+    <string name="klang_origin_sent">Inviato a “%1$s”</string>
+    <string name="klang_origin_unsent">Non arrivato</string>
+    <string name="klang_origin_imported">Importato</string>
+    <string name="klang_origin_s6">VanMoof\u00A0S6</string>
+    <string name="klang_origin_yaba">Creato da YABA</string>
+    <string name="klang_row_caption">%1$s, %2$s</string>
+    <string name="klang_archive_to_place">Invia a un posto</string>
+    <string name="klang_archive_share">Condividi</string>
+    <string name="klang_archive_delete">Elimina</string>
+    <string name="klang_delete_title">Elimina suono</string>
+    <string name="klang_delete_text">“%1$s” scompare dall’archivio su questo telefono. Sulla bici resta finché non lo sostituisci.</string>
+    <string name="klang_delete_only_copy" formatted="false">È l’unica copia del suono di fabbrica “%2$s”. Senza di essa non si potrà più recuperare.</string>
+    <string name="klang_delete_confirm">Elimina</string>
+    <string name="klang_delete_cancel">Annulla</string>
+    <string name="klang_picker_title">Invia a un posto</string>
+    <string name="klang_picker_bell_long">Troppo lungo per il suono campanello proprio: %1$s\u00A0secondi, al massimo 12.</string>
+    <string name="klang_archive_s6_entry">Suoni S6</string>
+    <plurals name="klang_tones_own">
+        <item quantity="one">%1$d suono proprio</item>
+        <item quantity="other">%1$d suoni propri</item>
+    </plurals>
+    <plurals name="klang_tones_factory_n">
+        <item quantity="one">%1$d suono di fabbrica</item>
+        <item quantity="other">%1$d suoni di fabbrica</item>
+    </plurals>
+    <plurals name="klang_entry_secure_summary">
+        <item quantity="one">%1$d senza copia</item>
+        <item quantity="other">%1$d senza copia</item>
+    </plurals>
+    <plurals name="klang_over_caption">
+        <item quantity="one">Per favore, metti il telefono vicino al manubrio. La bici suona il suono una volta, YABA registra per circa %1$d\u00A0secondo.</item>
+        <item quantity="other">Per favore, metti il telefono vicino al manubrio. La bici suona il suono una volta, YABA registra per circa %1$d\u00A0secondi.</item>
+    </plurals>
+    <plurals name="klang_plan_send">
+        <item quantity="one">Invia %1$d suono</item>
+        <item quantity="other">Invia %1$d suoni</item>
+    </plurals>
+    <plurals name="klang_plan_time">
+        <item quantity="one">Richiede probabilmente %1$d\u00A0minuto. Per favore, resta col telefono vicino alla bici.</item>
+        <item quantity="other">Richiede probabilmente %1$d\u00A0minuti. Per favore, resta col telefono vicino alla bici.</item>
+    </plurals>
+    <plurals name="klang_plan_done">
+        <item quantity="one">Il suono è sulla bici.</item>
+        <item quantity="other">Tutti i %1$d suoni sono sulla bici.</item>
+    </plurals>
+    <plurals name="klang_archive_summary">
+        <item quantity="one">%1$d suono su questo telefono, %2$s</item>
+        <item quantity="other">%1$d suoni su questo telefono, %2$s</item>
+    </plurals>
+    <plurals name="klang_archive_s6_summary">
+        <item quantity="one">%1$d suono</item>
+        <item quantity="other">%1$d suoni</item>
+    </plurals>
+    <plurals name="klang_s6_lead">
+        <item quantity="one">%1$d suono dal VanMoof S6, convertito per l’S3.</item>
+        <item quantity="other">%1$d suoni dal VanMoof S6, convertiti per l’S3.</item>
+    </plurals>
+    <plurals name="klang_plan_s6_lead">
+        <item quantity="one">YABA sostituisce %d suono della tua bici con il suo corrispettivo del VanMoof S6.</item>
+        <item quantity="other">YABA sostituisce %d suoni della tua bici con i loro corrispettivi del VanMoof S6.</item>
+    </plurals>
+    <plurals name="klang_s6_lead_originals">
+        <item quantity="one">In più %1$d suono originale dell’S3.</item>
+        <item quantity="other">In più %1$d suoni originali dell’S3.</item>
+    </plurals>
+    <string name="klang_s6_lead_tap">Un tocco riproduce il suono sul telefono.</string>
+    <string name="klang_plan_failed_head">Il suono %1$d di %2$d non è arrivato: %3$s.</string>
+    <string name="klang_plan_failed_none">Nessun suono è ancora sulla bici.</string>
+    <plurals name="klang_plan_failed_arrived">
+        <item quantity="one">Il primo è sulla bici.</item>
+        <item quantity="other">I primi %1$d sono sulla bici.</item>
+    </plurals>
+    <string name="klang_plan_failed_keeps">“%1$s” mantiene il suono precedente.</string>
+    <string name="klang_plan_failed_silent">“%1$s” è probabilmente muto.</string>
+    <string name="klang_fail_link">La connessione si è interrotta. Avvicinati alla bici e riprova.</string>
+    <plurals name="klang_plan_warn_bar">
+        <item quantity="one">%1$d suono di fabbrica senza copia</item>
+        <item quantity="other">%1$d suoni di fabbrica senza copia</item>
+    </plurals>
+    <string name="klang_plan_now_factory_none">Suono di fabbrica, senza copia</string>
+    <string name="klang_plan_now_factory_secured">Suono di fabbrica, salvato</string>
+    <string name="klang_now_yaba_secured">“%1$s”, dal %2$s. Suono di fabbrica salvato</string>
+    <string name="klang_now_yaba_gone">“%1$s”, dal %2$s. Suono di fabbrica non più presente</string>
+    <string name="klang_safe_pack">Il suono di fabbrica resta disponibile in YABA come originale dell’S3.</string>
+    <string name="klang_play_bike_hint">riproduce il suono sulla bici.</string>
+    <string name="klang_counts_label">Suoni di fabbrica</string>
+    <plurals name="klang_count_secured">
+        <item quantity="one">%1$d salvato</item>
+        <item quantity="other">%1$d salvati</item>
+    </plurals>
+    <plurals name="klang_count_unsecured">
+        <item quantity="one">%1$d non salvato</item>
+        <item quantity="other">%1$d non salvati</item>
+    </plurals>
+    <plurals name="klang_count_gone">
+        <item quantity="one">%1$d non più presente</item>
+        <item quantity="other">%1$d non più presenti</item>
+    </plurals>
+    <string name="klang_over_new">Nuovo: “%1$s”</string>
+    <string name="klang_plan_listen_all_short">Tutti</string>
 </resources>

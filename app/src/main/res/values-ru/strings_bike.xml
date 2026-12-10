@@ -6,8 +6,6 @@
     <string name="bike_add_bike">Добавить велосипед</string>
     <string name="bike_delete">Удалить</string>
     <string name="bike_keep">Оставить</string>
-    <string name="bike_cancel">Отмена</string>
-    <string name="bike_share">Поделиться</string>
     <string name="bike_yes">Да</string>
     <string name="bike_no">Нет</string>
     <string name="bike_value_percent">%1$d\u00A0%%</string>
@@ -46,15 +44,12 @@
     <string name="bike_manage_bikes">Управление велосипедами</string>
     <string name="bike_no_bike_text">Добавь свой S3, и здесь появятся пробег, заряд батареи и прошивка.</string>
     <string name="bike_fact_distance">Пробег</string>
-    <string name="bike_fact_battery">Батарея</string>
-    <string name="bike_fact_battery_charging">Батарея заряжается</string>
     <string name="bike_fact_firmware">Прошивка</string>
     <string name="bike_fact_frame">Номер рамы</string>
     <string name="bike_fact_mac">MAC</string>
     <string name="bike_fact_model">Модель</string>
 
     <!-- Bike screen: connection -->
-    <string name="bike_connection_title">Подключение</string>
     <string name="bike_connection_wake">Разбудить</string>
     <string name="bike_connection_waking">Пробуждение…</string>
     <string name="bike_connection_refresh">Обновить значения</string>
@@ -91,8 +86,6 @@
     <string name="bike_code_field_hint">Цифры от 1 до 9</string>
     <string name="bike_code_set">Задать код</string>
     <string name="bike_code_setting">Установка кода…</string>
-    <string name="bike_code_set_done">Резервный код задан. Пожалуйста, сразу проверь его на велосипеде.</string>
-    <string name="bike_code_clear">Удалить код</string>
     <string name="bike_code_clearing">Удаление…</string>
     <string name="bike_code_clear_done">Резервный код удалён. Сигнализация теперь выключена.</string>
     <string name="bike_code_clear_title">Удалить резервный код?</string>
@@ -120,22 +113,15 @@
     <string name="bike_exp_setting">Установка…</string>
 
     <!-- Bike screen: about -->
-    <string name="bike_about_title">О приложении</string>
-    <!-- matrix: ASCII A-Z 0-9 only, max 7 chars -->
-    <string name="bike_about_matrix">YABA</string>
-    <string name="bike_about_name">YABA</string>
     <string name="bike_about_version">Yet Another Bike App, версия\u00A0%1$s</string>
-    <string name="bike_about_slogan">Едет дальше. Что бы ни случилось.</string>
     <string name="bike_about_disclaimer">Для VanMoof S3, X3, S2 и X2. Не аффилировано с VanMoof и не является официальным приложением VanMoof.</string>
     <string name="bike_about_credits">YABA опирается на открытую работу mooovy (mjarkk), VanMoofKit (SvenTiigi) и pymoof (quantsini), а также на декомпиляцию прошивки S3, выполненную Knight1. Большое спасибо за это. Спасибо и всем, кто придумал и построил S3.</string>
 
     <!-- Diagnose screen -->
     <string name="bike_diag_title">Диагностика</string>
-    <string name="bike_diag_intro">YABA записывает то, что сообщает велосипед. Если велосипед выключится в пути, записи останутся здесь.</string>
 
     <!-- Diagnose: live check -->
     <string name="bike_live_title">Проверка на стоянке</string>
-    <string name="bike_live_connect_reason">Эти значения поступают прямо с велосипеда. Как только ты подключишься, список заполнится.</string>
     <string name="bike_live_status">Рабочее состояние велосипеда</string>
     <string name="bike_live_status_shipping_hint">Велосипед переходит в транспортный режим. Чтобы разбудить его, подключи зарядное устройство или коротко нажми кнопку под верхней трубой рамы.</string>
     <plurals name="bike_live_shipping_count">
@@ -153,7 +139,6 @@
     </plurals>
     <string name="bike_live_kicklock_switch">Выключатель Kick Lock</string>
     <string name="bike_live_kicklock_reports_locked">Сообщает «заблокирован»</string>
-    <string name="bike_live_kicklock_normal">Норма</string>
     <string name="bike_live_kicklock_switch_hint">Если во время езды замок сообщает «заблокирован», причина, вероятно, в выключателе Kick Lock или его кабеле.</string>
     <plurals name="bike_live_kicklock_riding">
         <item quantity="one">Во время езды: %1$d раз</item>
@@ -165,16 +150,12 @@
     <string name="bike_live_kicklock_coil_missing">Не обнаружена (42)</string>
     <string name="bike_live_kicklock_coil_ok">Обнаружена</string>
     <string name="bike_live_kicklock_coil_hint">Ошибка\u00A042: линия обратной связи катушки разомкнута. Если одновременно пропадает определение батареи, велосипед, вероятно, перейдёт в транспортный режим.</string>
-    <string name="bike_live_wheel">Колесо вращается</string>
-    <string name="bike_live_lock">Замок</string>
-    <string name="bike_live_charger">Зарядное устройство</string>
     <string name="bike_live_buttons">Нажатые кнопки</string>
     <string name="bike_live_button_bell">Звонок</string>
     <string name="bike_live_button_boost">Boost</string>
     <string name="bike_live_button_power">Питание/перезапуск</string>
     <string name="bike_live_buttons_none">Нет</string>
     <string name="bike_live_buttons_hint">Если индикация остаётся без нажатия пальцем, кнопка залипла (ошибка\u00A040 или 41). Нажатие кнопки питания/перезапуска во время езды перезапускает велосипед.</string>
-    <string name="bike_live_connected_for">Время подключения</string>
     <string name="bike_live_reconnects">Переподключения</string>
     <string name="bike_live_reconnects_hint">Сколько раз подключение прерывалось и восстанавливалось.</string>
 
@@ -187,7 +168,6 @@
         <item quantity="other">%1$d активной</item>
     </plurals>
     <string name="bike_faults_offline">YABA читает активные ошибки прямо с велосипеда. Как только велосипед подключён, они показываются здесь.</string>
-    <string name="bike_faults_none">Активных ошибок нет.</string>
     <string name="bike_fault_spoken">Ошибка\u00A0%1$d: %2$s. %3$s</string>
     <string name="bike_lookup_title">Найти код</string>
     <string name="bike_lookup_hint">Введи число, которое велосипед показывает на дисплее, например 42.</string>
@@ -208,10 +188,8 @@
     <string name="bike_logger_start_failed">Не удалось начать запись поездок: %1$s</string>
     <string name="bike_logger_battery_settings">Открыть оптимизацию батареи</string>
     <string name="bike_logger_coloros_path">В ColorOS открой «Настройки», «Аккумулятор», «Расход заряда приложениями» и «YABA», затем разреши работу в фоне.</string>
-    <string name="bike_logger_unrestricted">Оптимизация батареи для YABA выключена, поэтому запись поездок продолжается в фоне.</string>
     <string name="bike_logger_recordings">Записи</string>
     <string name="bike_logger_empty">Ни одной поездки пока не записано. Пожалуйста, запусти запись поездок перед следующей поездкой.</string>
-    <string name="bike_logger_share_title">Поделиться записью поездки</string>
     <string name="bike_logger_delete_title">Удалить запись?</string>
     <string name="bike_logger_delete_text">Поездка от %1$s будет удалена.</string>
     <string name="bike_logger_running_since">Идёт с %1$s</string>
@@ -225,7 +203,6 @@
     <!-- Diagnose: events -->
     <string name="bike_events_title">События</string>
     <string name="bike_events_all">Все</string>
-    <string name="bike_events_incidents">Сбои</string>
     <plurals name="bike_events_incidents_count">
         <item quantity="one">%1$d сбой</item>
         <item quantity="few">%1$d сбоя</item>
@@ -254,17 +231,6 @@
         <item quantity="other">строки</item>
     </plurals>
     <string name="bike_log_read_at">Прочитан в %1$s.</string>
-    <plurals name="bike_log_tail">
-        <item quantity="one">Последняя %1$d строка:</item>
-        <item quantity="few">Последние %1$d строки:</item>
-        <item quantity="many">Последние %1$d строк:</item>
-        <item quantity="other">Последние %1$d строки:</item>
-    </plurals>
-    <string name="bike_log_all">Весь журнал:</string>
-    <string name="bike_log_share">Поделиться журналом</string>
-    <string name="bike_log_share_failed">Не удалось записать файл. Возможно, память заполнена.</string>
-    <string name="bike_log_share_subject">Журнал велосипеда S3 %1$s</string>
-    <string name="bike_log_share_title">Поделиться журналом велосипеда</string>
 
     <!-- Diagnose: raw data -->
     <string name="bike_raw_title">Сырые данные</string>
@@ -324,4 +290,38 @@
         <item quantity="many">%1$d характеристик без значения</item>
         <item quantity="other">%1$d характеристики без значения</item>
     </plurals>
+    <!-- the stage (ui/components/BikeStage3D.kt) -->
+    <string name="bike_stage_hint">Потяни в сторону, чтобы повернуть. Двойное касание разбирает велосипед.</string>
+    <string name="bike_stage_explode">Разнесённый вид</string>
+    <string name="bike_stage_assemble">Собрать</string>
+    <string name="bike_stage_cd">3D-вид «%1$s»: %2$s</string>
+    <string name="bike_stage_turn_left">Повернуть влево</string>
+    <string name="bike_stage_turn_right">Повернуть вправо</string>
+    <string name="bike_stage_part_bell">Кнопка звонка</string>
+    <string name="bike_stage_part_display">Дисплей</string>
+    <string name="bike_stage_part_battery">Батарея</string>
+    <string name="bike_stage_part_motor">Мотор</string>
+    <string name="bike_stage_part_kick_lock">Kick Lock</string>
+    <string name="bike_stage_part_light_front">Передний свет</string>
+    <string name="bike_stage_part_light_rear">Задний фонарь</string>
+    <string name="bike_stage_part_wheel">Колесо</string>
+    <string name="bike_stage_part_shifter">Переключение</string>
+    <string name="bike_stage_callout_battery">Батарея %1$d\u00A0%%</string>
+    <string name="bike_stage_callout_locked">Kick Lock: заблокирован</string>
+    <string name="bike_stage_callout_unlocked">Kick Lock: разблокирован</string>
+    <string name="bike_stage_callout_fault">Ошибка\u00A0%1$d</string>
+    <string name="bike_stage_callout_light">Свет: %1$s</string>
+    <string name="bike_stage_callout_motor">Мотор: уровень\u00A0%1$d</string>
+    <string name="bike_stage_callout_shift">Переключение: %1$s</string>
+    <string name="bike_stage_callout_wheel">Колесо: %1$s″</string>
+    <string name="bike_stage_callout_bell">Кнопка звонка: %1$s</string>
+    <!-- the doors of the Bike tab (ui/screens/BikeScreen.kt) -->
+    <string name="bike_entry_cockpit">Кокпит</string>
+    <string name="bike_entry_code">Резервный код</string>
+    <string name="bike_entry_share">Поделиться</string>
+    <string name="bike_entry_experiments">Эксперименты</string>
+    <string name="bike_entry_speedplus_on">Speed++ вкл.</string>
+    <string name="bike_entry_speedplus_off">Speed++ выкл.</string>
+    <string name="bike_entry_about">О YABA</string>
+    <string name="bike_entry_about_version">Версия\u00A0%1$s</string>
 </resources>

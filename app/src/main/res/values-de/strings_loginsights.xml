@@ -26,7 +26,6 @@
     <string name="loginsights_unit_h_min">%1$d\u00A0h %2$d\u00A0min</string>
 
     <!-- Entry in Diagnose -->
-    <string name="loginsights_entry_intro">Der Fahrtenschreiber zeigt Fahrten, Drosselung, Schaltung und Weckvorgänge aus dem Protokoll des Bikes.</string>
     <string name="loginsights_entry_empty">Auf diesem Handy ist noch kein Protokoll gesichert. Lies das Protokoll des Bikes einmal aus, dann erscheinen hier die Fahrten.</string>
     <string name="loginsights_entry_no_rides">Im gesicherten Protokoll steht noch keine Fahrt.</string>
     <string name="loginsights_entry_open">Fahrtenschreiber öffnen</string>
@@ -52,11 +51,8 @@
     </plurals>
     <string name="loginsights_archive_empty">Auf diesem Handy ist noch keine Messzeile gesichert.</string>
     <string name="loginsights_archive_hint">Jede Auslesung bleibt auf dem Handy. YABA führt sie zusammen, so bleiben auch Fahrten erhalten, die das Bike in seinem 128-KB-Speicher schon überschrieben hat.</string>
-    <string name="loginsights_archive_read">Protokoll jetzt auslesen</string>
-    <string name="loginsights_archive_read_again">Erneut auslesen</string>
     <string name="loginsights_archive_reading">Liest das Protokoll …</string>
     <string name="loginsights_archive_reading_percent">Liest das Protokoll, %d\u00A0%%</string>
-    <string name="loginsights_archive_offline">Zum Auslesen muss das Bike verbunden sein.</string>
     <string name="loginsights_archive_failed">Das Protokoll kam nicht an. Bitte bleib beim Bike und lies es erneut aus.</string>
     <string name="loginsights_archive_partial">Die letzte Auslesung endete vor dem Ende des Protokolls. Was ankam, ist gesichert.</string>
 

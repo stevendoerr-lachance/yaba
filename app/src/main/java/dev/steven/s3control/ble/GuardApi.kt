@@ -51,8 +51,18 @@ data class GuardAlarm(
     val text: String,
 )
 
-/** One Wache line of the event log, for the "Zuletzt" list. [alert]: a trigger. */
-data class GuardEvent(val atMillis: Long, val text: String, val alert: Boolean)
+/**
+ * What a Wache line is about (UX 1.2, 5.8), so the UI can show human lines and leave the raw protocol lines to Diagnose
+ * and the journal. TRACE: value changes, the arming line, ignored triggers, cancelled steps, restores and the like.
+ * UI only: no behaviour depends on it.
+ */
+enum class GuardEventKind {
+    ARMED, ARMED_UNCONFIRMED, ARM_FAILED, TRIGGER, SIREN, SILENCE, REARMED, RELOCKED,
+    LOST, BACK, ENDED, ISSUE, TRACE,
+}
+
+/** One Wache line of the event log, for the "Zuletzt" line and the history. [alert]: a trigger. */
+data class GuardEvent(val atMillis: Long, val text: String, val alert: Boolean, val kind: GuardEventKind = GuardEventKind.TRACE)
 
 data class GuardState(
     val phase: GuardPhase = GuardPhase.OFF,
@@ -78,14 +88,14 @@ data class GuardState(
     val events: List<GuardEvent> = emptyList(),
     /** LOST: the link has been down longer than [GuardRules.LOST_NOTIFY_MS] and the notification went out. */
     val lostNotified: Boolean = false,
+    /** LOST: since when the link to the armed bike is down (the UI's „seit 23:05 Uhr“); null in every other phase. */
+    val lostSinceMillis: Long? = null,
+    /** After „Sirene aus“: until when no automatic siren runs; null when that time has passed (or never came). */
+    val snoozeUntilMillis: Long? = null,
 ) {
     /** The Wache owns the bike: every phase but OFF. Lever, alarm bar, disconnect and switching follow this. */
     val active: Boolean get() = phase != GuardPhase.OFF
-    val armed: Boolean
-        get() = phase == GuardPhase.WATCHING || phase == GuardPhase.ALARM || phase == GuardPhase.REARMING || phase == GuardPhase.LOST
     val alarming: Boolean get() = phase == GuardPhase.ALARM
-    /** A sequence runs (arm, re-arm, disarm). */
-    val working: Boolean get() = phase == GuardPhase.ARMING || phase == GuardPhase.REARMING || phase == GuardPhase.DISARMING
 }
 
 object GuardRules {

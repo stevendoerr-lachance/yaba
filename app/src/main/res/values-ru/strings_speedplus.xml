@@ -2,9 +2,6 @@
 <resources>
     <string name="speedplus_title">Speed++ (колёса 24″)</string>
     <string name="speedplus_text" formatted="false">Переключает велосипед на колёса 24″. Тогда он считает 84\u00A0% реальной скорости и отключает помощь только примерно на 29,7\u00A0км/ч (EU) или 38\u00A0км/ч (US). YABA везде показывает тебе реальную скорость; спидометр велосипеда показывает меньше.</string>
-    <string name="speedplus_on">Включить Speed++</string>
-    <string name="speedplus_off">Вернуть 28″</string>
-    <string name="speedplus_active">Включено. YABA умножает скорость велосипеда на 1,1875.</string>
     <string name="speedplus_odometer" formatted="false">Пока это включено, одометр велосипеда считает примерно на 16\u00A0% меньше.</string>
     <string name="speedplus_unknown">YABA читает размер колёс при подключении к велосипеду.</string>
     <string name="speedplus_unread">YABA не смог прочитать размер колёс.</string>

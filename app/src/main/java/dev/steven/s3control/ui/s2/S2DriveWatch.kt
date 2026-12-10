@@ -84,9 +84,6 @@ object S2DriveWatch {
      */
     private val toSave = MutableStateFlow<List<S2ErrorCatcher.Hit>?>(null)
 
-    /** What the saver writes next (null before anything changed); for the tests. */
-    internal val pendingSave: List<S2ErrorCatcher.Hit>? get() = toSave.value
-
     /** Starts watching [graph]'s bike. Idempotent; the first call wins. */
     fun attach(context: Context, graph: AppGraph) = attach(context, graph.bike, graph.log, graph.scope, graph.recorder)
 

@@ -18,9 +18,9 @@
     <string name="guard_core_notif_disarming_title">Ending the guard</string>
     <string name="guard_core_notif_alarm_title">Alarm at the bike</string>
     <string name="guard_core_notif_alarm_title_at">Alarm at the bike at %1$s</string>
-    <string name="guard_core_notif_lost_title">Connection to the bike lost</string>
-    <string name="guard_core_notif_lost_watch">Connection to the bike lost. The bike’s motion watch keeps running.</string>
-    <string name="guard_core_notif_lost">Connection to the bike lost. YABA reconnects as soon as the bike is in reach.</string>
+    <string name="guard_core_notif_lost_title">Connection to the bike interrupted</string>
+    <string name="guard_core_notif_lost_watch">Connection to the bike interrupted. Its alarm is probably still armed.</string>
+    <string name="guard_core_notif_lost">Connection to the bike interrupted. YABA reconnects as soon as the bike is in reach.</string>
     <string name="guard_core_notif_restart_title">Guard interrupted</string>
     <string name="guard_core_notif_restart_text">Android closed YABA in the background. Tap here to keep the guard running.</string>
     <string name="guard_core_action_end">End guard</string>
@@ -62,7 +62,7 @@
     <string name="guard_core_log_silence">Guard: siren off</string>
     <string name="guard_core_log_disarmed">Guard ended: alarm state %1$s, lock %2$s</string>
     <string name="guard_core_log_disarmed_offline">Guard ended without a connection to the bike</string>
-    <string name="guard_core_log_lost">Guard: connection lost</string>
+    <string name="guard_core_log_lost">Guard: connection interrupted</string>
     <string name="guard_core_log_back">Guard: connected again, alarm state %1$s, lock %2$s</string>
     <string name="guard_core_log_budget">Guard: limit for automatic commands reached, notifications only for now</string>
     <string name="guard_core_log_restored">Guard resumed after YABA restarted</string>
@@ -79,8 +79,8 @@
     <string name="guard_core_log_relocked">Guard: lock written again (5521\u00A0=\u00A01), lock reports %1$s</string>
     <string name="guard_core_log_not_locked">Guard: the bike stays unlocked (lock %1$s). YABA does not try again by itself.</string>
     <string name="guard_core_log_held">Guard: the bike was unlocked when the connection came back. YABA locks it again only after “Try again”.</string>
-    <string name="guard_core_log_watch_seen">Guard: the bike now reports alarm state 2, its motion watch is on.</string>
-    <string name="guard_core_log_watch_left">Guard: the bike reports alarm state %1$s, its motion watch is off.</string>
+    <string name="guard_core_log_watch_seen">Guard: the bike now reports alarm state 2, its alarm is armed.</string>
+    <string name="guard_core_log_watch_left">Guard: the bike reports alarm state %1$s, its alarm is no longer armed.</string>
     <string name="guard_core_log_cancelled">Guard: %1$s dropped before anything reached the bike</string>
     <string name="guard_core_log_disarmed_unconfirmed">Guard ended without an answer from the bike</string>
     <string name="guard_core_step_arm">arming</string>

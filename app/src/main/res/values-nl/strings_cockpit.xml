@@ -13,10 +13,8 @@
     <string name="cockpit_theme_night">Nacht</string>
     <string name="cockpit_theme_hint">Dag is het lichte thema en is in de zon het best leesbaar.</string>
     <string name="cockpit_check_hint">Voor tests in stilstand, bijvoorbeeld de wiebeltest aan de kabel van de Kick Lock.</string>
-    <string name="cockpit_events_no_incidents">Geen incidenten of markeringen. Uitval, transportmodus, storingen en cockpitmarkeringen verschijnen hier.</string>
 
     <!-- Riding suggestion -->
-    <string name="cockpit_suggest">De fiets rijdt. Op het stuur is de cockpit makkelijker te lezen.</string>
     <string name="cockpit_suggest_later">Niet nu</string>
 
     <!-- Frame -->

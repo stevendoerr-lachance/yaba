@@ -49,13 +49,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -70,6 +65,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -100,6 +96,7 @@ fun Hint(text: String, modifier: Modifier = Modifier, color: Color = S3.colors.f
 
 /**
  * Assist levels as a rising ladder. Level 0 is the flat step on the left.
+ * [height] is the whole ladder with its numbers; the steps take what the numbers leave (Fahren's cover passes 72 dp).
  */
 @Composable
 fun PowerLadder(
@@ -108,13 +105,16 @@ fun PowerLadder(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    height: Dp = 112.dp,
 ) {
+    // The tallest step: today 80 dp of the 112, the numbers and their gap take the rest.
+    val stepMax = (height - LadderLabelRoom).coerceAtLeast(16.dp)
     val c = S3.colors
     val haptics = rememberHaptics()
     val offLabel = stringResource(R.string.shell_power_off)
     val offDescription = stringResource(R.string.shell_power_off_cd)
     Row(
-        modifier.fillMaxWidth().height(112.dp).selectableGroup(),
+        modifier.fillMaxWidth().height(height).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
@@ -155,7 +155,7 @@ fun PowerLadder(
                     Modifier
                         .padding(top = 6.dp)
                         .fillMaxWidth()
-                        .height(80.dp * heightFraction)
+                        .height(stepMax * heightFraction)
                         .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 2.dp, bottomEnd = 2.dp))
                         .background(fill),
                 )
@@ -163,6 +163,9 @@ fun PowerLadder(
         }
     }
 }
+
+/** What a [PowerLadder] keeps above its tallest step: the number (up to 22 dp in `data`) and its 6 dp gap, plus air. */
+private val LadderLabelRoom = 32.dp
 
 /** Room between two segments of a [ChoiceBar]. */
 private val SegmentGap = 3.dp
@@ -184,7 +187,8 @@ private val SegmentDotGap = 6.dp
  * colour before the selected label: a state (light on, alarm armed) that must not become a surface. [readOnly]: the
  * bar shows a state this app does not change (the S2 alarm outside test mode). Nothing reacts to a tap, TalkBack still
  * hears the options as radio buttons with the selected one; the selected segment keeps its colours and its dot, only
- * the other labels go grey. [enabled] false (offline) still greys everything.
+ * the other labels go grey. [enabled] false (offline) still greys everything. [doors]: options that set nothing and
+ * open something instead (the Wache's arm sheet); they look the same, TalkBack hears a button and no radio button.
  */
 @Composable
 fun <T> ChoiceBar(
@@ -197,6 +201,7 @@ fun <T> ChoiceBar(
     onAccent: Color = S3.colors.onLed,
     selectedDot: Color? = null,
     readOnly: Boolean = false,
+    doors: Set<T> = emptySet(),
 ) {
     val c = S3.colors
     val haptics = rememberHaptics()
@@ -253,6 +258,10 @@ fun <T> ChoiceBar(
                                     this.selected = isSel
                                     if (!enabled) disabled()
                                 }
+                            } else if (value in doors) {
+                                Modifier.clickable(enabled = enabled, role = Role.Button) {
+                                    haptics.tick(); onSelect(value)
+                                }
                             } else {
                                 Modifier.selectable(isSel, enabled = enabled, role = Role.RadioButton) {
                                     haptics.tick(); onSelect(value)
@@ -294,6 +303,8 @@ fun <T> ChoiceBar(
 /**
  * Slide-to-unlock in the shape of the top tube. Sliding all the way fires [onUnlock];
  * when [canLock] the thumb can be pushed back to lock.
+ * [trackText] replaces the resting text on the track and [unlockActionLabel] the TalkBack action for [onUnlock]
+ * (the Wache: "Zum Beenden ziehen", "Wache beenden"); null keeps today's text and action.
  */
 @Composable
 fun UnlockSlider(
@@ -305,6 +316,8 @@ fun UnlockSlider(
     enabled: Boolean = true,
     lockedAccent: Color? = null,
     onProgress: ((Float) -> Unit)? = null,
+    trackText: String? = null,
+    unlockActionLabel: String? = null,
 ) {
     val c = S3.colors
     val haptics = rememberHaptics()
@@ -341,9 +354,9 @@ fun UnlockSlider(
             null -> R.string.shell_slider_state_unknown
         },
     )
-    val unlockAction = stringResource(R.string.shell_slider_action_unlock)
+    val unlockAction = unlockActionLabel ?: stringResource(R.string.shell_slider_action_unlock)
     val lockAction = stringResource(R.string.shell_slider_action_lock)
-    val trackText = stringResource(
+    val defaultTrackText = stringResource(
         when {
             !enabled -> R.string.shell_link_offline
             busy -> if (isLocked) R.string.shell_slider_unlocking else R.string.shell_slider_locking
@@ -353,6 +366,8 @@ fun UnlockSlider(
             else -> R.string.shell_lock_unlocked
         },
     )
+    // A caller's own resting text (the Wache: "Zum Beenden ziehen"); disabled and busy keep their texts.
+    val shownTrackText = if (trackText != null && enabled && !busy) trackText else defaultTrackText
 
     BoxWithConstraints(
         modifier
@@ -416,7 +431,7 @@ fun UnlockSlider(
 
         val thumbOnLeft = offset.value < travel / 2
         Text(
-            text = trackText,
+            text = shownTrackText,
             style = S3.type.bodyStrong,
             color = if (enabled) c.paint else c.fog,
             textAlign = TextAlign.Center,
@@ -534,6 +549,8 @@ fun SoundPad(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    /** What the place under this sound holds instead of its factory tone (a YABA sound's name), one line in fog. */
+    caption: String? = null,
 ) {
     val c = S3.colors
     val haptics = rememberHaptics()
@@ -569,6 +586,15 @@ fun SoundPad(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        if (caption != null) {
+            Text(
+                caption,
+                style = S3.type.caption,
+                color = if (!enabled) c.rib else lerpColor(c.fog, c.onLed, glow.value),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

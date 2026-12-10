@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Diagnose (ui/screens/DiagnosisScreen.kt): the doors to its sub pages and the line without a fault. -->
+<resources>
+    <string name="diag_entry_logger">Enregistreur de trajet</string>
+    <string name="diag_entry_logger_running">en cours depuis %1$s</string>
+    <string name="diag_entry_logger_idle">à l’arrêt</string>
+    <string name="diag_entry_events">Événements</string>
+    <plurals name="diag_entry_events_count">
+        <item quantity="one">%1$d incident</item>
+        <item quantity="other">%1$d incidents</item>
+    </plurals>
+    <string name="diag_entry_events_none">aucun incident</string>
+    <string name="diag_entry_lookup">Rechercher un code</string>
+    <string name="diag_entry_bike_log">Journal du vélo</string>
+    <string name="diag_entry_bike_log_unread">pas encore lu</string>
+    <string name="diag_entry_bike_log_read">lu à %1$s</string>
+    <string name="diag_entry_raw">Données brutes</string>
+    <string name="diag_no_fault">Le vélo ne signale aucune erreur.</string>
+</resources>

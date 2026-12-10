@@ -1,5 +1,6 @@
 package dev.steven.s3control.ui.components
 
+import android.content.res.Resources
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -109,6 +110,7 @@ import dev.steven.s3control.ble.ShiftRules
 import dev.steven.s3control.ble.SpeedLimit
 import dev.steven.s3control.ble.UnitSystem
 import dev.steven.s3control.ble.compareVersions
+import dev.steven.s3control.ui.FamilyGate
 import dev.steven.s3control.ui.onboarding.TextLink
 import dev.steven.s3control.ui.theme.S3
 import dev.steven.s3control.ui.theme.S3Palette
@@ -151,6 +153,28 @@ private val PointsSaver = Saver<ShiftPoints?, IntArray>(
     save = { it?.toList()?.toIntArray() },
     restore = { ShiftPoints.fromList(it.toList()) },
 )
+
+// --- The summary ------------------------------------------------------------------------------
+
+/**
+ * One line for a door to "Schalten" (the Fahren entry row, the stage's callout): „Automatisch, Standard“, „Automatisch,
+ * Eigene“, „Manuell, Gang 2“; the mode alone while the points or the gear are not known, „Unbekannt“ while the mode is
+ * not. Null when the bike does not offer shifting (no GEAR feature, or connected without 5537 and 5538).
+ */
+internal fun shiftSummary(s: BikeState, res: Resources): String? {
+    if (!FamilyGate.shifting(s) || (s.isReady && !s.shiftSupported)) return null
+    val mode = s.shiftMode.takeIf { s.isReady }
+        ?: return res.getString(R.string.shift_unknown).replaceFirstChar { it.titlecase(res.configuration.locales[0]) }
+    val detail = when (mode) {
+        ShiftMode.MANUAL -> s.gear?.let { res.getString(R.string.shift_gear_cd, it) }
+        ShiftMode.AUTO -> when {
+            s.shiftPointsCurrent == null -> null
+            else -> res.getString(s.shiftProfile?.labelRes ?: R.string.shift_profile_custom)
+        }
+    }
+    val label = res.getString(mode.labelRes)
+    return if (detail != null) res.getString(R.string.shift_summary, label, detail) else label
+}
 
 // --- The section ------------------------------------------------------------------------------
 
@@ -554,7 +578,7 @@ private class Conflict(val from: Float, val to: Float, val at: List<Float>)
  * above the strip. [showConflicts] hatches every broken rule in signal.
  */
 @Composable
-fun ShiftBand(
+private fun ShiftBand(
     points: ShiftPoints?,
     selected: Boolean,
     currentGear: Int?,
@@ -870,7 +894,7 @@ internal fun shiftAxisLabels(
  * When "40 km/h" has no room beside the limit, the unit follows the limit or the last tick with room ([shiftAxisLabels]).
  */
 @Composable
-fun ShiftAxis(limitKmh: Int?, startInset: Dp, modifier: Modifier = Modifier, endInset: Dp = 0.dp) {
+private fun ShiftAxis(limitKmh: Int?, startInset: Dp, modifier: Modifier = Modifier, endInset: Dp = 0.dp) {
     val c = S3.colors
     val measurer = rememberTextMeasurer()
     val style = S3.type.caption
@@ -907,7 +931,7 @@ private val AXIS_LABEL_GAP = 8.dp
  * notch stays readable.
  */
 @Composable
-fun ShiftProfileRow(
+private fun ShiftProfileRow(
     name: String,
     points: ShiftPoints?,
     selected: Boolean,
@@ -1008,7 +1032,7 @@ private const val MaxLabelScale = 1.3f
  * draft is always valid. Nothing is sent before "Übernehmen".
  */
 @Composable
-fun ShiftEditor(
+private fun ShiftEditor(
     draft: ShiftPoints,
     onDraft: (ShiftPoints) -> Unit,
     limitKmh: Int?,
@@ -1305,7 +1329,7 @@ fun ShiftEditor(
  * they never read as buttons on the screen.
  */
 @Composable
-fun ShiftKeyCaps(bell: Boolean, boost: Boolean, modifier: Modifier = Modifier) {
+private fun ShiftKeyCaps(bell: Boolean, boost: Boolean, modifier: Modifier = Modifier) {
     val c = S3.colors
     val bellName = stringResource(R.string.shift_key_bell)
     val boostName = stringResource(R.string.shift_key_boost)

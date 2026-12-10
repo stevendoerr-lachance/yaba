@@ -2,9 +2,6 @@
 <resources>
     <string name="speedplus_title">Speed++ (kotači od 24″)</string>
     <string name="speedplus_text" formatted="false">Postavlja tvoj bicikl na kotače od 24″. Tada broji 84\u00A0% stvarne brzine i isključuje pomoć tek na oko 29,7\u00A0km/h (EU) ili 38\u00A0km/h (US). YABA ti posvuda pokazuje stvarnu brzinu; brzinomjer bicikla pokazuje manje.</string>
-    <string name="speedplus_on">Uključi Speed++</string>
-    <string name="speedplus_off">Natrag na 28″</string>
-    <string name="speedplus_active">Uključeno. YABA množi brzinu bicikla s 1,1875.</string>
     <string name="speedplus_odometer" formatted="false">Dok je uključeno, brojač kilometara na biciklu broji oko 16\u00A0% premalo.</string>
     <string name="speedplus_unknown">YABA čita veličinu kotača pri spajanju s biciklom.</string>
     <string name="speedplus_unread">YABA nije uspio pročitati veličinu kotača.</string>

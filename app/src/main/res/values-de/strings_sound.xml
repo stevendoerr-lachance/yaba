@@ -8,48 +8,25 @@
     <!-- Klingelton -->
     <string name="sound_bell_title">Klingelton</string>
     <string name="sound_bell_hint">Der Ton, den die Klingeltaste spielt.</string>
-    <string name="sound_listen">Anhören</string>
     <string name="sound_bell_switching">Stellt auf %1$s um …</string>
     <string name="sound_bell_unknown">Das Bike hat seinen Klingelton noch nicht gemeldet.</string>
     <string name="sound_bell_plays">Spielt %1$s am Bike.</string>
-    <string name="sound_tone_custom">Dein eigener Ton</string>
     <string name="sound_tone_custom_option">Oder eigener Ton</string>
     <string name="sound_tile_busy">Wird eingestellt</string>
 
     <!-- Eigener Klingelton -->
-    <plurals name="sound_custom_intro">
-        <item quantity="one">Der Ton ersetzt „Nebelhorn“ und darf bis zu %1$d\u00A0Sekunde lang sein. Das Senden dauert etwa eine Minute.</item>
-        <item quantity="other">Der Ton ersetzt „Nebelhorn“ und darf bis zu %1$d\u00A0Sekunden lang sein. Das Senden dauert etwa eine Minute.</item>
-    </plurals>
-    <string name="sound_custom_sending_named">Sendet %1$s</string>
     <string name="sound_custom_keep_close" formatted="false">Bitte halt das Handy nah am Bike, bis die Übertragung 100\u00A0% erreicht hat.</string>
-    <string name="sound_custom_pick">Eigene Datei wählen</string>
     <string name="sound_custom_converting">Wandelt um …</string>
-    <string name="sound_custom_done">Klingelton übertragen. Das Bike spielt ihn ab sofort, auch wenn YABA nicht läuft. Bitte drück zur Probe die Klingeltaste am Lenker.</string>
-    <string name="sound_custom_sound_name">Eigener Ton</string>
-    <string name="sound_custom_waveform">Wellenform von %1$s</string>
-    <string name="sound_custom_trimmed">Auf %1$d\u00A0s gekürzt</string>
-    <string name="sound_fact_length">Länge</string>
-    <string name="sound_fact_sample_rate">Abtastrate</string>
-    <string name="sound_fact_size">Größe</string>
     <string name="sound_value_seconds">%1$s\u00A0s</string>
     <string name="sound_value_khz">%1$s\u00A0kHz</string>
     <string name="sound_value_kb">%1$d\u00A0kB</string>
-    <string name="sound_custom_send">An das Bike senden</string>
     <string name="sound_custom_connect_first">Bitte verbinde dich zuerst mit dem Bike.</string>
-    <string name="sound_custom_other_file">Andere Datei</string>
     <string name="sound_audio_file">Audiodatei</string>
 
     <!-- Soundboard -->
-    <string name="sound_board_title">Alle Töne am Bike</string>
     <string name="sound_board_quiet">Während der Übertragung bleibt das Bike still.</string>
     <string name="sound_board_hint">Ein Tipp spielt den Ton am Bike.</string>
     <string name="sound_board_alarm_warning">Sehr laut. Bitte teste den Ton nicht in der Nähe anderer Personen.</string>
-
-    <!-- Upload-Anzeige (TalkBack + Zahl) -->
-    <string name="sound_upload_done_state">Übertragung fertig</string>
-    <string name="sound_upload_progress_state">Übertragung %1$d Prozent</string>
-    <string name="sound_upload_percent">%1$d\u00A0%%</string>
 
     <!-- Verbindungshinweis -->
     <string name="sound_connect_ble_denied">Bluetooth nicht erlaubt</string>
@@ -111,14 +88,277 @@
         <item quantity="one">%1$d\u00A0Woche</item>
         <item quantity="other">%1$d\u00A0Wochen</item>
     </plurals>
-    <string name="sound_custom_row_none">Ersetzt „%1$s“</string>
     <string name="sound_tone_custom_record">Eigener Ton statt %1$s</string>
-    <string name="sound_custom_failed_at">Die Übertragung brach bei %1$d\u00A0%% ab. „%2$s“ bleibt still, bis eine Datei vollständig ankommt.</string>
     <string name="sound_custom_failed_before">Die Übertragung kam nicht zustande. „%1$s“ behält den bisherigen Ton.</string>
     <string name="sound_custom_resend">Erneut senden</string>
     <string name="sound_send_standstill">Das Senden startet im Stand. Während der Übertragung liest YABA etwa eine Minute lang keine Werte.</string>
     <string name="sound_custom_wait_transfer">Das Senden wartet, bis die laufende Übertragung fertig ist.</string>
-    <string name="sound_custom_sending_percent">Sendet „%1$s“, %2$d\u00A0%%</string>
-    <string name="sound_lab_title">Klang-Labor</string>
     <string name="sound_custom_replace_cd">Eigenen Ton statt „%1$s“ wählen</string>
+    <!-- klang 1.2 (generated block, UX 1.2 section 6): begin -->
+    <string name="klang_rail_bell">Klingel</string>
+    <string name="klang_rail_tones">Töne</string>
+    <string name="klang_rail_sets">Klangbilder</string>
+    <string name="klang_rail_archive">Archiv</string>
+    <string name="klang_matrix_new">NEU</string>
+    <string name="klang_place_bell">Eigener Klingelton</string>
+    <string name="klang_rohr_cd_idle">Klingelton: %1$s</string>
+    <string name="klang_rohr_cd_preview">Spielt am Handy: %1$s</string>
+    <string name="klang_rohr_cd_set">Klangbild „%1$s“, spielt %2$s</string>
+    <string name="klang_rohr_cd_recording">Nimmt %1$s auf</string>
+    <string name="klang_rohr_cd_queue">Übertragung %1$d von %2$d, %3$s, %4$d Prozent</string>
+    <string name="klang_rohr_cd_done">Alle Töne sind am Bike</string>
+    <string name="klang_rohr_cd_failed">Übertragung %1$d von %2$d kam nicht an</string>
+    <string name="klang_pane_queue">Übertragung %1$d von %2$d: %3$s, %4$d\u00A0%%</string>
+    <string name="klang_moment_bell">Spielt, wenn „Nebelhorn“ gewählt ist und du die Klingeltaste drückst. Höchstens 12\u00A0Sekunden.</string>
+    <string name="klang_moment_lock">Spielt, wenn das Bike sperrt.</string>
+    <string name="klang_moment_unlock">Spielt, wenn das Bike entsperrt.</string>
+    <string name="klang_moment_startup">Spielt, wenn das Bike einschaltet.</string>
+    <string name="klang_moment_shutdown">Spielt, wenn das Bike ausschaltet.</string>
+    <string name="klang_moment_charging">Spielt, wenn das Bike zu laden beginnt.</string>
+    <string name="klang_now_factory_dump">Werkston, gesichert aus dem Flash-Abbild</string>
+    <string name="klang_now_factory_pack">Werkston, gesichert als S3-Original</string>
+    <string name="klang_now_factory_recorded">Werkston, gesichert als Aufnahme vom %1$s</string>
+    <string name="klang_now_factory_none">Werkston, nicht gesichert</string>
+    <string name="klang_now_missing">Ton von YABA, nicht mehr im Archiv</string>
+    <string name="klang_now_silent">Wahrscheinlich still</string>
+    <string name="klang_now_label">Jetzt: %1$s</string>
+    <string name="klang_step_waiting">Wartet</string>
+    <string name="klang_step_recording">Nimmt auf …</string>
+    <string name="klang_step_sending">Wird gesendet, %1$d\u00A0%%</string>
+    <string name="klang_status_secured">gesichert</string>
+    <string name="klang_status_unsecured">ungesichert</string>
+    <string name="klang_status_gone">nicht mehr da</string>
+    <string name="klang_place_cd">%1$s: %2$s. Werkston %3$s.</string>
+    <string name="klang_play_on_bike_cd">%1$s am Bike abspielen</string>
+    <string name="klang_play_bike_blocked">Abspielen am Bike geht nur verbunden und im Stand.</string>
+    <string name="klang_bell_silent_title">„%1$s“ kam nicht ganz an</string>
+    <string name="klang_bell_silent_text">Der eigene Klingelton ist wahrscheinlich still.</string>
+    <string name="klang_bell_silent_fallback">Bis zur nächsten vollständigen Übertragung spielt die Klingeltaste %1$s.</string>
+    <string name="klang_bell_silent_resend">„%1$s“ erneut senden</string>
+    <string name="klang_bell_silent_other">Anderen Ton wählen</string>
+    <string name="klang_tones_status_factory">Am Bike: nur Werkstöne.</string>
+    <string name="klang_tones_status_set">Am Bike: Klangbild „%1$s“, %2$d von %3$d Tönen.</string>
+    <string name="klang_tones_status_mixed">Am Bike: %1$s und %2$s.</string>
+    <string name="klang_tones_status_silent">Ein Ton am Bike ist wahrscheinlich still.</string>
+    <string name="klang_s6_all">Alles auf S6 umstellen</string>
+    <string name="klang_tones_title">Austauschbare Töne</string>
+    <string name="klang_entry_secure">Werkstöne sichern</string>
+    <string name="klang_entry_secure_all">alle gesichert</string>
+    <string name="klang_entry_all">Alle Töne abspielen</string>
+    <string name="klang_entry_all_summary">Auch die Lautstärke</string>
+    <string name="klang_all_title">Alle Töne abspielen</string>
+    <string name="klang_all_mode_play">Abspielen</string>
+    <string name="klang_all_mode_volume">Lautstärke</string>
+    <string name="klang_pad_yaba_cd">hat einen Ton von YABA</string>
+    <string name="klang_pick_on_phone">Am Handy</string>
+    <string name="klang_pick_on_bike">Am Bike</string>
+    <string name="klang_pick_no_copy">Keine Kopie auf diesem Handy</string>
+    <string name="klang_pick_bike_blocked">Nur verbunden und im Stand</string>
+    <string name="klang_pick_unsecured">Vom Werkston hat YABA keine Kopie.</string>
+    <string name="klang_pick_record_now">Jetzt aufnehmen</string>
+    <string name="klang_pick_caption">Ein Tipp wählt den Ton und spielt ihn am Handy.</string>
+    <string name="klang_group_suggest">Vorschläge</string>
+    <string name="klang_group_s6">S6-Töne</string>
+    <string name="klang_group_s6_hint">Aus dem VanMoof S6, fürs S3 umgerechnet.</string>
+    <string name="klang_group_yaba">Von YABA</string>
+    <string name="klang_group_yaba_hint">Von YABA selbst erzeugt, frei verwendbar (CC0).</string>
+    <string name="klang_group_archive">Aus dem Archiv</string>
+    <string name="klang_group_archive_hint">Was YABA gesendet, aufgenommen oder eingelesen hat.</string>
+    <string name="klang_group_file">Eigene Datei</string>
+    <string name="klang_group_file_hint">Audiodatei oder VM_SOUND-Datei von diesem Handy. YABA rechnet sie fürs Bike um.</string>
+    <string name="klang_file_choose">Datei wählen</string>
+    <string name="klang_tag_s6">S6</string>
+    <string name="klang_tag_s3">S3-Original</string>
+    <string name="klang_tag_yaba">YABA</string>
+    <string name="klang_tag_recorded">Aufnahme</string>
+    <string name="klang_tag_dump">Flash-Abbild</string>
+    <string name="klang_tag_sent">Gesendet</string>
+    <string name="klang_tag_imported">Eingelesen</string>
+    <string name="klang_tag_file">Datei</string>
+    <string name="klang_unfit_long">Zu lang für diesen Platz: höchstens 12\u00A0Sekunden.</string>
+    <string name="klang_unfit_big">Zu groß für diesen Platz: höchstens 508\u00A0kB.</string>
+    <string name="klang_cand_selected">gewählt</string>
+    <string name="klang_send_hint">Tipp einen Ton an. Er spielt am Handy und ist dann gewählt.</string>
+    <string name="klang_send_new">Neu: „%1$s“, %2$s</string>
+    <string name="klang_send_facts">%1$s, %2$s, %3$s</string>
+    <string name="klang_send">Aufs Bike senden</string>
+    <string name="klang_send_same">Schon am Bike</string>
+    <string name="klang_send_recording">Nimmt „%1$s“ auf … Bitte sei kurz still.</string>
+    <string name="klang_send_sending">Wird gesendet, %1$d\u00A0%%</string>
+    <string name="klang_send_close_note">Schließen beendet die Übertragung nicht.</string>
+    <string name="klang_send_listen">Am Bike anhören</string>
+    <string name="klang_send_failed_at">Die Übertragung brach bei %1$d\u00A0%% ab. „%2$s“ ist wahrscheinlich still, bis ein Ton vollständig ankommt.</string>
+    <string name="klang_safe_copy">Der Werkston bleibt als Kopie im Archiv.</string>
+    <string name="klang_safe_yaba">„%1$s“ bleibt im Archiv.</string>
+    <string name="klang_done_bell">„%1$s“ ersetzt jetzt „Nebelhorn“, und die Klingeltaste spielt ihn. Drück zur Probe die Klingeltaste.</string>
+    <string name="klang_done_lock">„%1$s“ ist jetzt der Sperrton. Du hörst ihn beim nächsten Sperren.</string>
+    <string name="klang_done_unlock">„%1$s“ ist jetzt der Entsperrton. Du hörst ihn beim nächsten Entsperren.</string>
+    <string name="klang_done_startup">„%1$s“ ist jetzt der Startton. Du hörst ihn beim nächsten Einschalten.</string>
+    <string name="klang_done_shutdown">„%1$s“ ist jetzt der Abschaltton. Du hörst ihn beim nächsten Ausschalten.</string>
+    <string name="klang_done_charging">„%1$s“ ist jetzt der Ladeton. Du hörst ihn, sobald das Ladegerät steckt.</string>
+    <string name="klang_over_title">Werkston ersetzen</string>
+    <string name="klang_over_body_none">Das Bike gibt den Werkston „%1$s“ über Bluetooth nicht heraus, und YABA hat keine Kopie. Nimm ihn vorher auf, dann bleibt er im Archiv.</string>
+    <string name="klang_over_record">Erst aufnehmen, dann senden</string>
+    <string name="klang_over_without">Ohne Kopie ersetzen</string>
+    <string name="klang_over_back">Zurück zur Auswahl</string>
+    <string name="klang_over_cannot_record">Aufnehmen geht nur, solange das Bike verbunden ist und steht.</string>
+    <string name="klang_over_body_recorded">YABA hat den Werkston als Aufnahme vom %1$s. Eine Aufnahme kommt ihm nahe, ist aber nicht dieselbe Datei.</string>
+    <string name="klang_over_listen">Aufnahme am Handy anhören</string>
+    <string name="klang_over_replace">Ersetzen und senden</string>
+    <string name="klang_record_blocked">Aufnehmen geht nur verbunden und im Stand.</string>
+    <string name="klang_record_silent">Die Aufnahme blieb still. Bitte leg das Handy näher an den Lenker.</string>
+    <string name="klang_record_muted">Dieser Ton ist am Bike stumm gestellt. Stell ihn unter „Alle Töne abspielen“ lauter, dann kann YABA ihn aufnehmen.</string>
+    <string name="klang_sets_intro">Ein Klangbild ersetzt mehrere Töne am Bike auf einmal.</string>
+    <string name="klang_sets_keeps">bleibt</string>
+    <string name="klang_sets_listen_all">Alle anhören</string>
+    <string name="klang_sets_playing">Spielt am Handy: %1$s</string>
+    <string name="klang_set_badge_all">Am Bike</string>
+    <string name="klang_set_badge_part">Am Bike: %1$d von %2$d</string>
+    <string name="klang_plan_now">Jetzt</string>
+    <string name="klang_plan_new">Neu</string>
+    <string name="klang_plan_keeps">„%1$s“, bleibt im Archiv</string>
+    <string name="klang_plan_same">Schon am Bike, wird übersprungen.</string>
+    <string name="klang_plan_listen_all">Alle anhören</string>
+    <string name="klang_plan_warn_one">Für den Werkston „%1$s“ hat YABA keine Kopie. Nach dem Senden lässt er sich nicht mehr zurückholen.</string>
+    <string name="klang_plan_warn_many">Für %1$d Werkstöne hat YABA keine Kopie: %2$s. Nach dem Senden lassen sie sich nicht mehr zurückholen.</string>
+    <string name="klang_plan_and">und</string>
+    <string name="klang_plan_record_caption">Das Bike spielt jeden Ton einmal, das Handy nimmt ihn über das Mikrofon auf.</string>
+    <string name="klang_plan_without">Ohne Kopie senden</string>
+    <string name="klang_plan_stay">Bitte bleib mit dem Handy beim Bike.</string>
+    <string name="klang_plan_step_waiting">wartet</string>
+    <string name="klang_plan_step_recording">nimmt auf</string>
+    <string name="klang_plan_step_sending">sendet %1$d\u00A0%%</string>
+    <string name="klang_plan_step_done">fertig</string>
+    <string name="klang_plan_step_skipped">übersprungen</string>
+    <string name="klang_plan_step_failed">nicht angekommen</string>
+    <string name="klang_plan_step_silent">wahrscheinlich still</string>
+    <string name="klang_plan_done_bell">Drück zur Probe die Klingeltaste.</string>
+    <string name="klang_plan_listen_bike">Alle am Bike anhören</string>
+    <string name="klang_plan_resume">Rest senden</string>
+    <string name="klang_plan_later">Später</string>
+    <string name="klang_plan_set_title">Klangbild „%1$s“ senden</string>
+    <string name="klang_plan_set_lead">YABA ersetzt den eigenen Klingelton und vier Töne deines Bikes durch „%1$s“. Der Ladeton bleibt.</string>
+    <string name="klang_plan_factory_title">Werkstöne zurückholen</string>
+    <string name="klang_plan_factory_lead">YABA spielt die Werkstöne aus deinen Kopien und den S3-Originalen zurück ins Bike.</string>
+    <string name="klang_plan_secure_title">Werkstöne sichern</string>
+    <string name="klang_plan_secure_lead">Das Bike spielt jeden Ton einmal, und YABA nimmt ihn über das Mikrofon auf. Bitte leg das Handy nah an den Lenker.</string>
+    <string name="klang_plan_src_recorded">Aus deiner Aufnahme vom %1$s, nicht bitgenau</string>
+    <string name="klang_plan_src_dump">Aus dem Flash-Abbild</string>
+    <string name="klang_plan_src_pack">Aus dem S3-Original im Paket</string>
+    <string name="klang_plan_src_none">Keine Kopie vorhanden. Der Ton bleibt, wie er ist.</string>
+    <string name="klang_plan_already_factory">Schon Werkston</string>
+    <string name="klang_plan_secure_overwritten">Schon ersetzt. Der Werkston lässt sich nicht mehr aufnehmen.</string>
+    <string name="klang_plan_secure_more">Auch die übrigen Alltagstöne aufnehmen (%1$d)</string>
+    <string name="klang_plan_secure_more_hint">Alarm- und Find-My-Töne spielt YABA nie ab.</string>
+    <string name="klang_plan_play_now_phone_cd">Jetzigen Ton am Handy abspielen</string>
+    <string name="klang_plan_play_now_bike_cd">Jetzigen Ton am Bike abspielen</string>
+    <string name="klang_plan_play_new_cd">Neuen Ton am Handy abspielen</string>
+    <string name="klang_archive_backup">Sichern und einlesen</string>
+    <string name="klang_archive_group_bike">Am Bike</string>
+    <string name="klang_archive_group_recorded">Aufnahmen</string>
+    <string name="klang_archive_group_sent">Gesendet</string>
+    <string name="klang_archive_group_unsent">Nicht angekommen</string>
+    <string name="klang_archive_group_imported">Eingelesen</string>
+    <string name="klang_origin_recorded">Mikrofonaufnahme</string>
+    <string name="klang_origin_dump">Flash-Abbild</string>
+    <string name="klang_origin_sent">Gesendet an „%1$s“</string>
+    <string name="klang_origin_unsent">Nicht angekommen</string>
+    <string name="klang_origin_imported">Eingelesen</string>
+    <string name="klang_origin_s6">VanMoof\u00A0S6</string>
+    <string name="klang_origin_yaba">Von YABA erzeugt</string>
+    <string name="klang_row_caption">%1$s, %2$s</string>
+    <string name="klang_archive_to_place">An einen Platz senden</string>
+    <string name="klang_archive_share">Teilen</string>
+    <string name="klang_archive_delete">Löschen</string>
+    <string name="klang_delete_title">Ton löschen</string>
+    <string name="klang_delete_text">„%1$s“ verschwindet aus dem Archiv auf diesem Handy. Am Bike bleibt er, bis du ihn ersetzt.</string>
+    <string name="klang_delete_only_copy" formatted="false">Das ist die einzige Kopie des Werkstons „%2$s“. Ohne sie lässt er sich nicht mehr zurückholen.</string>
+    <string name="klang_delete_confirm">Löschen</string>
+    <string name="klang_delete_cancel">Abbrechen</string>
+    <string name="klang_picker_title">An einen Platz senden</string>
+    <string name="klang_picker_bell_long">Zu lang für den eigenen Klingelton: %1$s\u00A0Sekunden, höchstens 12.</string>
+    <string name="klang_archive_s6_entry">S6-Töne</string>
+    <plurals name="klang_tones_own">
+        <item quantity="one">%1$d eigener Ton</item>
+        <item quantity="other">%1$d eigene Töne</item>
+    </plurals>
+    <plurals name="klang_tones_factory_n">
+        <item quantity="one">%1$d Werkston</item>
+        <item quantity="other">%1$d Werkstöne</item>
+    </plurals>
+    <plurals name="klang_entry_secure_summary">
+        <item quantity="one">%1$d ohne Kopie</item>
+        <item quantity="other">%1$d ohne Kopie</item>
+    </plurals>
+    <plurals name="klang_over_caption">
+        <item quantity="one">Bitte leg das Handy nah an den Lenker. Das Bike spielt den Ton einmal, YABA nimmt etwa %1$d\u00A0Sekunde auf.</item>
+        <item quantity="other">Bitte leg das Handy nah an den Lenker. Das Bike spielt den Ton einmal, YABA nimmt etwa %1$d\u00A0Sekunden auf.</item>
+    </plurals>
+    <plurals name="klang_plan_send">
+        <item quantity="one">%1$d Ton senden</item>
+        <item quantity="other">%1$d Töne senden</item>
+    </plurals>
+    <plurals name="klang_plan_time">
+        <item quantity="one">Dauert voraussichtlich %1$d\u00A0Minute. Bitte bleib mit dem Handy beim Bike.</item>
+        <item quantity="other">Dauert voraussichtlich %1$d\u00A0Minuten. Bitte bleib mit dem Handy beim Bike.</item>
+    </plurals>
+    <plurals name="klang_plan_done">
+        <item quantity="one">Der Ton ist am Bike.</item>
+        <item quantity="other">Alle %1$d Töne sind am Bike.</item>
+    </plurals>
+    <plurals name="klang_archive_summary">
+        <item quantity="one">%1$d Ton auf diesem Handy, %2$s</item>
+        <item quantity="other">%1$d Töne auf diesem Handy, %2$s</item>
+    </plurals>
+    <plurals name="klang_archive_s6_summary">
+        <item quantity="one">%1$d Ton</item>
+        <item quantity="other">%1$d Töne</item>
+    </plurals>
+    <plurals name="klang_s6_lead">
+        <item quantity="one">%1$d Ton aus dem VanMoof S6, fürs S3 umgerechnet.</item>
+        <item quantity="other">%1$d Töne aus dem VanMoof S6, fürs S3 umgerechnet.</item>
+    </plurals>
+    <plurals name="klang_plan_s6_lead">
+        <item quantity="one">YABA ersetzt %d Ton deines Bikes durch sein Gegenstück aus dem VanMoof S6.</item>
+        <item quantity="other">YABA ersetzt %d Töne deines Bikes durch ihre Gegenstücke aus dem VanMoof S6.</item>
+    </plurals>
+    <plurals name="klang_s6_lead_originals">
+        <item quantity="one">Dazu %1$d Originalton des S3.</item>
+        <item quantity="other">Dazu %1$d Originaltöne des S3.</item>
+    </plurals>
+    <string name="klang_s6_lead_tap">Ein Tipp spielt den Ton am Handy.</string>
+    <string name="klang_plan_failed_head">Ton %1$d von %2$d kam nicht an: %3$s.</string>
+    <string name="klang_plan_failed_none">Noch kein Ton ist am Bike.</string>
+    <plurals name="klang_plan_failed_arrived">
+        <item quantity="one">Der erste ist am Bike.</item>
+        <item quantity="other">Die ersten %1$d sind am Bike.</item>
+    </plurals>
+    <string name="klang_plan_failed_keeps">„%1$s“ behält den bisherigen Ton.</string>
+    <string name="klang_plan_failed_silent">„%1$s“ ist wahrscheinlich still.</string>
+    <string name="klang_fail_link">Die Verbindung brach ab. Geh näher ans Bike und versuch es noch einmal.</string>
+    <plurals name="klang_plan_warn_bar">
+        <item quantity="one">%1$d Werkston ohne Kopie</item>
+        <item quantity="other">%1$d Werkstöne ohne Kopie</item>
+    </plurals>
+    <string name="klang_plan_now_factory_none">Werkston, ohne Kopie</string>
+    <string name="klang_plan_now_factory_secured">Werkston, gesichert</string>
+    <string name="klang_now_yaba_secured">„%1$s“, seit %2$s. Werkston gesichert</string>
+    <string name="klang_now_yaba_gone">„%1$s“, seit %2$s. Werkston nicht mehr da</string>
+    <string name="klang_safe_pack">Der Werkston liegt als S3-Original in YABA bereit.</string>
+    <string name="klang_play_bike_hint">spielt den Ton am Bike.</string>
+    <string name="klang_counts_label">Werkstöne</string>
+    <plurals name="klang_count_secured">
+        <item quantity="one">%1$d gesichert</item>
+        <item quantity="other">%1$d gesichert</item>
+    </plurals>
+    <plurals name="klang_count_unsecured">
+        <item quantity="one">%1$d ungesichert</item>
+        <item quantity="other">%1$d ungesichert</item>
+    </plurals>
+    <plurals name="klang_count_gone">
+        <item quantity="one">%1$d nicht mehr da</item>
+        <item quantity="other">%1$d nicht mehr da</item>
+    </plurals>
+    <string name="klang_over_new">Neu: „%1$s“</string>
+    <string name="klang_plan_listen_all_short">Alle</string>
 </resources>

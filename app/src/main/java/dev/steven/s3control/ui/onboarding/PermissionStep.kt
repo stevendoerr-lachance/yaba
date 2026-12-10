@@ -13,6 +13,7 @@ import dev.steven.s3control.ui.components.BigButton
 import dev.steven.s3control.ui.components.LocalShellBlePrompt
 import dev.steven.s3control.ui.components.MatrixFont
 import dev.steven.s3control.ui.components.MatrixFrame
+import dev.steven.s3control.ui.components.openAppSettings
 import dev.steven.s3control.ui.components.rememberOutburstStage
 
 /**

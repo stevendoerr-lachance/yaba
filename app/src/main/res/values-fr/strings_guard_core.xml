@@ -13,9 +13,9 @@
     <string name="guard_core_notif_disarming_title">Fin de la garde</string>
     <string name="guard_core_notif_alarm_title">Alarme sur le vélo</string>
     <string name="guard_core_notif_alarm_title_at">Alarme sur le vélo à %1$s</string>
-    <string name="guard_core_notif_lost_title">Connexion au vélo perdue</string>
-    <string name="guard_core_notif_lost_watch">Connexion au vélo perdue. La surveillance des mouvements du vélo continue.</string>
-    <string name="guard_core_notif_lost">Connexion au vélo perdue. YABA se reconnecte dès que le vélo est à portée.</string>
+    <string name="guard_core_notif_lost_title">Connexion au vélo interrompue</string>
+    <string name="guard_core_notif_lost_watch">Connexion au vélo interrompue. Son alarme est probablement toujours armée.</string>
+    <string name="guard_core_notif_lost">Connexion au vélo interrompue. YABA se reconnecte dès que le vélo est à portée.</string>
     <string name="guard_core_notif_restart_title">Garde interrompue</string>
     <string name="guard_core_notif_restart_text">Android a fermé YABA en arrière-plan. Touche ici pour que la garde continue.</string>
     <string name="guard_core_action_end">Terminer la garde</string>
@@ -51,7 +51,7 @@
     <string name="guard_core_log_silence">Garde\u00A0: sirène coupée</string>
     <string name="guard_core_log_disarmed">Garde terminée\u00A0: état d’alarme %1$s, antivol %2$s</string>
     <string name="guard_core_log_disarmed_offline">Garde terminée sans connexion au vélo</string>
-    <string name="guard_core_log_lost">Garde\u00A0: connexion perdue</string>
+    <string name="guard_core_log_lost">Garde\u00A0: connexion interrompue</string>
     <string name="guard_core_log_back">Garde\u00A0: connexion rétablie, état d’alarme %1$s, antivol %2$s</string>
     <string name="guard_core_log_budget">Garde\u00A0: limite des commandes automatiques atteinte, seulement des notifications pour l’instant</string>
     <string name="guard_core_log_restored">Garde reprise après un redémarrage de YABA</string>
@@ -66,8 +66,8 @@
     <string name="guard_core_log_relocked">Garde\u00A0: verrou réécrit (5521\u00A0=\u00A01), le verrou indique %1$s</string>
     <string name="guard_core_log_not_locked">Garde\u00A0: le vélo reste déverrouillé (verrou %1$s). YABA ne réessaie plus de lui-même.</string>
     <string name="guard_core_log_held">Garde\u00A0: le vélo était déverrouillé au retour de la connexion. YABA ne le reverrouille qu’après «\u00A0Réessayer\u00A0».</string>
-    <string name="guard_core_log_watch_seen">Garde\u00A0: le vélo indique maintenant l’état d’alarme 2, sa surveillance des mouvements est active.</string>
-    <string name="guard_core_log_watch_left">Garde\u00A0: le vélo indique l’état d’alarme %1$s, sa surveillance des mouvements n’est plus active.</string>
+    <string name="guard_core_log_watch_seen">Garde\u00A0: le vélo indique maintenant l’état d’alarme 2, son alarme est armée.</string>
+    <string name="guard_core_log_watch_left">Garde\u00A0: le vélo indique l’état d’alarme %1$s, son alarme n’est plus armée.</string>
     <string name="guard_core_log_cancelled">Garde\u00A0: %1$s annulé avant que quoi que ce soit n’arrive au vélo</string>
     <string name="guard_core_log_disarmed_unconfirmed">Garde terminée sans réponse du vélo</string>
     <string name="guard_core_step_arm">activation</string>

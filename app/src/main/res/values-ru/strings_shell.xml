@@ -33,7 +33,6 @@
     <string name="shell_hero_search_again">Искать снова</string>
     <string name="shell_hero_connect">Подключить</string>
     <string name="shell_hero_close_vanmoof">Пожалуйста, сначала закрой приложение VanMoof: велосипед принимает только один телефон за раз.</string>
-    <string name="shell_hero_lock_offline">Заблокировать и разблокировать велосипед можно, как только он подключён.</string>
     <string name="shell_hero_lock_parked">Заблокировать можно, только когда велосипед стоит.</string>
     <string name="shell_hero_pin_entry">Велосипед ждёт резервный код.</string>
     <string name="shell_bike_caption_owner">%1$s, владелец: %2$s</string>
@@ -98,17 +97,12 @@
 
     <!-- Ride controls -->
     <string name="shell_controls_almost">Подключение устанавливается. После этого ты сможешь настроить здесь всё.</string>
-    <string name="shell_controls_connect_first">Подключи велосипед, чтобы управлять им.</string>
     <string name="shell_section_speed">Лимит скорости</string>
     <string name="shell_section_assist">Поддержка</string>
     <string name="shell_section_light">Свет</string>
-    <string name="shell_section_alarm">Сигнализация</string>
     <string name="shell_speedplus_note">Speed++ включён. Спидометр велосипеда показывает меньше, YABA показывает реальную скорость.</string>
     <string name="shell_alarm_off">Выкл.</string>
-    <string name="shell_alarm_on">Вкл.</string>
-    <string name="shell_alarm_running">Сигнализация звучит: %1$s</string>
     <string name="shell_touch_unlock_hint">Разблокировка кнопкой включена: нажатие на кнопку звонка или Boost разблокирует велосипед, пока твой телефон подключён.</string>
-    <string name="shell_cancel">Отмена</string>
     <string name="shell_sending">Отправка</string>
 
     <!-- Assist ladder -->
@@ -125,9 +119,6 @@
     <string name="shell_slider_locking">Блокировка…</string>
     <string name="shell_slider_slide_unlock">Сдвинь для разблокировки</string>
     <string name="shell_slider_slide_lock">Сдвинь для блокировки</string>
-    <string name="shell_ride_link_lost_title">Подключение к велосипеду прервано</string>
-    <string name="shell_ride_link_lost_text">Велосипед едет без изменений. Пожалуйста, смотри на телефон, только когда остановишься.</string>
-    <string name="shell_ride_link_lost_after_text">Bluetooth-подключение прервано в %1$s. Мотор, свет и лимит скорости остаются такими, как были настроены. YABA подключится заново, как только примет сигнал велосипеда.</string>
     <string name="shell_ride_shipping_title">Остановись сейчас, пожалуйста.</string>
     <string name="shell_ride_shipping_text">Мотор, свет и Bluetooth, вероятно, отключатся примерно через 10\u00A0секунд.</string>
     <string name="shell_ride_shipping_after_title">Велосипед сообщил о транспортном режиме</string>
@@ -136,4 +127,12 @@
     <string name="shell_notfound_text">YABA уже более 12\u00A0секунд не получает ответа от «%1$s». Пожалуйста, закрой приложение VanMoof и разбуди велосипед кнопкой звонка.</string>
     <string name="shell_unlock_done_text">Велосипед разблокирован за %1$s\u00A0секунды, напрямую по Bluetooth. Заряд батареи: %2$d\u00A0%%.</string>
     <string name="shell_unlock_first_ride">Хорошей поездки.</string>
+
+    <!-- Sheets, sub pages, rail (1.2) -->
+    <string name="shell_sheet_close">Закрыть</string>
+    <string name="shell_sheet_close_cd">Закрыть «%1$s»</string>
+    <string name="shell_subpage_back_cd">Назад в раздел «%1$s»</string>
+    <string name="shell_rail_badge_attention_cd">%1$s, требует внимания</string>
+    <string name="shell_rail_badge_fault_cd">%1$s, один звук, вероятно, не играет</string>
+    <string name="shell_rail_badge_running_cd">%1$s, идёт передача</string>
 </resources>

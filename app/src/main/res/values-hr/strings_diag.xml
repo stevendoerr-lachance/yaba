@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Diagnose (ui/screens/DiagnosisScreen.kt): the doors to its sub pages and the line without a fault. -->
+<resources>
+    <string name="diag_entry_logger">Zapisnik vožnje</string>
+    <string name="diag_entry_logger_running">radi od %1$s</string>
+    <string name="diag_entry_logger_idle">ne radi</string>
+    <string name="diag_entry_events">Događaji</string>
+    <plurals name="diag_entry_events_count">
+        <item quantity="one">%1$d incident</item>
+        <item quantity="few">%1$d incidenta</item>
+        <item quantity="other">%1$d incidenata</item>
+    </plurals>
+    <string name="diag_entry_events_none">nema incidenata</string>
+    <string name="diag_entry_lookup">Potraži kod</string>
+    <string name="diag_entry_bike_log">Dnevnik bicikla</string>
+    <string name="diag_entry_bike_log_unread">još nije pročitan</string>
+    <string name="diag_entry_bike_log_read">pročitan u %1$s</string>
+    <string name="diag_entry_raw">Sirovi podaci</string>
+    <string name="diag_no_fault">Bicikl ne javlja nijednu grešku.</string>
+</resources>

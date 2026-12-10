@@ -92,7 +92,7 @@ object SoundImport {
                     bikeName = bikeName,
                     firmware = firmware,
                 )
-                return@withContext Report(imported = 1, sourceKind = SourceKind.VM_SOUND, skippedInvalid = if (info.uploadable) 0 else 0)
+                return@withContext Report(imported = 1, sourceKind = SourceKind.VM_SOUND)
             }
         }
 
@@ -219,113 +219,120 @@ object SoundImport {
     ): Report {
         val resolver = context.contentResolver
         // First pass: check if it is a YABA SoundArchive backup ZIP.
-        val restored = resolver.openInputStream(uri)?.use { archive.importArchiveZip(it) }
-            ?: throw ImportException(ImportException.Code.CANNOT_OPEN)
+        // Entry names that are not UTF-8 (an older Windows ZIP) are read again with the ZIP format's own code page.
+        val restored = readZipWithNameFallback { names ->
+            resolver.openInputStream(uri)?.use { archive.importArchiveZip(it, names) }
+                ?: throw ImportException(ImportException.Code.CANNOT_OPEN)
+        }
         if (restored >= 0) {
             if (restored == 0) throw ImportException(ImportException.Code.EMPTY_OR_UNRECOGNIZED)
             return Report(imported = restored, sourceKind = SourceKind.ARCHIVE_ZIP)
         }
 
         // Second pass: inspect ZIP entries for S6 `audio.pak`, zipped SPI dumps, or individual `.vms`/`.wav` clips.
-        var count = 0
-        var kind = SourceKind.ARCHIVE_ZIP
-        var skipped = 0
+        // A pass that stops at a name that is not UTF-8 starts again from the first entry; what it stored before is
+        // stored again under the same id (the archive is content-addressed), and its counts are dropped.
+        return readZipWithNameFallback { names ->
+            var count = 0
+            var kind = SourceKind.ARCHIVE_ZIP
+            var skipped = 0
 
-        resolver.openInputStream(uri)?.use { raw ->
-            ZipInputStream(raw.buffered()).use { zip ->
-                var ze = zip.nextEntry
-                while (ze != null) {
-                    val entryName = ze.name
-                    val baseName = entryName.substringAfterLast('/')
-                    val lower = baseName.lowercase(Locale.ROOT)
-                    if (!ze.isDirectory && !baseName.startsWith(".")) {
-                        when {
-                            lower == "audio.pak" || lower.endsWith("-audio.pak") -> {
-                                // S6 audio.pak contains only S6 WAV clips (no bike secrets); stage briefly in cacheDir to parse PACK directory.
-                                val tmp = File.createTempFile("s6pak_", ".tmp", context.cacheDir)
-                                try {
-                                    tmp.outputStream().use { out -> copyBounded(zip, out, 32L * 1024 * 1024) }
-                                    val s6Clips = SeekableBytes.ofFile(tmp).use { S6AudioPak.extract(it) }
-                                    for (c in s6Clips) {
+            resolver.openInputStream(uri)?.use { raw ->
+                ZipInputStream(raw.buffered(), names).use { zip ->
+                    var ze = zip.nextEntryOrBadName()
+                    while (ze != null) {
+                        val entryName = ze.name
+                        val baseName = entryName.substringAfterLast('/')
+                        val lower = baseName.lowercase(Locale.ROOT)
+                        if (!ze.isDirectory && !baseName.startsWith(".")) {
+                            when {
+                                lower == "audio.pak" || lower.endsWith("-audio.pak") -> {
+                                    // S6 audio.pak contains only S6 WAV clips (no bike secrets); stage briefly in cacheDir to parse PACK directory.
+                                    val tmp = File.createTempFile("s6pak_", ".tmp", context.cacheDir)
+                                    try {
+                                        tmp.outputStream().use { out -> copyBounded(zip, out, 32L * 1024 * 1024) }
+                                        val s6Clips = SeekableBytes.ofFile(tmp).use { S6AudioPak.extract(it) }
+                                        for (c in s6Clips) {
+                                            archive.store(
+                                                bytes = c.vmSound,
+                                                name = c.name,
+                                                kind = ArchiveKind.IMPORTED,
+                                                soundId = c.soundId,
+                                                sourceTag = c.sourceTag,
+                                            )
+                                            count++
+                                        }
+                                        if (s6Clips.isNotEmpty()) kind = SourceKind.S6_PAK
+                                    } finally {
+                                        tmp.delete()
+                                    }
+                                }
+                                lower.endsWith(".rom") || (ze.size >= FlashDump.AUDIO_REGION_BASE + FlashDump.SLOT_STRIDE && (lower.endsWith(".bin") || lower.endsWith(".dump"))) -> {
+                                    // Stream directly without writing the SPI dump to disk!
+                                    val hint = if (ze.size > 0) ze.size else FlashDump.FULL_DUMP_BYTES
+                                    val rep = FlashDump.extractSpiDumpStream(zip, hint, ::resolveSoundName)
+                                    for (c in rep.clips) {
                                         archive.store(
                                             bytes = c.vmSound,
                                             name = c.name,
-                                            kind = ArchiveKind.IMPORTED,
+                                            kind = ArchiveKind.DUMP,
                                             soundId = c.soundId,
+                                            dumpSlot = c.dumpSlot,
+                                            mac = mac,
+                                            bikeName = bikeName,
+                                            firmware = firmware,
                                             sourceTag = c.sourceTag,
                                         )
                                         count++
                                     }
-                                    if (s6Clips.isNotEmpty()) kind = SourceKind.S6_PAK
-                                } finally {
-                                    tmp.delete()
+                                    skipped += rep.skippedInvalidSlots.size
+                                    if (rep.clips.isNotEmpty()) kind = SourceKind.SPI_DUMP
                                 }
-                            }
-                            lower.endsWith(".rom") || (ze.size >= FlashDump.AUDIO_REGION_BASE + FlashDump.SLOT_STRIDE && (lower.endsWith(".bin") || lower.endsWith(".dump"))) -> {
-                                // Stream directly without writing the SPI dump to disk!
-                                val hint = if (ze.size > 0) ze.size else FlashDump.FULL_DUMP_BYTES
-                                val rep = FlashDump.extractSpiDumpStream(zip, hint, ::resolveSoundName)
-                                for (c in rep.clips) {
-                                    archive.store(
-                                        bytes = c.vmSound,
-                                        name = c.name,
-                                        kind = ArchiveKind.DUMP,
-                                        soundId = c.soundId,
-                                        dumpSlot = c.dumpSlot,
-                                        mac = mac,
-                                        bikeName = bikeName,
-                                        firmware = firmware,
-                                        sourceTag = c.sourceTag,
-                                    )
-                                    count++
+                                lower.endsWith(".vms") -> {
+                                    val bytes = readBounded(zip, VmSound.MAX_DUMP_BYTES)
+                                    if (bytes.size <= VmSound.MAX_DUMP_BYTES && VmSound.check(bytes, forUpload = false) != null) {
+                                        archive.store(
+                                            bytes = bytes,
+                                            name = baseName.substringBeforeLast('.'),
+                                            kind = ArchiveKind.IMPORTED,
+                                            mac = mac,
+                                            bikeName = bikeName,
+                                            firmware = firmware,
+                                        )
+                                        count++
+                                        kind = SourceKind.VM_SOUND
+                                    } else skipped++
                                 }
-                                skipped += rep.skippedInvalidSlots.size
-                                if (rep.clips.isNotEmpty()) kind = SourceKind.SPI_DUMP
-                            }
-                            lower.endsWith(".vms") -> {
-                                val bytes = readBounded(zip, VmSound.MAX_DUMP_BYTES)
-                                if (bytes.size <= VmSound.MAX_DUMP_BYTES && VmSound.check(bytes, forUpload = false) != null) {
-                                    archive.store(
-                                        bytes = bytes,
-                                        name = baseName.substringBeforeLast('.'),
-                                        kind = ArchiveKind.IMPORTED,
-                                        mac = mac,
-                                        bikeName = bikeName,
-                                        firmware = firmware,
-                                    )
-                                    count++
-                                    kind = SourceKind.VM_SOUND
-                                } else skipped++
-                            }
-                            lower.endsWith(".wav") -> {
-                                val bytes = readBounded(zip, VmSound.MAX_UPLOAD_BYTES)
-                                val wrapped = tryWrapOrResampleWav(bytes)
-                                if (wrapped != null) {
-                                    archive.store(
-                                        bytes = wrapped,
-                                        name = baseName.substringBeforeLast('.'),
-                                        kind = ArchiveKind.IMPORTED,
-                                        mac = mac,
-                                        bikeName = bikeName,
-                                        firmware = firmware,
-                                    )
-                                    count++
-                                    kind = SourceKind.WAV_LOSSLESS
-                                } else skipped++
+                                lower.endsWith(".wav") -> {
+                                    val bytes = readBounded(zip, VmSound.MAX_UPLOAD_BYTES)
+                                    val wrapped = tryWrapOrResampleWav(bytes)
+                                    if (wrapped != null) {
+                                        archive.store(
+                                            bytes = wrapped,
+                                            name = baseName.substringBeforeLast('.'),
+                                            kind = ArchiveKind.IMPORTED,
+                                            mac = mac,
+                                            bikeName = bikeName,
+                                            firmware = firmware,
+                                        )
+                                        count++
+                                        kind = SourceKind.WAV_LOSSLESS
+                                    } else skipped++
+                                }
                             }
                         }
+                        zip.closeEntry()
+                        ze = zip.nextEntryOrBadName()
                     }
-                    zip.closeEntry()
-                    ze = zip.nextEntry
                 }
-            }
-        } ?: throw ImportException(ImportException.Code.CANNOT_OPEN)
+            } ?: throw ImportException(ImportException.Code.CANNOT_OPEN)
 
-        if (count == 0) throw ImportException(ImportException.Code.EMPTY_OR_UNRECOGNIZED)
-        return Report(imported = count, sourceKind = kind, skippedInvalid = skipped)
+            if (count == 0) throw ImportException(ImportException.Code.EMPTY_OR_UNRECOGNIZED)
+            Report(imported = count, sourceKind = kind, skippedInvalid = skipped)
+        }
     }
 
-    private fun tryWrapOrResampleWav(wavBytes: ByteArray): ByteArray? {
+    internal fun tryWrapOrResampleWav(wavBytes: ByteArray): ByteArray? {
         val info = VmSound.inspectCanonicalWav(wavBytes, forUpload = false).getOrNull() ?: return null
         if (info.sampleRate in STANDARD_S3_RATES && wavBytes.size + VmSound.HEADER_BYTES <= VmSound.MAX_UPLOAD_BYTES) {
             return VmSound.wrapCanonicalWav(wavBytes, forUpload = true)

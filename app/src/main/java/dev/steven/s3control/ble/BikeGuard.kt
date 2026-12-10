@@ -104,7 +104,7 @@ class BikeGuard(
                     record(
                         EventLog.Kind.ERROR,
                         I18n.get(R.string.guard_core_log_sequence_failed, I18n.get(R.string.guard_core_step_internal), e.message ?: e.javaClass.simpleName),
-                        null, EventLog.Code.GUARD,
+                        null, EventLog.Code.GUARD, eventKind = GuardEventKinds.INTERNAL_FAILURE,
                     )
                 }
             }
@@ -218,7 +218,7 @@ class BikeGuard(
             store.clear()
             inbox.trySend(Do {
                 machine = machine.copy(issue = GuardIssue.BIKE_GONE, issueValue = null, issueDetail = null)
-                record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_bike_gone), null, EventLog.Code.GUARD)
+                record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_bike_gone), null, EventLog.Code.GUARD, eventKind = GuardEventKinds.BIKE_GONE)
                 publish()
             })
             return
@@ -233,7 +233,7 @@ class BikeGuard(
         // The "Zuletzt" list comes back from the journal (before the restore's own line is written).
         val since = stored.armedAt ?: 0L
         inbox.trySend(Do {
-            val old = journal.recent(since, MAX_EVENTS).map { GuardEvent(it.atMillis, it.text, it.alarm) }
+            val old = journal.recent(since, MAX_EVENTS).map { GuardEvent(it.atMillis, it.text, it.alarm, GuardEventKinds.restored(it.alarm)) }
             events = (events + old).sortedByDescending { it.atMillis }.take(MAX_EVENTS)
             publish()
         })
@@ -404,14 +404,15 @@ class BikeGuard(
     }
 
     /**
-     * OFF: the controller lets go, the store forgets everything but "Sirene sofort". The service is not stopped from
+     * OFF: the controller lets go, the store forgets everything but "Sirene sofort" and an alarm mode YABA still owes
+     * the bike ([GuardLogic.owedCleanupMac]). The service is not stopped from
      * here: one that has not reached startForeground yet would crash the app; it stops itself once [serviceWanted] is
      * false (in onStartCommand or on the next state).
      */
     private fun stop() {
-        val owedCleanupMac = armedBike?.normalizedMac?.takeIf {
-            store.cleanupAlarmModeMac == it && (machine.restoreAlarmMode || armModeWritten)
-        }
+        // The stored key alone decides: [machine] is already the fresh OFF machine here, and after a process restart
+        // nothing in memory remembers that YABA switched 5524 on.
+        val owedCleanupMac = GuardLogic.owedCleanupMac(armedBike?.normalizedMac, store.cleanupAlarmModeMac)
         active = false
         serviceWanted = false
         bike.guardArmed = false
@@ -486,6 +487,8 @@ class BikeGuard(
             issueDetail = m.issueDetail,
             events = events,
             lostNotified = m.lostNotified,
+            lostSinceMillis = if (m.phase == GuardPhase.LOST) m.linkDownSince else null,
+            snoozeUntilMillis = m.snoozeUntil.takeIf { m.active && it > now() },
         )
         _state.value = demoState ?: live
     }
@@ -528,7 +531,7 @@ class BikeGuard(
                     t.ch.label, short, hex(sig), prev?.let(::hex) ?: "–",
                     I18n.get(if (t.pushed) R.string.guard_core_log_pushed else R.string.guard_core_log_read),
                 )
-                record(EventLog.Kind.STATE, text, null, EventLog.Code.GUARD, at = t.atMillis)
+                record(EventLog.Kind.STATE, text, null, EventLog.Code.GUARD, at = t.atMillis, eventKind = GuardEventKinds.VALUE)
             }
         }
         // 5522 pushed 1: the bike asks to be unlocked; for the Wache a motion report (never an unlock, BikeController).
@@ -544,54 +547,56 @@ class BikeGuard(
         }
         hourCount++
         if (hourCount <= VALUE_LINES_PER_HOUR) return true
-        if (hourCount == VALUE_LINES_PER_HOUR + 1) record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_value_cap), null, EventLog.Code.GUARD, at = at)
+        if (hourCount == VALUE_LINES_PER_HOUR + 1) record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_value_cap), null, EventLog.Code.GUARD, at = at, eventKind = GuardEventKinds.VALUE)
         return false
     }
 
     private fun logLine(line: GuardLogLine) {
         val g = EventLog.Code.GUARD
+        // The line's kind for the UI (UX 1.2, 5.8); ArmFinished writes the plain arming line first.
+        val kind = GuardEventKinds.of(line)
         when (line) {
             is GuardLogLine.ArmFinished -> {
                 val r = line.result
-                record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_arming, v(r.mode0), v(r.lock0), v(r.defence0)), null, g)
+                record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_arming, v(r.mode0), v(r.lock0), v(r.defence0)), null, g, eventKind = GuardEventKinds.ARMING_LINE)
                 when (r.outcome) {
                     ArmOutcome.WATCHING -> if (r.path == ArmPath.DIRECT) {
-                        record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_armed_direct), null, g)
+                        record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_armed_direct), null, g, eventKind = kind)
                     } else {
                         val seconds = String.format(Locale.getDefault(), "%.1f", r.waitedMs / 1000.0)
-                        record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_armed_native, seconds), null, g)
+                        record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_armed_native, seconds), null, g, eventKind = kind)
                     }
-                    ArmOutcome.UNCONFIRMED -> record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_armed_unconfirmed, v(r.defence)), null, g)
-                    else -> record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_arm_failed, armReason(r)), null, g)
+                    ArmOutcome.UNCONFIRMED -> record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_armed_unconfirmed, v(r.defence)), null, g, eventKind = kind)
+                    else -> record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_arm_failed, armReason(r)), null, g, eventKind = kind)
                 }
             }
-            is GuardLogLine.Ignored -> record(EventLog.Kind.STATE, I18n.get(R.string.guard_core_log_ignored, GuardTexts.trigger(line.trigger)), null, g)
+            is GuardLogLine.Ignored -> record(EventLog.Kind.STATE, I18n.get(R.string.guard_core_log_ignored, GuardTexts.trigger(line.trigger)), null, g, eventKind = kind)
             is GuardLogLine.Trigger -> {
                 val a = alarmOf(line.alarm)
                 val siren = GuardTexts.siren(a.siren, a.cycle)
                 val detail = (listOf(siren) + line.others.map(GuardTexts::trigger)).filter { it.isNotEmpty() }.joinToString(" ")
-                record(EventLog.Kind.ALERT, GuardTexts.trigger(a.trigger), detail.ifEmpty { null }, EventLog.Code.GUARD_ALARM, alert = true, at = a.atMillis)
+                record(EventLog.Kind.ALERT, GuardTexts.trigger(a.trigger), detail.ifEmpty { null }, EventLog.Code.GUARD_ALARM, alert = true, at = a.atMillis, eventKind = kind)
             }
-            is GuardLogLine.Siren -> record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_siren, v(line.defence)), null, g)
-            is GuardLogLine.Rearmed -> record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_rearmed, v(line.defence), v(line.lock)), null, g)
-            is GuardLogLine.Relocked -> record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_relocked, v(line.lock)), null, g)
-            is GuardLogLine.NotLocked -> record(EventLog.Kind.ALERT, I18n.get(R.string.guard_core_log_not_locked, v(line.lock)), null, g)
-            GuardLogLine.Held -> record(EventLog.Kind.ALERT, I18n.get(R.string.guard_core_log_held), null, g)
-            is GuardLogLine.WatchSeen -> record(EventLog.Kind.STATE, I18n.get(R.string.guard_core_log_watch_seen), null, g)
-            is GuardLogLine.WatchLeft -> record(EventLog.Kind.STATE, I18n.get(R.string.guard_core_log_watch_left, v(line.defence)), null, g)
-            is GuardLogLine.Cancelled -> record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_cancelled, stepName(line.kind)), null, g)
-            GuardLogLine.DisarmedUnconfirmed -> record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_disarmed_unconfirmed), null, g)
-            GuardLogLine.Silence -> record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_silence), null, g)
-            is GuardLogLine.Disarmed -> record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_disarmed, v(line.defence), v(line.lock)), null, g)
-            GuardLogLine.DisarmedOffline -> record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_disarmed_offline), null, g)
-            GuardLogLine.Lost -> record(EventLog.Kind.ALERT, I18n.get(R.string.guard_core_log_lost), null, g)
-            is GuardLogLine.Back -> record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_back, v(line.defence), v(line.lock)), null, g)
-            GuardLogLine.Budget -> record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_budget), null, g)
-            GuardLogLine.Restored -> record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_restored), null, g)
+            is GuardLogLine.Siren -> record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_siren, v(line.defence)), null, g, eventKind = kind)
+            is GuardLogLine.Rearmed -> record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_rearmed, v(line.defence), v(line.lock)), null, g, eventKind = kind)
+            is GuardLogLine.Relocked -> record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_relocked, v(line.lock)), null, g, eventKind = kind)
+            is GuardLogLine.NotLocked -> record(EventLog.Kind.ALERT, I18n.get(R.string.guard_core_log_not_locked, v(line.lock)), null, g, eventKind = kind)
+            GuardLogLine.Held -> record(EventLog.Kind.ALERT, I18n.get(R.string.guard_core_log_held), null, g, eventKind = kind)
+            is GuardLogLine.WatchSeen -> record(EventLog.Kind.STATE, I18n.get(R.string.guard_core_log_watch_seen), null, g, eventKind = kind)
+            is GuardLogLine.WatchLeft -> record(EventLog.Kind.STATE, I18n.get(R.string.guard_core_log_watch_left, v(line.defence)), null, g, eventKind = kind)
+            is GuardLogLine.Cancelled -> record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_cancelled, stepName(line.kind)), null, g, eventKind = kind)
+            GuardLogLine.DisarmedUnconfirmed -> record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_disarmed_unconfirmed), null, g, eventKind = kind)
+            GuardLogLine.Silence -> record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_silence), null, g, eventKind = kind)
+            is GuardLogLine.Disarmed -> record(EventLog.Kind.COMMAND, I18n.get(R.string.guard_core_log_disarmed, v(line.defence), v(line.lock)), null, g, eventKind = kind)
+            GuardLogLine.DisarmedOffline -> record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_disarmed_offline), null, g, eventKind = kind)
+            GuardLogLine.Lost -> record(EventLog.Kind.ALERT, I18n.get(R.string.guard_core_log_lost), null, g, eventKind = kind)
+            is GuardLogLine.Back -> record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_back, v(line.defence), v(line.lock)), null, g, eventKind = kind)
+            GuardLogLine.Budget -> record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_budget), null, g, eventKind = kind)
+            GuardLogLine.Restored -> record(EventLog.Kind.INFO, I18n.get(R.string.guard_core_log_restored), null, g, eventKind = kind)
             is GuardLogLine.SequenceFailed -> record(
                 EventLog.Kind.ERROR,
                 I18n.get(R.string.guard_core_log_sequence_failed, stepName(line.kind), line.error ?: "?"),
-                null, g,
+                null, g, eventKind = kind,
             )
         }
     }
@@ -606,10 +611,18 @@ class BikeGuard(
     }
 
     /** One Wache line: event log, journal file and the "Zuletzt" list. */
-    private fun record(kind: EventLog.Kind, message: String, detail: String?, code: EventLog.Code, alert: Boolean = false, at: Long = now()) {
+    private fun record(
+        kind: EventLog.Kind,
+        message: String,
+        detail: String?,
+        code: EventLog.Code,
+        alert: Boolean = false,
+        at: Long = now(),
+        eventKind: GuardEventKind = GuardEventKind.TRACE,
+    ) {
         log.add(kind, message, detail, code)
         journal.append(at, if (alert) GuardJournal.KIND_ALARM else kind.name, message, detail)
-        events = (listOf(GuardEvent(at, message, alert)) + events).take(MAX_EVENTS)
+        events = (listOf(GuardEvent(at, message, alert, eventKind)) + events).take(MAX_EVENTS)
         publish()
     }
 
@@ -643,4 +656,47 @@ class BikeGuard(
             "5561" to 1, "5562" to 1, "5563" to 8, "5568" to 3, "5569" to 1,
         )
     }
+}
+
+/**
+ * The [GuardEventKind] each Wache line carries (UX 1.2, 5.8). Pure, so GuardEventKindTest pins it; [BikeGuard.record]
+ * stores it with the line. The kinds change no behaviour: the UI shows every kind but [GuardEventKind.TRACE] as a human
+ * line, and Diagnose and the journal keep every line as it was written.
+ */
+internal object GuardEventKinds {
+    /** The line "Wache: wird scharf geschaltet (…)" that [GuardLogLine.ArmFinished] writes before its outcome. */
+    val ARMING_LINE = GuardEventKind.TRACE
+
+    /** A value change the bike reported while armed, and the line that says the hourly cap is reached. */
+    val VALUE = GuardEventKind.TRACE
+
+    /** "Wache beendet: das Bike ist nicht mehr gespeichert" (restore found no bike). */
+    val BIKE_GONE = GuardEventKind.ENDED
+
+    /** A step of the actor itself threw: the Wache runs on, the line names what failed. */
+    val INTERNAL_FAILURE = GuardEventKind.ISSUE
+
+    /** The kind of the line [line] writes (for ArmFinished: its outcome line). */
+    fun of(line: GuardLogLine): GuardEventKind = when (line) {
+        is GuardLogLine.ArmFinished -> when (line.result.outcome) {
+            ArmOutcome.WATCHING -> GuardEventKind.ARMED
+            ArmOutcome.UNCONFIRMED -> GuardEventKind.ARMED_UNCONFIRMED
+            else -> GuardEventKind.ARM_FAILED
+        }
+        is GuardLogLine.Ignored -> GuardEventKind.TRACE
+        is GuardLogLine.Trigger -> GuardEventKind.TRIGGER
+        is GuardLogLine.Siren -> GuardEventKind.SIREN
+        is GuardLogLine.Rearmed -> GuardEventKind.REARMED
+        is GuardLogLine.Relocked -> GuardEventKind.RELOCKED
+        is GuardLogLine.NotLocked, GuardLogLine.Held, GuardLogLine.Budget, is GuardLogLine.SequenceFailed,
+        GuardLogLine.DisarmedUnconfirmed -> GuardEventKind.ISSUE
+        is GuardLogLine.WatchSeen, is GuardLogLine.WatchLeft, is GuardLogLine.Cancelled, GuardLogLine.Restored -> GuardEventKind.TRACE
+        GuardLogLine.Silence -> GuardEventKind.SILENCE
+        is GuardLogLine.Disarmed, GuardLogLine.DisarmedOffline -> GuardEventKind.ENDED
+        GuardLogLine.Lost -> GuardEventKind.LOST
+        is GuardLogLine.Back -> GuardEventKind.BACK
+    }
+
+    /** A line read back from the journal after a restart: the journal keeps only whether it was an alarm. */
+    fun restored(alarm: Boolean): GuardEventKind = if (alarm) GuardEventKind.TRIGGER else GuardEventKind.TRACE
 }

@@ -1,28 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Sound archive, SPI dump & S6 import, microphone recording run, sound sets, and bike-log sound history. -->
 <resources>
-    <string name="archive_title">Archive</string>
-    <string name="archive_hint">Every sound YABA sends, records or imports stays on this phone without automatic pruning, ready to preview, share as a ZIP or send to any slot.</string>
     <string name="archive_empty">No sounds archived on this phone yet. Record your bike’s sounds or import a VM_SOUND, WAV, S6 audio bundle or SPI flash dump.</string>
-    <plurals name="archive_summary_count">
-        <item quantity="one">%1$d\u00A0sound · %2$s</item>
-        <item quantity="other">%1$d\u00A0sounds · %2$s</item>
-    </plurals>
     <string name="archive_size_kb">%1$d\u00A0kB</string>
     <string name="archive_size_mb">%1$s\u00A0MB</string>
 
-    <string name="archive_kind_recorded">Mic recording</string>
-    <string name="archive_kind_dump">Original from flash dump</string>
-    <string name="archive_kind_s6">VanMoof\u00A0S6</string>
-    <string name="archive_kind_cc0">Sound set</string>
     <string name="archive_kind_sent">Sent</string>
-    <string name="archive_kind_imported">Imported</string>
-    <string name="archive_row_meta">%1$s · %2$s</string>
-    <string name="archive_send_action">Send</string>
-    <string name="archive_delete_action">Delete</string>
-    <string name="archive_send_sheet_title">Target slot for “%1$s”</string>
-    <string name="archive_send_bell_slot">Bell tone (replaces “%1$s”)</string>
-    <string name="archive_more">Show more sounds</string>
 
     <!-- Import & ZIP backup -->
     <string name="archive_import_button">Import file or flash dump</string>
@@ -46,16 +29,12 @@
     <string name="archive_saved_zip_ok">Archive saved as ZIP.</string>
 
     <!-- Microphone recording run -->
-    <string name="archive_run_title">Record sounds from bike</string>
-    <string name="archive_run_hint">While parked, YABA plays the everyday signals one by one and records each one with the phone microphone. Alarms and Apple Find\u00A0My tones are never triggered automatically.</string>
-    <string name="archive_run_include_loud">Also record the 6 loud bells and horns</string>
     <plurals name="archive_run_start">
         <item quantity="one">Record %1$d\u00A0sound</item>
         <item quantity="other">Record %1$d\u00A0sounds</item>
     </plurals>
     <string name="archive_run_stop">Stop recording</string>
     <string name="archive_run_progress">Recording “%1$s” (%2$d of %3$d)</string>
-    <string name="archive_run_single_progress">Recording “%1$s”…</string>
     <string name="archive_run_keep_quiet">Hold the phone close to the top tube. Stopping ends the run; the sound already playing finishes on the bike.</string>
     <plurals name="archive_run_done">
         <item quantity="one">Saved %1$d\u00A0recording.</item>
@@ -64,41 +43,11 @@
     <string name="archive_run_done_notes">%1$d\u00A0without audible signal, %2$d\u00A0muted skipped.</string>
     <string name="archive_run_disturbed">Recording stopped because the bike moved or a button was pressed. Completed takes were kept.</string>
     <string name="archive_run_tube_cd">Sound recording %1$d of %2$d</string>
-    <string name="archive_mic_perm_allow">Allow microphone</string>
-    <string name="archive_mic_perm_settings">Allow microphone in app settings</string>
     <string name="archive_mic_perm_hint">YABA needs microphone access to record your bike’s speaker. It listens only while you run a recording.</string>
 
     <!-- Pre-overwrite protection, Find My gating & self-healing bell -->
-    <string name="archive_record_first_action">Record first</string>
-    <string name="archive_bell_confirm_title">Overwrite current bell slot</string>
-    <string name="archive_bell_confirm_text">YABA does not have a recording of the sound currently stored in “%1$s”. You can record it with the microphone right now before sending the new file.</string>
     <string name="archive_findmy_standstill">The locate tone puts the bike into its Find\u00A0My state for five seconds and can only be played while parked.</string>
     <string name="archive_fmn_tiers_note">On an S3 with Apple Find\u00A0My, the firmware also uses the Find\u00A0My tones for pairing, toggling on or off (double-press power while unlocked) and unpairing (5× power press).</string>
-    <string name="archive_heal_bell_title">Custom bell transfer incomplete</string>
-    <string name="archive_heal_bell_text">The last transfer of “%1$s” broke off. YABA switched your handlebar bell to Ding-Dong in the meantime so it stays audible.</string>
-    <string name="archive_heal_bell_action">Resend “%1$s”</string>
-
-    <!-- Sound sets -->
-    <string name="archive_sets_title">Sound sets</string>
-    <string name="archive_sets_hint">Five matched tones for bell, lock, unlock, startup and shutdown in one queued transfer. Every file is stored in your archive first.</string>
-    <string name="archive_set_crystal_name">Crystal</string>
-    <string name="archive_set_crystal_desc">Clear harmonic bell chimes</string>
-    <string name="archive_set_analog_name">Analog</string>
-    <string name="archive_set_analog_desc">Warm studio synth pulses</string>
-    <string name="archive_set_gracht_name">Canal</string>
-    <string name="archive_set_gracht_desc">Classic brass bicycle bell overtones</string>
-    <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
-    <string name="archive_set_s6_desc">Assembled from your imported S6 sounds</string>
-    <string name="archive_set_s6_builtin_desc">Ping, lock, unlock, startup and shutdown from the S6</string>
-    <string name="archive_s6_chooser_hint">Original S6 tones, converted for the S3. Tap a row to preview on this phone.</string>
-    <string name="archive_s6_show_all">Show all %1$d\u00A0S6 tones</string>
-    <string name="archive_s6_catalog_summary">%1$d\u00A0tones built in</string>
-    <string name="archive_set_send">Send set</string>
-    <string name="archive_set_sending">Sending %1$s: “%2$s” (%3$d/%4$d, %5$d%%)</string>
-    <string name="archive_set_done">Sound set “%1$s” (%2$d\u00A0sounds) transferred.</string>
-    <string name="archive_set_failed">Sound set “%1$s” stopped after %2$d of %3$d\u00A0sounds.</string>
-    <string name="archive_set_confirm_title">Overwrite %1$d\u00A0tones on the bike</string>
-    <string name="archive_set_confirm_text">YABA has no recording yet for: %1$s. You can record those tones over the microphone before “%2$s” is sent.</string>
 
     <!-- Bike-log sound & Apple Find My history -->
     <string name="archive_log_title">Sounds &amp; Find\u00A0My in log</string>
@@ -125,4 +74,81 @@
         <item quantity="one">%1$d\u00A0Find\u00A0My signal</item>
         <item quantity="other">%1$d\u00A0Find\u00A0My signals</item>
     </plurals>
+    <!-- klang 1.2 (generated block, UX 1.2 section 6): begin -->
+    <string name="sets_s6_name">VanMoof\u00A0S6</string>
+    <string name="sets_s6_tag">from the VanMoof S6</string>
+    <string name="sets_s6_origin">Six sounds from the VanMoof S6, converted for the S3.</string>
+    <string name="sets_factory_name">Factory sounds</string>
+    <string name="sets_factory_tag">saved: %1$d of 6</string>
+    <string name="sets_factory_origin">The sound from the factory, from your copies and the S3 originals.</string>
+    <string name="sets_factory_primary">Bring back factory sounds</string>
+    <string name="sets_crystal_name">Crystal</string>
+    <string name="sets_analog_name">Analog</string>
+    <string name="sets_brass_name">Brass</string>
+    <string name="sets_selfmade_tag">made by YABA</string>
+    <string name="sets_crystal_origin">Clear bell sounds, made by YABA itself and free to use (CC0). The charging tone stays.</string>
+    <string name="sets_analog_origin">Warm, short sounds like from an old synthesizer, made by YABA itself and free to use (CC0). The charging tone stays.</string>
+    <string name="sets_brass_origin">Bright brass bells with overtones, made by YABA itself and free to use (CC0). The charging tone stays.</string>
+    <string name="sets_send">Send to the bike</string>
+    <string name="s6cat_bells">Bells</string>
+    <string name="s6cat_controls">Controls</string>
+    <string name="s6cat_assist">Assist</string>
+    <string name="s6cat_system">System</string>
+    <string name="s6cat_find_my">Find My</string>
+    <string name="s6cat_navigation">Navigation</string>
+    <string name="s6cat_alarm">Alarm</string>
+    <string name="s6name_bell_ping">Ping</string>
+    <string name="s6name_bell_classic">Classic</string>
+    <string name="s6name_bell_dingdong">Ding-dong</string>
+    <string name="s6name_bell_bramm">Bramm</string>
+    <string name="s6name_bell_laser">Laser</string>
+    <string name="s6name_bell_flash">Flash</string>
+    <string name="s6name_bell_cat">Cat</string>
+    <string name="s6name_bell_quack">Quack</string>
+    <string name="s6name_positive">Confirm</string>
+    <string name="s6name_negative">Decline</string>
+    <string name="s6name_setting">Setting</string>
+    <string name="s6name_error">Error</string>
+    <string name="s6name_code">Code</string>
+    <string name="s6name_lock">Lock</string>
+    <string name="s6name_unlock_fail">Unlock failed</string>
+    <string name="s6name_locate">Locate</string>
+    <string name="s6name_power0">Assist 0</string>
+    <string name="s6name_power1">Assist 1</string>
+    <string name="s6name_power2">Assist 2</string>
+    <string name="s6name_power3">Assist 3</string>
+    <string name="s6name_power4">Assist 4</string>
+    <string name="s6name_boost">Boost</string>
+    <string name="s6name_boot">Boot</string>
+    <string name="s6name_startup">Start</string>
+    <string name="s6name_welcome">Welcome</string>
+    <string name="s6name_shutdown">Shut down</string>
+    <string name="s6name_sleep">Sleep</string>
+    <string name="s6name_charging">Charging</string>
+    <string name="s6name_reset">Reset</string>
+    <string name="s6name_update">Update</string>
+    <string name="s6name_update_success">Update done</string>
+    <string name="s6name_update_fail">Update failed</string>
+    <string name="s6name_findmy_pair">Find My pairing</string>
+    <string name="s6name_findmy_success">Find My ready</string>
+    <string name="s6name_findmy_fail">Find My failed</string>
+    <string name="s6name_findmy_enabled">Find My on</string>
+    <string name="s6name_findmy_disabled">Find My off</string>
+    <string name="s6name_alarm">Alarm</string>
+    <string name="s6name_alarm_warning1">Alarm warning 1</string>
+    <string name="s6name_alarm_warning2">Alarm warning 2</string>
+    <string name="s6name_nav_start">Route starts</string>
+    <string name="s6name_nav_straight">Straight on</string>
+    <string name="s6name_nav_left">Turn left</string>
+    <string name="s6name_nav_right">Turn right</string>
+    <string name="s6name_nav_wrong">Wrong turn</string>
+    <string name="s6name_nav_finish">Arrived</string>
+    <string name="s6name_indicator">Indicator</string>
+    <string name="s6name_crash">Crash</string>
+    <string name="s6name_crash_success">Crash reported</string>
+    <string name="s6name_s3_nebelhorn">Foghorn</string>
+    <string name="s6name_s3_ping">Ping</string>
+    <string name="s6name_s3_positive">Confirm</string>
+    <string name="s6name_s3_code">Code</string>
+    <string name="sets_brass_formerly">Formerly called “Canal”.</string>
 </resources>

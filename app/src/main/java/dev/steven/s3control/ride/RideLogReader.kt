@@ -435,12 +435,6 @@ object RideLogReader {
             return best?.takeIf { kotlin.math.abs(it.atMillis - atMillis) <= GAP_MS * sampleStride }
         }
 
-        /** Index in [events] of the event closest to [atMillis]. */
-        fun eventIndexAt(atMillis: Long): Int? {
-            if (events.isEmpty()) return null
-            return events.indices.minByOrNull { kotlin.math.abs(events[it].atMillis - atMillis) }
-        }
-
         /** The spans that hold at [atMillis] (a span closed by a row no longer holds at that row). */
         fun signalsAt(atMillis: Long): List<Signal> =
             spans.filter { it.holdsAt(atMillis) }.map { it.signal }.distinct()

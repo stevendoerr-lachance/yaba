@@ -4,7 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,15 +33,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
@@ -63,39 +59,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
-
-/**
- * One line of text that shrinks (down to [minSize]) instead of wrapping or clipping.
- * Expanded type is wide; tone names must still fit a quarter of the inner screen.
- * Uses subcomposition: do not place it inside an intrinsic-size measurement.
- */
-@Composable
-fun FitText(
-    text: String,
-    style: TextStyle,
-    color: Color,
-    modifier: Modifier = Modifier,
-    minSize: TextUnit = 12.sp,
-) {
-    val measurer = rememberTextMeasurer()
-    BoxWithConstraints(modifier) {
-        val maxPx = constraints.maxWidth
-        val bounded = constraints.hasBoundedWidth
-        val fitted = remember(text, style, maxPx, bounded) {
-            if (!bounded || !style.fontSize.isSp) return@remember style
-            val base = style.fontSize.value
-            val ratio = if (style.lineHeight.isSp) style.lineHeight.value / base else 1.2f
-            var size = base
-            var s = style
-            while (size > minSize.value && measurer.measure(text, s, softWrap = false, maxLines = 1).size.width > maxPx) {
-                size -= 1f
-                s = style.copy(fontSize = size.sp, lineHeight = (size * ratio).sp)
-            }
-            s
-        }
-        Text(text, style = fitted, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
-    }
-}
 
 /** How a tone name is set on a tile: its type and how many lines it may take. */
 @Immutable
@@ -226,40 +189,6 @@ private val ToneTileMinHeight = 108.dp
 
 /** A tile's own horizontal padding; the name gets the tile width minus twice this. */
 val TilePadX = 10.dp
-
-/**
- * Upload progress on the dot matrix: bell glyph, then a level bar that fills column by column.
- * Every new column sweeps across the display, so the transfer visibly "runs".
- */
-@Composable
-fun UploadMeter(fraction: Float, done: Boolean, modifier: Modifier = Modifier) {
-    val c = S3.colors
-    val barWidth = 29 // 5 (bell) + 2 (gap) + 29 = 36 columns
-    val f = if (done) 1f else fraction.coerceIn(0f, 1f)
-    val filled = if (done) barWidth else (f * barWidth).toInt()
-    val frame = remember(filled) {
-        MatrixFrame.text(MatrixFont.BELL.toString()) + MatrixFrame.gap(2) +
-            MatrixFrame.bar((filled + 0.5f) / barWidth, barWidth)
-    }
-    val percent = if (done) 100 else (f * 100).toInt().coerceIn(0, 99)
-    val progressState = if (done) {
-        stringResource(R.string.sound_upload_done_state)
-    } else {
-        stringResource(R.string.sound_upload_progress_state, percent)
-    }
-    Column(
-        modifier
-            .fillMaxWidth()
-            .semantics(mergeDescendants = true) {
-                progressBarRangeInfo = ProgressBarRangeInfo(f, 0f..1f)
-                stateDescription = progressState
-            },
-    ) {
-        MatrixDisplay(frame = frame, columns = 36, modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(S3.m))
-        Text(stringResource(R.string.sound_upload_percent, percent), style = S3.type.dataLarge, color = if (done) c.led else c.paint)
-    }
-}
 
 /**
  * The converted bell as a matrix waveform: peak level per column, mirrored around the middle row.

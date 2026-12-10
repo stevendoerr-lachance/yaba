@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Охрана (the guard design section 7): the section on Езда, the hero while it is active, the locked links. -->
-    <string name="guard_section_title">Охрана</string>
-    <string name="guard_intro">Охрана блокирует твой велосипед и включает его собственное наблюдение за движением. YABA остаётся на связи и уведомляет тебя на этом телефоне, как только распознаёт движение.</string>
     <string name="guard_arm">Поставить на охрану</string>
     <string name="guard_siren_now">Сирена сразу</string>
-    <string name="guard_siren_now_caption">При первом движении, которое распознаёт YABA, она включает сирену велосипеда. Без этой настройки YABA только уведомляет тебя; тогда велосипед сам включает сирену лишь после нескольких толчков.</string>
 
     <!-- Why arming is not offered (GuardRules.armBlocker) -->
     <string name="guard_blocker_not_connected">Сначала подключи YABA к велосипеду.</string>
@@ -15,34 +12,17 @@
 
     <!-- Phases -->
     <string name="guard_arming">Включение …</string>
-    <string name="guard_arming_text">YABA блокирует велосипед и ждёт, пока он подтвердит наблюдение за движением. Это занимает до %1$d секунд.</string>
-    <string name="guard_active_since">Охрана включена с %1$s</string>
-    <string name="guard_watch_bike">Велосипед сам следит за движением, а YABA остаётся на связи.</string>
-    <string name="guard_watch_unconfirmed">Велосипед не подтвердил наблюдение за движением (состояние сигнализации %1$d). Поэтому YABA распознаёт только вращающееся колесо, нажатые кнопки, замок и батарею.</string>
-    <string name="guard_watch_unconfirmed_unknown">Велосипед не подтвердил наблюдение за движением. Поэтому YABA распознаёт только вращающееся колесо, нажатые кнопки, замок и батарею.</string>
     <string name="guard_watch_retry">Повторить</string>
     <string name="guard_end">Снять с охраны</string>
     <string name="guard_silence">Выключить сирену</string>
-    <string name="guard_lever_hint">Сдвиг снимает велосипед с охраны и разблокирует его.</string>
-    <string name="guard_lever_hint_offline">Без связи YABA после сдвига ждёт велосипед до %1$d секунд. Если связь вернётся, велосипед разблокируется, иначе охрана снимается только в YABA.</string>
-    <string name="guard_alarm_at">Тревога в %1$s</string>
-    <string name="guard_rearming">Восстанавливает охрану …</string>
+    <string name="guard_lever_hint_offline">Без связи YABA ждёт велосипед до %1$d\u00A0секунд, иначе охрана снимается только в YABA.</string>
     <string name="guard_disarming">Снимает с охраны …</string>
-    <string name="guard_disarming_wait">YABA ждёт подключения к велосипеду до %1$d секунд.</string>
-    <string name="guard_lost_watch">Связь с велосипедом прервана. Наблюдение за движением на велосипеде продолжается, а YABA подключается заново.</string>
-    <string name="guard_lost">Связь с велосипедом прервана. YABA подключается заново.</string>
 
-    <!-- Latest lines -->
-    <string name="guard_events_title">Последние</string>
-    <string name="guard_events_all">Все события в разделе «Диагностика»</string>
     <string name="guard_share_journal">Поделиться журналом охраны</string>
 
     <!-- Hints -->
-    <string name="guard_notifications_off">Уведомления для YABA выключены. Сирена работает, но телефон не сообщит тебе о движении.</string>
-    <string name="guard_notifications_allow">Разрешить уведомления</string>
     <string name="guard_battery_hint">Исключи YABA из оптимизации батареи, чтобы Android не разрывал ночью связь с велосипедом.</string>
     <string name="guard_battery_open">Открыть настройки батареи</string>
-    <string name="guard_alarm_choice_locked">Пока охрана включена, сигнализация остаётся включённой.</string>
     <string name="guard_link_locked">Пока охрана включена, YABA остаётся подключённой к велосипеду. Сначала сними велосипед с охраны.</string>
 
     <!-- Issues (GuardState.issue) -->
@@ -72,4 +52,63 @@
     <string name="guard_issue_ended_partly">Охрана снята. YABA отправила команды велосипеду, но не получила ответа. Состояние велосипеда видно в разделе «Езда» после следующего подключения.</string>
     <string name="guard_issue_not_locked">Велосипед не заблокирован (замок сообщает %1$s). «Повторить» блокирует его и восстанавливает охрану.</string>
     <string name="guard_issue_not_locked_unknown">У YABA нет подтверждения, что велосипед заблокирован. «Повторить» блокирует его и восстанавливает охрану.</string>
+    <!-- UX 1.2 (GUARD): arm sheet, board, Wachposten, history, alarm bar, human lines. -->
+    <string name="guard_arm_sheet_title">Охрана</string>
+    <string name="guard_arm_sheet_lead">YABA блокирует велосипед и включает его тревогу. Если кто-то сдвинет велосипед, твой телефон сообщит об этом.</string>
+    <string name="guard_arm_sheet_end">Чтобы снять охрану, сдвинь ползунок в YABA. Резервный код, введённый на велосипеде, наоборот, поднимает тревогу.</string>
+    <string name="guard_board_bike">Велосипед</string>
+    <string name="guard_board_phone">Телефон</string>
+    <string name="guard_board_siren">Сирена</string>
+    <string name="guard_board_siren_switch">Сразу</string>
+    <string name="guard_board_row_cd">%1$s: %2$s</string>
+    <string name="guard_board_bike_preview">Блокируется и сам следит за движением.</string>
+    <string name="guard_board_bike_arming">Блокируется. YABA ждёт его подтверждения до %1$d\u00A0секунд.</string>
+    <string name="guard_board_bike_watching">Заблокирован, тревога включена.</string>
+    <string name="guard_board_bike_unconfirmed">Не подтвердил тревогу. Тогда YABA следит за колесом, кнопками, замком и батареей.</string>
+    <string name="guard_board_bike_alarm">Сообщает о движении.</string>
+    <string name="guard_board_bike_rearming">Снова блокируется и ставится на охрану.</string>
+    <string name="guard_board_bike_lost_watch">Вероятно, продолжает сам следить за движением и поднимает тревогу при толчках.</string>
+    <string name="guard_board_bike_lost">Не подтвердил тревогу. Без связи YABA не распознаёт движение.</string>
+    <string name="guard_board_bike_disarming">Разблокируется, охрана заканчивается.</string>
+    <string name="guard_board_phone_ok">Сообщает о каждом движении, даже при заблокированном экране.</string>
+    <string name="guard_board_phone_notifications_off">Ничего не сообщает, потому что уведомления для YABA выключены.</string>
+    <string name="guard_board_phone_allow">Разрешить</string>
+    <string name="guard_board_phone_battery">Android может закрыть YABA в фоне.</string>
+    <string name="guard_board_phone_alarm">Уведомил тебя в %1$s.</string>
+    <string name="guard_board_phone_lost">Узнаёт о движении, только когда связь вернётся.</string>
+    <string name="guard_board_siren_now">Включается при первом движении, не больше четырёх раз подряд.</string>
+    <string name="guard_board_siren_later">Включается, только если велосипед несколько раз встряхнут.</string>
+    <string name="guard_board_siren_yaba">Звучит, цикл %1$d из %2$d.</string>
+    <string name="guard_board_siren_bike">Звучит сирена велосипеда.</string>
+    <string name="guard_board_siren_snoozed">Выключена до %1$s. Потом снова включится при следующем движении.</string>
+    <string name="guard_board_siren_lost">Без связи включается, только если велосипед несколько раз встряхнут.</string>
+    <string name="guard_status_arming">Охрана включается</string>
+    <string name="guard_status_active">Охрана включена с %1$s</string>
+    <string name="guard_status_alarm">Тревога в %1$s</string>
+    <string name="guard_status_lost">Связь прервана с %1$s</string>
+    <string name="guard_status_disarming">Охрана снимается</string>
+    <string name="guard_status_disarming_offline">YABA ждёт велосипед до %1$d\u00A0секунд.</string>
+    <string name="guard_rearming_sending">Снова ставит на охрану …</string>
+    <string name="guard_silence_caption">Выключает сирену на две минуты. Велосипед остаётся заблокированным, а охрана продолжает работать.</string>
+    <string name="guard_lever_track">Сдвинь, чтобы снять</string>
+    <string name="guard_lever_hint_end">Снимает охрану и разблокирует велосипед.</string>
+    <string name="guard_last_line">Последнее: %1$s, %2$s.</string>
+    <string name="guard_last_line_sentence">Последнее в %1$s: %2$s</string>
+    <string name="guard_history_link">История (%1$d)</string>
+    <string name="guard_history_title">История охраны</string>
+    <string name="guard_history_all">Все измерения в разделе «Диагностика»</string>
+    <string name="guard_history_empty">Охрана пока ничего не сообщала.</string>
+    <string name="guard_alarm_bar">Тревога на велосипеде в %1$s</string>
+    <string name="guard_event_armed">Охрана включена, велосипед подтвердил</string>
+    <string name="guard_event_armed_unconfirmed">Охрана включена без подтверждения велосипеда</string>
+    <string name="guard_event_arm_failed">Не удалось поставить на охрану</string>
+    <string name="guard_event_siren">Сирена включена</string>
+    <string name="guard_event_silence">Сирена выключена</string>
+    <string name="guard_event_rearmed">Снова на охране</string>
+    <string name="guard_event_relocked">Велосипед снова заблокирован</string>
+    <string name="guard_event_lost">Связь прервана</string>
+    <string name="guard_event_back">Снова на связи</string>
+    <string name="guard_event_ended">Охрана снята</string>
+    <!-- /UX 1.2 -->
+    <string name="guard_board_battery_fix">Изменить</string>
 </resources>

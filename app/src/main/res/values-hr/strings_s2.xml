@@ -10,7 +10,7 @@
     <string name="core_fault_s2_3_name">Podnapon</string>
     <string name="core_fault_s2_3_hint">Napon baterije je prenizak. Napuniti bateriju.</string>
     <string name="core_fault_s2_motor_fast_alt_name">Motor prebrz (nepotvrđeno)</string>
-    <string name="core_fault_s2_motor_fast_alt_hint">Izvori se ne slažu oko ovog koda; jedan ga čita kao „motor prebrz”. Zabilježiti kada se pojavi.</string>
+    <string name="core_fault_s2_motor_fast_alt_hint">Izvori se ne slažu oko ovog koda; jedan ga čita kao „motor prebrz“. Zabilježiti kada se pojavi.</string>
     <string name="core_fault_s2_motor_fast_name">Motor prebrz</string>
     <string name="core_fault_s2_motor_fast_hint">Motor se okretao brže nego što je dopušteno, npr. nizbrdo. Obično nestane sam od sebe.</string>
     <string name="core_fault_s2_6_name">Prevelika struja</string>

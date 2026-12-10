@@ -1080,6 +1080,31 @@ class GuardLogicTest {
         assertEquals(listOf(GuardAction.RunRearm(owner = false)), parked.rearms())
     }
 
+    @Test
+    fun anOfflineEndAfterARestartStillOwesTheAlarmMode() {
+        // Armed with the alarm mode off (YABA wrote 5524 = 1 and the store kept the bike's MAC), then the process died.
+        val r = Run()
+        r.feed(GuardInput.Restore(T0, StoredGuard(armed = true, mac = "AA", armedAt = T0 - 3_600_000, bikeWatch = true, armPath = ArmPath.NATIVE, restoreAlarmMode = true)))
+        assertTrue(r.m.restoreAlarmMode)
+        // The bike stays out of reach: the disarm ends offline after 30 s.
+        r.feed(GuardInput.Disarm(T0 + 1_000))
+        val end = r.tick(T0 + 1_000 + GuardRules.DISARM_LINK_WAIT_MS + 1_000)
+        assertTrue(GuardAction.Stop in end)
+        assertEquals(GuardIssue.ENDED_OFFLINE, r.m.issue)
+        // Stop runs on the fresh OFF machine, which no longer knows about the mode: only the stored key does.
+        assertFalse(r.m.restoreAlarmMode)
+        assertEquals("AA", GuardLogic.owedCleanupMac(armedMac = "AA", storedCleanupMac = "AA"))
+    }
+
+    @Test
+    fun theAlarmModeIsOwedOnlyToTheArmedBikeWithAStoredKey() {
+        // A disarm that put the mode back removed the key; a Wache that never wrote 5524 never set it.
+        assertNull(GuardLogic.owedCleanupMac(armedMac = "AA", storedCleanupMac = null))
+        // The key of another bike is not this Wache's to keep.
+        assertNull(GuardLogic.owedCleanupMac(armedMac = "AA", storedCleanupMac = "BB"))
+        assertNull(GuardLogic.owedCleanupMac(armedMac = null, storedCleanupMac = "AA"))
+    }
+
     private companion object {
         const val T0 = 1_000_000_000L
 

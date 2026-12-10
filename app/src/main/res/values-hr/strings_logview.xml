@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Preglednik zapisa: jedan zapisnik vožnje (CSV) i dnevnik bicikla (tekst), ui/screens/RideLogViewer.kt. -->
 <resources>
-    <string name="logview_open">Prikaži</string>
     <string name="logview_close">Zatvori</string>
     <string name="logview_share">Podijeli</string>
     <string name="logview_loading">Čita datoteku …</string>
@@ -35,14 +34,10 @@
     <string name="logview_tube_fault_note">Posljednji kôd na gornjoj cijevi, %1$s.</string>
     <string name="logview_tube_top_note">Najveća brzina ove vožnje.</string>
     <string name="logview_tube_none_note">U ovom zapisu bicikl nije javio brzinu.</string>
-    <string name="logview_fact_start">Početak</string>
     <string name="logview_fact_duration">Trajanje</string>
     <string name="logview_fact_distance">Udaljenost</string>
     <string name="logview_fact_top">Najveća brzina</string>
     <string name="logview_fact_avg">Prosjek u vožnji</string>
-    <string name="logview_fact_battery_start">Baterija na početku</string>
-    <string name="logview_fact_battery_end">Baterija na kraju</string>
-    <string name="logview_fact_events">Događaji</string>
     <string name="logview_fact_marks">Oznake</string>
     <string name="logview_distance_note">YABA izračunava udaljenost i prosjek iz brzine koju je očitavao svake 2 sekunde; prosjek broji samo vrijeme u kojem se bicikl kretao.</string>
 
@@ -77,7 +72,6 @@
     <string name="logview_signal_supply">Napajanje ispod 20 V</string>
     <string name="logview_short_locked">Kick Lock zaključan</string>
     <string name="logview_short_shipping">Transportni način</string>
-    <string name="logview_signal_not_seen">nije viđeno</string>
     <plurals name="logview_signal_seen">
         <item quantity="one">%1$s put, %2$s</item>
         <item quantity="few">%1$s puta, prvi put %2$s</item>
@@ -93,7 +87,6 @@
 
     <string name="logview_events_title">Događaji</string>
     <string name="logview_events_all">Svi</string>
-    <string name="logview_events_incidents">Incidenti</string>
     <plurals name="logview_events_incidents_count">
         <item quantity="one">%1$s incident</item>
         <item quantity="few">%1$s incidenta</item>
@@ -137,11 +130,8 @@
     <string name="logview_never_connected_note">Brzina, baterija i signali stoga su nepoznati.</string>
     <string name="logview_legend_link_down">Bez veze</string>
     <string name="logview_zoom_in">Povećaj</string>
-    <string name="logview_zoom_out">Smanji</string>
-    <string name="logview_zoom_all">Cijeli zapis</string>
     <string name="logview_zoom_window">Isječak: %1$s</string>
     <string name="logview_signal_fault_8">Greška 8: baterija isključuje svoj izlaz</string>
-    <string name="logview_signal_unknown">nepoznato</string>
     <string name="logview_signal_parked_only">zaključano samo u mirovanju</string>
     <string name="logview_signals_none_riding">Osim Kick Locka u mirovanju, YABA nije vidio nijedan od ovih signala.</string>
     <string name="logview_event_incident">Incident</string>

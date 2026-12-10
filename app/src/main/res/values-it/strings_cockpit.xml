@@ -13,10 +13,8 @@
     <string name="cockpit_theme_night">Notte</string>
     <string name="cockpit_theme_hint">Giorno è il tema chiaro, il più leggibile al sole.</string>
     <string name="cockpit_check_hint">Per i test da fermo, ad esempio la prova di scuotimento sul cavo del Kick Lock.</string>
-    <string name="cockpit_events_no_incidents">Nessun incidente né marcatore. Interruzioni, modalità spedizione, errori e marcatori del cockpit compaiono qui.</string>
 
     <!-- Riding suggestion -->
-    <string name="cockpit_suggest">La bici è in movimento. Sul manubrio il cockpit si legge meglio.</string>
     <string name="cockpit_suggest_later">Non ora</string>
 
     <!-- Frame -->

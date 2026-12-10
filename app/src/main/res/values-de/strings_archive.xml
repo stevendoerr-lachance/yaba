@@ -1,28 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Klang-Archiv, Flash-Abbild- und S6-Import, Mikrofonaufnahme, Klangbilder und Tonverlauf im Fahrtenschreiber. -->
 <resources>
-    <string name="archive_title">Archiv</string>
-    <string name="archive_hint">Jeder Ton, den YABA sendet, aufnimmt oder einliest, bleibt dauerhaft auf diesem Handy, bereit zum Anhören, Teilen als ZIP oder Zurücksenden auf jeden Platz.</string>
     <string name="archive_empty">Auf diesem Handy liegt noch kein Ton im Archiv. Nimm die Töne deines Bikes auf oder importiere eine VM_SOUND-Datei, eine WAV-Datei, ein S6-Audiopaket oder ein Flash-Abbild.</string>
-    <plurals name="archive_summary_count">
-        <item quantity="one">%1$d\u00A0Ton · %2$s</item>
-        <item quantity="other">%1$d\u00A0Töne · %2$s</item>
-    </plurals>
     <string name="archive_size_kb">%1$d\u00A0kB</string>
     <string name="archive_size_mb">%1$s\u00A0MB</string>
 
-    <string name="archive_kind_recorded">Mikrofonaufnahme</string>
-    <string name="archive_kind_dump">Original aus Flash-Abbild</string>
-    <string name="archive_kind_s6">VanMoof\u00A0S6</string>
-    <string name="archive_kind_cc0">Klangbild</string>
     <string name="archive_kind_sent">Gesendet</string>
-    <string name="archive_kind_imported">Importiert</string>
-    <string name="archive_row_meta">%1$s · %2$s</string>
-    <string name="archive_send_action">Senden</string>
-    <string name="archive_delete_action">Löschen</string>
-    <string name="archive_send_sheet_title">Ziel am Bike für „%1$s“</string>
-    <string name="archive_send_bell_slot">Klingelton (ersetzt „%1$s“)</string>
-    <string name="archive_more">Weitere Töne anzeigen</string>
 
     <!-- Import & ZIP-Sicherung -->
     <string name="archive_import_button">Datei oder Abbild importieren</string>
@@ -46,16 +29,12 @@
     <string name="archive_saved_zip_ok">Archiv als ZIP gespeichert.</string>
 
     <!-- Mikrofonaufnahme -->
-    <string name="archive_run_title">Töne vom Bike aufnehmen</string>
-    <string name="archive_run_hint">YABA spielt die Alltagstöne im Stand nacheinander ab und schneidet jeden Ton über das Handy-Mikrofon mit. Alarme und Apple-Find-My-Töne werden nie automatisch ausgelöst.</string>
-    <string name="archive_run_include_loud">Auch die 6 lauten Klingeln und Hupen aufnehmen</string>
     <plurals name="archive_run_start">
         <item quantity="one">%1$d\u00A0Ton aufnehmen</item>
         <item quantity="other">%1$d\u00A0Töne aufnehmen</item>
     </plurals>
     <string name="archive_run_stop">Aufnahme beenden</string>
     <string name="archive_run_progress">Nimmt „%1$s“ auf (%2$d von %3$d)</string>
-    <string name="archive_run_single_progress">Nimmt „%1$s“ auf …</string>
     <string name="archive_run_keep_quiet">Bitte halt das Handy nah ans Oberrohr. Beim Abbrechen endet der Durchlauf; der gerade spielende Ton klingt am Bike noch aus.</string>
     <plurals name="archive_run_done">
         <item quantity="one">%1$d\u00A0Aufnahme gesichert.</item>
@@ -64,41 +43,11 @@
     <string name="archive_run_done_notes">%1$d\u00A0ohne hörbaren Pegel, %2$d\u00A0stummgeschaltet übersprungen.</string>
     <string name="archive_run_disturbed">Aufnahme beendet, weil das Bike bewegt oder eine Taste gedrückt wurde. Fertige Aufnahmen bleiben gesichert.</string>
     <string name="archive_run_tube_cd">Tonaufnahme %1$d von %2$d</string>
-    <string name="archive_mic_perm_allow">Mikrofon freigeben</string>
-    <string name="archive_mic_perm_settings">Mikrofon in den App-Einstellungen freigeben</string>
     <string name="archive_mic_perm_hint">Für den Mitschnitt braucht YABA Zugriff auf das Mikrofon. Es hört nur zu, während du eine Aufnahme startest.</string>
 
     <!-- Schutz vor Überschreiben, Suchton im Stand & Selbstheilung -->
-    <string name="archive_record_first_action">Erst aufnehmen</string>
-    <string name="archive_bell_confirm_title">Klingelton im Bike überschreiben</string>
-    <string name="archive_bell_confirm_text">YABA hat vom Ton, der gerade auf „%1$s“ liegt, noch keine Aufnahme. Du kannst ihn jetzt kurz über das Mikrofon sichern, bevor die neue Datei gesendet wird.</string>
     <string name="archive_findmy_standstill">Der Suchton schaltet das Bike für fünf Sekunden in den Find-My-Zustand und lässt sich nur im Stand abspielen.</string>
     <string name="archive_fmn_tiers_note">Auf einem S3 mit Apple Find\u00A0My nutzt die Firmware die Find-My-Töne auch zum Koppeln, Ein- und Ausschalten (2× Power-Taste im entriegelten Stand) und Entkoppeln (5× Power-Taste).</string>
-    <string name="archive_heal_bell_title">Eigener Klingelton unvollständig</string>
-    <string name="archive_heal_bell_text">Die letzte Übertragung von „%1$s“ brach ab. YABA hat die Lenkerklingel vorübergehend auf Ding-Dong gestellt, damit sie hörbar bleibt.</string>
-    <string name="archive_heal_bell_action">„%1$s“ erneut senden</string>
-
-    <!-- Klangbilder -->
-    <string name="archive_sets_title">Klangbilder</string>
-    <string name="archive_sets_hint">Fünf aufeinander abgestimmte Töne für Klingel, Schließen, Öffnen, Start und Ausschalten in einer Übertragung. Jede Datei landet zuvor im Archiv.</string>
-    <string name="archive_set_crystal_name">Kristall</string>
-    <string name="archive_set_crystal_desc">Klare, harmonische Glockentöne</string>
-    <string name="archive_set_analog_name">Analog</string>
-    <string name="archive_set_analog_desc">Warme, präzise Studio-Impulse</string>
-    <string name="archive_set_gracht_name">Gracht</string>
-    <string name="archive_set_gracht_desc">Klassische Messingklingel mit Obertonklang</string>
-    <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
-    <string name="archive_set_s6_desc">Aus deinen importierten S6-Tönen zusammengestellt</string>
-    <string name="archive_set_s6_builtin_desc">Ping, Schließen, Öffnen, Start und Ausschalten vom S6</string>
-    <string name="archive_s6_chooser_hint">Originale S6-Töne, passend fürs S3 aufbereitet. Tipp eine Zeile an, um sie auf dem Handy probezuhören.</string>
-    <string name="archive_s6_show_all">Alle %1$d\u00A0S6-Töne anzeigen</string>
-    <string name="archive_s6_catalog_summary">%1$d\u00A0Töne eingebaut</string>
-    <string name="archive_set_send">Set senden</string>
-    <string name="archive_set_sending">Sendet %1$s: „%2$s“ (%3$d/%4$d, %5$d\u00A0%%)</string>
-    <string name="archive_set_done">Klangbild „%1$s“ (%2$d\u00A0Töne) übertragen.</string>
-    <string name="archive_set_failed">Klangbild „%1$s“ endete nach %2$d von %3$d\u00A0Tönen.</string>
-    <string name="archive_set_confirm_title">%1$d\u00A0Töne im Bike überschreiben</string>
-    <string name="archive_set_confirm_text">YABA hat noch keine Aufnahme von: %1$s. Du kannst diese Töne jetzt über das Mikrofon sichern, bevor „%2$s“ gesendet wird.</string>
 
     <!-- Ton- und Find-My-Verlauf im Fahrtenschreiber -->
     <string name="archive_log_title">Töne &amp; Find\u00A0My im Protokoll</string>
@@ -125,4 +74,81 @@
         <item quantity="one">%1$d\u00A0Find-My-Signal</item>
         <item quantity="other">%1$d\u00A0Find-My-Signale</item>
     </plurals>
+    <!-- klang 1.2 (generated block, UX 1.2 section 6): begin -->
+    <string name="sets_s6_name">VanMoof\u00A0S6</string>
+    <string name="sets_s6_tag">aus dem VanMoof S6</string>
+    <string name="sets_s6_origin">Sechs Töne aus dem VanMoof S6, fürs S3 umgerechnet.</string>
+    <string name="sets_factory_name">Werkstöne</string>
+    <string name="sets_factory_tag">gesichert: %1$d von 6</string>
+    <string name="sets_factory_origin">Der Klang ab Werk, aus deinen Kopien und den S3-Originalen.</string>
+    <string name="sets_factory_primary">Werkstöne zurückholen</string>
+    <string name="sets_crystal_name">Kristall</string>
+    <string name="sets_analog_name">Analog</string>
+    <string name="sets_brass_name">Messing</string>
+    <string name="sets_selfmade_tag">selbst gemacht</string>
+    <string name="sets_crystal_origin">Klare Glockentöne, von YABA selbst erzeugt und frei verwendbar (CC0). Der Ladeton bleibt.</string>
+    <string name="sets_analog_origin">Warme, kurze Töne wie von einem alten Synthesizer, von YABA selbst erzeugt und frei verwendbar (CC0). Der Ladeton bleibt.</string>
+    <string name="sets_brass_origin">Helle Messingglocken mit Obertönen, von YABA selbst erzeugt und frei verwendbar (CC0). Der Ladeton bleibt.</string>
+    <string name="sets_send">Aufs Bike senden</string>
+    <string name="s6cat_bells">Klingeln</string>
+    <string name="s6cat_controls">Bedienung</string>
+    <string name="s6cat_assist">Unterstützung</string>
+    <string name="s6cat_system">System</string>
+    <string name="s6cat_find_my">Find My</string>
+    <string name="s6cat_navigation">Navigation</string>
+    <string name="s6cat_alarm">Alarm</string>
+    <string name="s6name_bell_ping">Ping</string>
+    <string name="s6name_bell_classic">Klassisch</string>
+    <string name="s6name_bell_dingdong">Dingdong</string>
+    <string name="s6name_bell_bramm">Bramm</string>
+    <string name="s6name_bell_laser">Laser</string>
+    <string name="s6name_bell_flash">Blitz</string>
+    <string name="s6name_bell_cat">Katze</string>
+    <string name="s6name_bell_quack">Quak</string>
+    <string name="s6name_positive">Bestätigung</string>
+    <string name="s6name_negative">Ablehnung</string>
+    <string name="s6name_setting">Einstellung</string>
+    <string name="s6name_error">Fehler</string>
+    <string name="s6name_code">Code</string>
+    <string name="s6name_lock">Sperren</string>
+    <string name="s6name_unlock_fail">Entsperren fehlgeschlagen</string>
+    <string name="s6name_locate">Orten</string>
+    <string name="s6name_power0">Unterstützung 0</string>
+    <string name="s6name_power1">Unterstützung 1</string>
+    <string name="s6name_power2">Unterstützung 2</string>
+    <string name="s6name_power3">Unterstützung 3</string>
+    <string name="s6name_power4">Unterstützung 4</string>
+    <string name="s6name_boost">Boost</string>
+    <string name="s6name_boot">Hochfahren</string>
+    <string name="s6name_startup">Start</string>
+    <string name="s6name_welcome">Willkommen</string>
+    <string name="s6name_shutdown">Ausschalten</string>
+    <string name="s6name_sleep">Schlafen</string>
+    <string name="s6name_charging">Laden</string>
+    <string name="s6name_reset">Zurücksetzen</string>
+    <string name="s6name_update">Aktualisierung</string>
+    <string name="s6name_update_success">Aktualisierung fertig</string>
+    <string name="s6name_update_fail">Aktualisierung fehlgeschlagen</string>
+    <string name="s6name_findmy_pair">Find My koppeln</string>
+    <string name="s6name_findmy_success">Find My bereit</string>
+    <string name="s6name_findmy_fail">Find My fehlgeschlagen</string>
+    <string name="s6name_findmy_enabled">Find My an</string>
+    <string name="s6name_findmy_disabled">Find My aus</string>
+    <string name="s6name_alarm">Alarm</string>
+    <string name="s6name_alarm_warning1">Alarmwarnung 1</string>
+    <string name="s6name_alarm_warning2">Alarmwarnung 2</string>
+    <string name="s6name_nav_start">Navigation beginnt</string>
+    <string name="s6name_nav_straight">Geradeaus</string>
+    <string name="s6name_nav_left">Links abbiegen</string>
+    <string name="s6name_nav_right">Rechts abbiegen</string>
+    <string name="s6name_nav_wrong">Falsch abgebogen</string>
+    <string name="s6name_nav_finish">Ziel erreicht</string>
+    <string name="s6name_indicator">Blinker</string>
+    <string name="s6name_crash">Sturz</string>
+    <string name="s6name_crash_success">Sturz gemeldet</string>
+    <string name="s6name_s3_nebelhorn">Nebelhorn</string>
+    <string name="s6name_s3_ping">Ping</string>
+    <string name="s6name_s3_positive">Bestätigung</string>
+    <string name="s6name_s3_code">Code</string>
+    <string name="sets_brass_formerly">Hieß früher „Gracht“.</string>
 </resources>

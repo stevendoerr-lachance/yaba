@@ -62,7 +62,6 @@
         <item quantity="other">%1$d statusnih blokova s nemogućim vrijednostima preskočeno; to obično dolazi od pogrešnog ključa.</item>
     </plurals>
     <string name="s2diag_catch_none">Zasad nema koda greške.</string>
-    <string name="s2diag_hit_title">Greška\u00A0%1$d: %2$s</string>
     <plurals name="s2diag_hit_group">
         <item quantity="one">Greška\u00A0%1$d, %2$d×, u %3$s</item>
         <item quantity="few">Greška\u00A0%1$d, %2$d×, zadnja u %3$s</item>

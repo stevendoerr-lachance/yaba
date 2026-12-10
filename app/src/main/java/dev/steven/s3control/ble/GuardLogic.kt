@@ -299,6 +299,15 @@ object GuardLogic {
 
     private val ALARMING = setOf(3, 4)
 
+    /**
+     * The MAC whose ALARM_MODE (5524) YABA still has to switch back off when the Wache of [armedMac] ends, or null.
+     * [storedCleanupMac] is the store's key: it is set only when YABA wrote 5524 = 1 and removed once a disarm put the
+     * mode back, so it alone decides. The machine cannot: every end resets it before Stop runs, and after a process
+     * restart no in-memory flag knows about the write.
+     */
+    fun owedCleanupMac(armedMac: String?, storedCleanupMac: String?): String? =
+        armedMac?.takeIf { it == storedCleanupMac }
+
     private class Step(var m: GuardMachine) {
         val actions = ArrayList<GuardAction>()
         fun add(a: GuardAction) { actions += a }

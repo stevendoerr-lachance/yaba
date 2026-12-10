@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fahren (UX 1.2, section 5): the parking bar, the Wache's hidden riding settings, the tube. -->
+<resources>
+    <string name="ride_parking_title">Da parcheggiata</string>
+    <string name="ride_parking_off">Spento</string>
+    <string name="ride_parking_alarm">Allarme</string>
+    <string name="ride_parking_guard">Guardia</string>
+    <string name="ride_parking_off_caption">La bici non reagisce se qualcuno la sposta.</string>
+    <string name="ride_parking_alarm_caption">Bloccata, la bici fa scattare da sola l’allarme in caso di scosse, e il tuo telefono non ne sa nulla.</string>
+    <string name="ride_parking_guard_teaser">Con la guardia il tuo telefono segnala ogni movimento della bici bloccata.</string>
+    <string name="ride_parking_alarm_running">Allarme in corso sulla bici</string>
+    <string name="ride_guard_hidden">Le impostazioni di guida tornano non appena la guardia è terminata.</string>
+    <string name="ride_tube_to_ride_cd">Vai a In sella</string>
+</resources>

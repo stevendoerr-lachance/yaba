@@ -1,34 +1,29 @@
 package dev.steven.s3control
 
 import android.app.Application
-import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.steven.s3control.audio.ArchiveItem
-import dev.steven.s3control.audio.ArchiveKind
-import dev.steven.s3control.audio.BellConverter
 import dev.steven.s3control.audio.BellSlotRecord
 import dev.steven.s3control.audio.BellSlotStore
 import dev.steven.s3control.audio.BundledS6
 import dev.steven.s3control.audio.BundledS6Sound
-import dev.steven.s3control.audio.ClipJobs
-import dev.steven.s3control.audio.ClipSlot
-import dev.steven.s3control.audio.KeptBell
+import dev.steven.s3control.audio.PlaceView
+import dev.steven.s3control.audio.Places
+import dev.steven.s3control.audio.SoundPlace
+import dev.steven.s3control.audio.SoundPlan
+import dev.steven.s3control.audio.SoundQueueState
 import dev.steven.s3control.audio.SlotState
 import dev.steven.s3control.audio.SoundArchive
-import dev.steven.s3control.audio.VmSound
-import dev.steven.s3control.ble.BellTone
 import dev.steven.s3control.ble.BikeController
 import dev.steven.s3control.ble.BikeFamily
 import dev.steven.s3control.ble.BikeGuard
 import dev.steven.s3control.ble.BikeLab
 import dev.steven.s3control.ble.BikeState
 import dev.steven.s3control.ble.GuardState
-import dev.steven.s3control.ble.LabProtocol
 import dev.steven.s3control.ble.LabState
 import dev.steven.s3control.ble.SoundRunState
 import dev.steven.s3control.ble.SoundRunner
-import dev.steven.s3control.ble.SoundSendBlock
 import kotlinx.coroutines.CoroutineScope
 import dev.steven.s3control.data.AccountBikes
 import dev.steven.s3control.data.AppSettings
@@ -38,7 +33,6 @@ import dev.steven.s3control.data.Share
 import dev.steven.s3control.data.Vault
 import dev.steven.s3control.ride.EventLog
 import dev.steven.s3control.ride.RideRecorder
-import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -65,25 +59,9 @@ data class SharesState(
     val info: String? = null,
 )
 
-sealed interface BellJob {
-    data object Idle : BellJob
-    data object Converting : BellJob
-
-    /** [bundledId]: the [dev.steven.s3control.audio.BundledBell] this file came from, null for a picked file. */
-    data class Ready(val result: BellConverter.Result, val name: String, val bundledId: String? = null) : BellJob
-
-    /**
-     * [ready]: the converted file when the transfer failed, so it can be sent again without converting;
-     * null when the conversion itself failed. [sentFraction]: how far the transfer got (0..1), null when no
-     * byte of the file went out (the bike then never erased its slot).
-     */
-    data class Failed(val message: String, val ready: Ready? = null, val sentFraction: Float? = null) : BellJob
-    data object Uploaded : BellJob
-}
-
 /**
  * The single façade the UI talks to. Bike commands go straight to [bike];
- * account, sharing and bell conversion are wrapped with UI-friendly state here.
+ * account and sharing are wrapped with UI-friendly state here; sounds go through [soundQueue].
  */
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val graph = (app as S3App).graph
@@ -108,8 +86,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val events: StateFlow<List<EventLog.Event>> = graph.log.events
     val recorder: StateFlow<RideRecorder.Status> = graph.recorder.status
     val settings: StateFlow<AppSettings> = graph.settings.state
-    /** Non-null when the key vault could not be read or written (nothing is overwritten then). */
-    val vaultError: StateFlow<String?> = graph.account.vaultError
     /** Non-null while the startup vault read failed (an empty bike list is then no reason to reset onboarding). */
     val vaultReadError: StateFlow<String?> = graph.account.readError
 
@@ -124,9 +100,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _shares = MutableStateFlow(SharesState())
     val shares: StateFlow<SharesState> = _shares.asStateFlow()
-
-    private val _bell = MutableStateFlow<BellJob>(BellJob.Idle)
-    val bell: StateFlow<BellJob> = _bell.asStateFlow()
 
     val isLoggedIn: Boolean get() = graph.account.isLoggedIn
 
@@ -147,25 +120,39 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         I18n.plural(R.plurals.core_account_bikes_refreshed, r.bikes.size, r.bikes.size)
     }
 
+    /**
+     * The key vault's error when the write just made did not go through (nothing was changed then), as the line the
+     * account's screens show; null when it was stored. Every write sets or clears the repository's error, so this is
+     * read straight after the call.
+     */
+    private fun vaultFailure(): AccountOp? = graph.account.vaultError.value?.let { AccountOp(error = it) }
+
     fun logout() {
         graph.account.logout()
-        _account.value = AccountOp(info = I18n.get(R.string.core_account_logged_out))
+        _account.value = vaultFailure() ?: AccountOp(info = I18n.get(R.string.core_account_logged_out))
     }
 
     fun addManualBike(bike: BikeCredentials) {
         graph.account.addManual(bike)
-        _account.value = AccountOp(info = I18n.get(R.string.core_account_bike_added, bike.name))
+        _account.value = vaultFailure() ?: AccountOp(info = I18n.get(R.string.core_account_bike_added, bike.name))
     }
 
     fun removeBike(mac: String) {
         if (bikeState.value.bike?.normalizedMac == dev.steven.s3control.data.normalizeMac(mac)) graph.bike.disconnect()
         graph.account.remove(mac)
+        vaultFailure()?.let { _account.value = it }
     }
 
-    fun renameBike(mac: String, name: String) = graph.account.rename(mac, name)
+    fun renameBike(mac: String, name: String) {
+        graph.account.rename(mac, name)
+        vaultFailure()?.let { _account.value = it }
+    }
 
     /** Garage: S3/X3 or S2/X2 for a bike the account does not describe. A live link reconnects with the new driver. */
-    fun setBikeModel(mac: String, model: BikeFamily) = graph.account.setModel(mac, model)
+    fun setBikeModel(mac: String, model: BikeFamily) {
+        graph.account.setModel(mac, model)
+        vaultFailure()?.let { _account.value = it }
+    }
 
     fun exportKeys(): String = graph.account.exportKeys()
 
@@ -219,8 +206,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun clearSharesMessage() = _shares.update { it.copy(error = null, info = null) }
-
     fun share(email: String, durationSeconds: Long?) {
         val id = bikeState.value.bike?.id ?: return
         _shares.update { it.copy(loading = true, error = null, info = null) }
@@ -244,206 +229,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // --- Custom bell ---------------------------------------------------------------------------
 
-    /**
-     * [keepLevel]: send the file as recorded, without normalising (a bell that is clipped on purpose).
-     * [bundledId]: the bundled bell's enum name, so the slot record can name it after the upload.
-     */
-    fun convertBell(uri: Uri, displayName: String, keepLevel: Boolean = false, bundledId: String? = null) {
-        _bell.value = BellJob.Converting
-        viewModelScope.launch {
-            _bell.value = runCatching {
-                val app = getApplication<Application>()
-                if (!keepLevel && bundledId == null) {
-                    val clip = ClipJobs.loadPicked(app, uri, displayName)
-                    BellConverter.Result(clip.bytes, clip.sampleRate, clip.seconds, clip.trimmed)
-                } else {
-                    BellConverter.convert(app, uri, keepLevel)
-                }
-            }.fold(
-                onSuccess = { BellJob.Ready(it, displayName, bundledId) },
-                onFailure = { BellJob.Failed(it.message ?: I18n.get(R.string.core_bell_convert_failed)) },
-            )
-        }
-    }
-
-    /** An archived sound (sent before, imported, extracted from SPI dump, or mic-recorded) into the bell slot. */
-    fun chooseKeptBell(id: String) {
-        _bell.value = BellJob.Converting
-        viewModelScope.launch {
-            _bell.value = runCatching {
-                val app = getApplication<Application>()
-                val item = withContext(Dispatchers.IO) { soundArchive.item(id) }
-                if (item != null) {
-                    val clip = ClipJobs.loadFromArchive(app, item)
-                    val res = BellConverter.Result(clip.bytes, clip.sampleRate, clip.seconds, clip.trimmed)
-                    BellJob.Ready(res, item.name, item.bundledId)
-                } else {
-                    val legacy = keptBells.value.firstOrNull { it.id == id }
-                        ?: error(I18n.get(R.string.core_bell_cannot_open))
-                    val bytes = withContext(Dispatchers.IO) { legacy.file.readBytes() }
-                    val res = BellConverter.Result(bytes, BellSlotStore.sampleRate(bytes), legacy.seconds, trimmed = false)
-                    BellJob.Ready(res, legacy.name, legacy.bundledId)
-                }
-            }.fold(
-                onSuccess = { it },
-                onFailure = { BellJob.Failed(it.message ?: I18n.get(R.string.core_bell_cannot_open)) },
-            )
-        }
-    }
-
-    /** A built-in VanMoof S6 sound directly into the bell slot. */
-    fun chooseBundledS6Bell(item: BundledS6Sound) {
-        _bell.value = BellJob.Converting
-        viewModelScope.launch {
-            _bell.value = runCatching {
-                val app = getApplication<Application>()
-                val clip = withContext(Dispatchers.IO) { BundledS6.loadClip(app, item) }
-                BellJob.Ready(
-                    BellConverter.Result(clip.bytes, clip.sampleRate, clip.seconds, clip.trimmed),
-                    item.name,
-                    null,
-                )
-            }.fold(
-                onSuccess = { it },
-                onFailure = { BellJob.Failed(it.message ?: I18n.get(R.string.core_bell_cannot_open)) },
-            )
-        }
-    }
-
-    private var bellWatch: Job? = null
-
-    fun uploadBell() {
-        val ready = _bell.value as? BellJob.Ready ?: return
-        val s = bikeState.value
-        val block = LabProtocol.soundSendBlock(
-            state = s,
-            guardActive = guardState.value.active,
-            otherTransfer = ClipJobs.isSending,
-            recording = soundRunState.value.running,
-        )
-        if (block != null) {
-            val msg = I18n.get(
-                when (block) {
-                    SoundSendBlock.NOT_CONNECTED -> R.string.sound_custom_connect_first
-                    SoundSendBlock.GUARD_ACTIVE -> R.string.guard_core_error_active
-                    SoundSendBlock.MOVING, SoundSendBlock.BUTTON_HELD -> R.string.sound_send_standstill
-                    SoundSendBlock.TRANSFER_RUNNING, SoundSendBlock.RECORDING_RUNNING -> R.string.sound_custom_wait_transfer
-                },
-            )
-            _bell.value = BellJob.Failed(msg, ready, null)
-            return
-        }
-
-        val mac = s.bike?.normalizedMac
-        val bikeName = s.bike?.name
-        val fw = s.firmware
-        val reached = AtomicReference<Float?>(null)
-        bellWatch?.cancel()
-        bellWatch = viewModelScope.launch { bikeState.collect { st -> st.upload?.let { reached.set(it) } } }
-
-        viewModelScope.launch {
-            // Write-ahead: store the VM_SOUND file in SoundArchive before starting the BLE transfer.
-            val stored = withContext(Dispatchers.IO) {
-                runCatching {
-                    soundArchive.store(
-                        bytes = ready.result.file,
-                        name = ready.name,
-                        kind = ArchiveKind.SENT,
-                        soundId = ClipSlot.BELL_SOUND_ID,
-                        bundledId = ready.bundledId,
-                        mac = mac,
-                        bikeName = bikeName,
-                        firmware = fw,
-                    )
-                }.getOrNull()
-            }
-            var touched = false
-            graph.bike.uploadBell(
-                file = ready.result.file,
-                onProgress = { p ->
-                    if (p > 0f) {
-                        reached.set(p)
-                        if (!touched) {
-                            touched = true
-                            if (mac != null && stored != null) {
-                                graph.scope.launch(Dispatchers.IO) {
-                                    runCatching {
-                                        soundArchive.markSlotTouched(mac, SoundArchive.BELL_SLOT_KEY, stored.id, ready.bundledId)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                onDone = { ok ->
-                    bellWatch?.cancel()
-                    val sent = (graph.bike.state.value.upload ?: reached.get())?.takeIf { touched && it > 0f }
-                    _bell.value = if (ok) {
-                        BellJob.Uploaded
-                    } else {
-                        BellJob.Failed(I18n.get(R.string.core_bell_upload_aborted), ready, sent)
-                    }
-                    if (mac != null && stored != null) {
-                        graph.scope.launch(Dispatchers.IO) {
-                            runCatching {
-                                soundArchive.finishSlotTransfer(
-                                    mac = mac,
-                                    slotKey = SoundArchive.BELL_SLOT_KEY,
-                                    entryId = stored.id,
-                                    ok = ok,
-                                    touched = touched,
-                                    bundledId = ready.bundledId,
-                                )
-                                if (ok) {
-                                    val record = BellSlotRecord(
-                                        name = ready.name,
-                                        bundledId = ready.bundledId,
-                                        seconds = ready.result.seconds,
-                                        wave = stored.wave36,
-                                        sentAt = System.currentTimeMillis(),
-                                    )
-                                    bellSlots.save(mac, record, ready.result.file)
-                                } else if (touched) {
-                                    bellSlots.clear(mac)
-                                    // Self-healing fallback: keep the handlebar bell audible with Ding-Dong immediately!
-                                    if (graph.bike.state.value.isReady) {
-                                        soundArchive.markFallbackBellApplied(mac)
-                                        graph.bike.setBell(BellTone.BELL)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-            )
-        }
-    }
-
-    /** The failed file once more: back to Ready, then the same upload. */
-    fun retryBell() {
-        val failed = _bell.value as? BellJob.Failed ?: return
-        val ready = failed.ready ?: return
-        _bell.value = ready
-        uploadBell()
-    }
-
-    /** Self-healing 1-tap resend when Foghorn (`0x18`) was left damaged by an interrupted transfer. */
-    fun healDamagedBell() {
-        val damagedId = bellSlotState.value?.damagedId ?: return
-        viewModelScope.launch {
-            val item = withContext(Dispatchers.IO) { soundArchive.item(damagedId) } ?: return@launch
-            val clip = runCatching { ClipJobs.loadFromArchive(getApplication(), item) }.getOrNull() ?: return@launch
-            _bell.value = BellJob.Ready(
-                BellConverter.Result(clip.bytes, clip.sampleRate, clip.seconds, clip.trimmed),
-                item.name,
-                item.bundledId,
-            )
-            uploadBell()
-        }
-    }
-
-    fun resetBell() { _bell.value = BellJob.Idle }
-
     private val bellSlots = BellSlotStore(app)
 
     val activeBikeMac: StateFlow<String?> = combine(
@@ -458,11 +243,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         .mapLatest { withContext(Dispatchers.IO) { runCatching { soundArchive.items() }.getOrDefault(emptyList()) } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val bellSlotState: StateFlow<SlotState?> = combine(activeBikeMac, soundArchive.revision) { mac, _ -> mac }
-        .mapLatest { mac -> mac?.let { withContext(Dispatchers.IO) { runCatching { soundArchive.slotState(it, SoundArchive.BELL_SLOT_KEY) }.getOrNull() } } }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
     /** What the custom bell slot of the connected bike (else the preferred one) holds, as far as YABA sent it. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val bellSlot: StateFlow<BellSlotRecord?> = combine(activeBikeMac, soundArchive.revision) { mac, _ -> mac }
@@ -475,22 +255,101 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** Every archived sound file on this phone, newest first, offered in the Custom Bell chooser. */
-    val keptBells: StateFlow<List<KeptBell>> = archiveItems
-        .map { list ->
-            list.filter { it.fitsUploadSlot }.map { item ->
-                KeptBell(
-                    id = item.id,
-                    name = item.name,
-                    seconds = item.seconds,
-                    bundledId = item.bundledId,
-                    wave = item.wave24,
-                    sentAt = item.lastSentAt.takeIf { it > 0L } ?: item.firstSeenAt,
-                    file = item.file,
-                )
+    // --- Klang 1.2: places, plans and the send queue (UX 1.2 section 6.13) -----------------------
+
+    /** The one send queue (process-wide, survives tabs, sheets and folds). */
+    val soundQueue: StateFlow<SoundQueueState> = graph.soundQueue.state
+
+    /** Bytes per second of finished transfers per normalized MAC (the plan sheet's time estimate). */
+    val soundQueueRates: StateFlow<Map<String, Long>> = graph.soundQueue.lastRateBytesPerSec
+
+    /** The optional S6 pack's catalog (empty in a public build). */
+    val s6Catalog: StateFlow<List<BundledS6Sound>> = kotlinx.coroutines.flow.flow {
+        emit(withContext(Dispatchers.IO) { BundledS6.catalog(getApplication()) })
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /**
+     * What the six places hold and, from the same read of the bike's slot file, the custom bell slot's state (null
+     * without a bike): read from disk once per archive change; the queue steps are laid over the places.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val placesBase: StateFlow<Pair<List<PlaceView>, SlotState?>> =
+        combine(activeBikeMac, soundArchive.revision, s6Catalog) { mac, _, pack -> mac to pack }
+            .mapLatest { (mac, pack) ->
+                withContext(Dispatchers.IO) {
+                    val states = runCatching { soundArchive.slotStates(mac) }.getOrNull()
+                    val views = runCatching {
+                        val slots = SoundPlace.entries.associateWith { states!!.getValue(it.slotKey) }
+                        Places.views(slots, soundArchive.items(), mac, pack, SoundQueueState.Idle)
+                    }.getOrDefault(emptyList())
+                    views to (if (mac != null) states?.get(SoundArchive.BELL_SLOT_KEY) else null)
+                }
+            }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList<PlaceView>() to null)
+
+    /** The custom bell slot of the connected (else the preferred) bike: what it holds and what is kept of the original. */
+    val bellSlotState: StateFlow<SlotState?> = placesBase.map { it.second }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The six places of the connected (else the preferred) bike, with the queue's step on each. */
+    val places: StateFlow<List<PlaceView>> = combine(placesBase, soundQueue) { read, queue -> Places.withQueue(read.first, queue) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** Runs [plan] in the queue; [recordFirst]: places whose factory tone is recorded before anything is sent. */
+    fun sendPlan(plan: SoundPlan, recordFirst: Set<SoundPlace> = emptySet()) = graph.soundQueue.start(plan, recordFirst)
+
+    /** "Rest senden": the failed plan once more from the step that failed. */
+    fun resumeQueue() = graph.soundQueue.resume()
+
+    /** Clears a finished or failed plan ("Später", "Schließen" after done). */
+    fun dismissQueue() = graph.soundQueue.dismiss()
+
+    /** Plays what [place] holds on the bike (its sound id; the bike plays whatever the place holds). */
+    fun playPlaceOnBike(place: SoundPlace) {
+        val known = dev.steven.s3control.ble.SOUNDS.firstOrNull { it.id == place.soundId }
+        val sound = known ?: dev.steven.s3control.ble.Sound(
+            place.soundId,
+            I18n.get(R.string.klang_place_bell),
+            dev.steven.s3control.ble.SoundGroup.HORN,
+        )
+        graph.bike.play(sound)
+    }
+
+    /**
+     * Whether the bike may play a sound now: connected, standing, no Wache, no transfer and no recording (the bike plays
+     * one thing at a time, and the microphone must not hear it). The same as the UI's rememberBikePlayable, for code
+     * that runs on after a tap.
+     */
+    fun bikePlayableNow(): Boolean {
+        val s = bikeState.value
+        return s.isReady && dev.steven.s3control.ble.LabProtocol.isParked(s) && !guardState.value.active &&
+            !soundRunState.value.running && soundQueue.value !is SoundQueueState.Running &&
+            dev.steven.s3control.ble.Op.UPLOAD !in s.busy
+    }
+
+    /** The one running „Alle am Bike anhören“ ([playPlacesOnBike]). */
+    private var placesJob: Job? = null
+
+    /**
+     * „Alle am Bike anhören“: the [places] one after the other, 1,5 s apart. Asks again before every one whether the bike
+     * may play (the owner may ride off, arm the Wache or start a recording meanwhile) and stops at the first no. One run
+     * at a time: a tap while it runs starts over from the first place; [stopPlacesOnBike] ends it.
+     */
+    fun playPlacesOnBike(places: List<SoundPlace>) {
+        placesJob?.cancel()
+        placesJob = viewModelScope.launch {
+            places.forEachIndexed { i, p ->
+                if (i > 0) kotlinx.coroutines.delay(1_500)
+                if (!bikePlayableNow()) return@launch
+                playPlaceOnBike(p)
             }
         }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    }
+
+    /** Stops a running „Alle am Bike anhören“ (its sheet closes); the tone the bike plays right now still ends by itself. */
+    fun stopPlacesOnBike() {
+        placesJob?.cancel()
+    }
 
     // --- Official VanMoof app ------------------------------------------------------------------
 
@@ -558,7 +417,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // --- Ride logger & settings ----------------------------------------------------------------
 
-    fun startRideLogger() = graph.recorder.start()
     fun stopRideLogger() = graph.recorder.stop()
     fun rideLogs() = graph.recorder.files()
     fun shareRideLog(file: java.io.File) = graph.recorder.shareIntent(file)
@@ -616,9 +474,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun markMoment(viaKey: Boolean = false): Int? = cockpit.mark(viaKey)
 
     fun tagSituation(tag: dev.steven.s3control.ui.cockpit.SituationTag) = cockpit.tag(tag)
-
-    /** "Verstanden" in takeover phase 1 (ignored for the first 1.5 s). */
-    fun cockpitAcknowledge() = cockpit.acknowledge()
 
     /** The big capsule in takeover phase 1: sets the moment's mark once, then acknowledges. */
     fun cockpitTakeoverTap() = cockpit.takeoverTap()

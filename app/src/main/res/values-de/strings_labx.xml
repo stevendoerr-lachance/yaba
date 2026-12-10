@@ -27,7 +27,6 @@
 
     <string name="labx_selftest_dialog_text">YABA lädt zuerst das Protokoll des Bikes und sichert es auf dem Handy; dann läuft die Diagnose, danach geht das Bike in Standby. Der Bericht schiebt die ältesten Protokollzeilen heraus, deshalb wird vorher gesichert.</string>
 
-
     <!-- lamp channel accessibility -->
     <string name="labx_lamp_channel">Kanal\u00A0%1$d</string>
     <string name="labx_lamp_state_on">an</string>
@@ -36,9 +35,6 @@
     <!-- Fahrtenschreiber: firmware tokens as a secondary line -->
     <string name="labx_firmware_text">Firmware-Text: %1$s</string>
     <string name="labx_derate_bat_temp">Akkutemperatur %1$s</string>
-
-    <!-- Sound-Lab: factory clip cannot be recovered -->
-    <string name="labx_clip_factory_warning">Der Werkston lässt sich nicht vom Bike zurücklesen. Nach dem Ersetzen ist er für immer weg; YABA kann ihn nicht wiederherstellen. Bewahr ihn selbst auf, wenn du ihn behalten willst.</string>
 
     <!-- Clock sync fallback, self-test reasons, lamp override across reconnects -->
     <string name="labx_error_clock_restored">Das Bike hat die Zeit in keiner Bytereihenfolge übernommen. YABA hat seine Uhr deshalb auf die Zeit von vorher zurückgestellt.</string>

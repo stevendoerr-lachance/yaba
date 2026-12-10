@@ -13,10 +13,8 @@
     <string name="cockpit_theme_night">Nuit</string>
     <string name="cockpit_theme_hint">Jour est le thème clair, le plus lisible au soleil.</string>
     <string name="cockpit_check_hint">Pour les tests à l’arrêt, par exemple le test de secousse sur le câble du Kick Lock.</string>
-    <string name="cockpit_events_no_incidents">Aucun incident ni repère. Les coupures, le mode expédition, les erreurs et les repères du cockpit apparaissent ici.</string>
 
     <!-- Riding suggestion -->
-    <string name="cockpit_suggest">Le vélo roule. Au guidon, le cockpit se lit plus facilement.</string>
     <string name="cockpit_suggest_later">Pas maintenant</string>
 
     <!-- Frame -->

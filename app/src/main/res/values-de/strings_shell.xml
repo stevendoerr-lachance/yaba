@@ -31,7 +31,6 @@
     <string name="shell_hero_search_again">Jetzt erneut suchen</string>
     <string name="shell_hero_connect">Verbinden</string>
     <string name="shell_hero_close_vanmoof">Bitte schließ zuerst die VanMoof-App, denn das Bike nimmt nur ein Handy gleichzeitig an.</string>
-    <string name="shell_hero_lock_offline">Das Bike lässt sich sperren und entsperren, sobald es verbunden ist.</string>
     <string name="shell_hero_lock_parked">Sperren geht im Stand.</string>
     <string name="shell_hero_pin_entry">Das Bike wartet auf den Ersatzcode.</string>
     <string name="shell_bike_caption_owner">%1$s im Besitz von %2$s</string>
@@ -94,17 +93,12 @@
 
     <!-- Ride controls -->
     <string name="shell_controls_almost">Die Verbindung wird aufgebaut. Danach kannst du hier alles einstellen.</string>
-    <string name="shell_controls_connect_first">Verbinde dich mit dem Bike, um es zu steuern.</string>
     <string name="shell_section_speed">Tempolimit</string>
     <string name="shell_section_assist">Unterstützung</string>
     <string name="shell_section_light">Licht</string>
-    <string name="shell_section_alarm">Alarm</string>
     <string name="shell_speedplus_note">Speed++ ist an. Der Tacho am Bike zeigt weniger, YABA zeigt das echte Tempo.</string>
     <string name="shell_alarm_off">Aus</string>
-    <string name="shell_alarm_on">An</string>
-    <string name="shell_alarm_running">Alarm läuft: %1$s</string>
     <string name="shell_touch_unlock_hint">Entsperren per Tastendruck ist eingeschaltet: Ein Druck auf Klingel oder Boost entsperrt das Bike, solange dein Handy verbunden ist.</string>
-    <string name="shell_cancel">Abbrechen</string>
     <string name="shell_sending">Sendet</string>
 
     <!-- Assist ladder -->
@@ -121,9 +115,6 @@
     <string name="shell_slider_locking">Sperren läuft …</string>
     <string name="shell_slider_slide_unlock">Zum Entsperren ziehen</string>
     <string name="shell_slider_slide_lock">Zum Sperren ziehen</string>
-    <string name="shell_ride_link_lost_title">Verbindung zum Bike unterbrochen</string>
-    <string name="shell_ride_link_lost_text">Das Bike fährt unverändert weiter. Bitte schau erst auf das Handy, wenn du stehst.</string>
-    <string name="shell_ride_link_lost_after_text">Die Bluetooth-Verbindung wurde um %1$s\u00A0Uhr unterbrochen. Motor, Licht und Tempolimit bleiben, wie sie eingestellt waren. YABA verbindet sich neu, sobald es das Bike empfängt.</string>
     <string name="shell_ride_shipping_title">Bitte jetzt anhalten.</string>
     <string name="shell_ride_shipping_text">Motor, Licht und Bluetooth schalten sich voraussichtlich in etwa 10\u00A0Sekunden ab.</string>
     <string name="shell_ride_shipping_after_title">Das Bike hat den Versandmodus gemeldet</string>
@@ -132,4 +123,12 @@
     <string name="shell_notfound_text">YABA erhält seit mehr als 12\u00A0Sekunden keine Antwort von „%1$s“. Bitte schließ die VanMoof-App und weck das Bike mit der Klingeltaste.</string>
     <string name="shell_unlock_done_text">Das Bike wurde in %1$s\u00A0Sekunden entsperrt, direkt über Bluetooth. Der Akkustand beträgt %2$d\u00A0%%.</string>
     <string name="shell_unlock_first_ride">Gute Fahrt.</string>
+
+    <!-- Sheets, sub pages, rail (1.2) -->
+    <string name="shell_sheet_close">Schließen</string>
+    <string name="shell_sheet_close_cd">„%1$s“ schließen</string>
+    <string name="shell_subpage_back_cd">Zurück zu %1$s</string>
+    <string name="shell_rail_badge_attention_cd">%1$s, braucht Aufmerksamkeit</string>
+    <string name="shell_rail_badge_fault_cd">%1$s, ein Ton ist wahrscheinlich still</string>
+    <string name="shell_rail_badge_running_cd">%1$s, Übertragung läuft</string>
 </resources>

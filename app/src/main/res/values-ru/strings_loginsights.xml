@@ -24,7 +24,6 @@
     <string name="loginsights_unit_min">%d\u00A0мин</string>
     <string name="loginsights_unit_h_min">%1$d\u00A0ч %2$d\u00A0мин</string>
 
-    <string name="loginsights_entry_intro">Тахограф показывает поездки, ограничение тока, переключение передач и пробуждения из журнала велосипеда.</string>
     <string name="loginsights_entry_empty">На этом телефоне ещё нет сохранённого журнала. Прочитай журнал велосипеда один раз, и здесь появятся поездки.</string>
     <string name="loginsights_entry_no_rides">В сохранённом журнале ещё нет ни одной поездки.</string>
     <string name="loginsights_entry_open">Открыть тахограф</string>
@@ -57,11 +56,8 @@
     </plurals>
     <string name="loginsights_archive_empty">На этом телефоне ещё не сохранено ни одной строки измерений.</string>
     <string name="loginsights_archive_hint">Каждое чтение остаётся на телефоне. YABA объединяет их, поэтому сохраняются и поездки, которые велосипед уже перезаписал в своей памяти на 128\u00A0КБ.</string>
-    <string name="loginsights_archive_read">Прочитать журнал сейчас</string>
-    <string name="loginsights_archive_read_again">Прочитать снова</string>
     <string name="loginsights_archive_reading">Читает журнал …</string>
     <string name="loginsights_archive_reading_percent">Читает журнал, %d\u00A0%%</string>
-    <string name="loginsights_archive_offline">Для чтения велосипед должен быть подключён.</string>
     <string name="loginsights_archive_failed">Журнал не пришёл. Оставайся рядом с велосипедом и прочитай его снова.</string>
     <string name="loginsights_archive_partial">Последнее чтение остановилось до конца журнала. То, что пришло, сохранено.</string>
 

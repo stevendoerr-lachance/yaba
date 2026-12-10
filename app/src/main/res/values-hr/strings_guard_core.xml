@@ -13,9 +13,9 @@
     <string name="guard_core_notif_disarming_title">Straža se završava</string>
     <string name="guard_core_notif_alarm_title">Alarm na biciklu</string>
     <string name="guard_core_notif_alarm_title_at">Alarm na biciklu u %1$s</string>
-    <string name="guard_core_notif_lost_title">Veza s biciklom izgubljena</string>
-    <string name="guard_core_notif_lost_watch">Veza s biciklom izgubljena. Nadzor kretanja na biciklu radi dalje.</string>
-    <string name="guard_core_notif_lost">Veza s biciklom izgubljena. YABA se ponovno povezuje čim bicikl bude u dometu.</string>
+    <string name="guard_core_notif_lost_title">Veza s biciklom prekinuta</string>
+    <string name="guard_core_notif_lost_watch">Veza s biciklom je prekinuta. Njegov alarm je vjerojatno i dalje uključen.</string>
+    <string name="guard_core_notif_lost">Veza s biciklom je prekinuta. YABA se ponovno povezuje čim bicikl bude u dometu.</string>
     <string name="guard_core_notif_restart_title">Straža prekinuta</string>
     <string name="guard_core_notif_restart_text">Android je zatvorio YABA-u u pozadini. Dodirni ovdje da straža radi dalje.</string>
     <string name="guard_core_action_end">Završi stražu</string>
@@ -32,8 +32,8 @@
     <string name="guard_core_siren_yaba">YABA je uključila sirenu (krug %1$d od %2$d).</string>
     <string name="guard_core_siren_bike">Sirena bicikla svira.</string>
     <string name="guard_core_siren_running">Sirena još svira.</string>
-    <string name="guard_core_siren_off_setting">Sirena ostaje isključena jer je „Sirena odmah” isključena.</string>
-    <string name="guard_core_siren_snoozed">Nakon „Isključi sirenu” sirena ostaje isključena dvije minute.</string>
+    <string name="guard_core_siren_off_setting">Sirena ostaje isključena jer je „Sirena odmah“ isključena.</string>
+    <string name="guard_core_siren_snoozed">Nakon „Isključi sirenu“ sirena ostaje isključena dvije minute.</string>
     <string name="guard_core_siren_cap">Sirena je već svirala %1$d puta. YABA je ponovno uključuje tek nakon deset mirnih minuta.</string>
     <string name="guard_core_cmd">Straža</string>
     <string name="guard_core_log_arming">Straža: uključivanje (način alarma %1$s, brava %2$s, stanje alarma %3$s)</string>
@@ -51,7 +51,7 @@
     <string name="guard_core_log_silence">Straža: sirena isključena</string>
     <string name="guard_core_log_disarmed">Straža završena: stanje alarma %1$s, brava %2$s</string>
     <string name="guard_core_log_disarmed_offline">Straža završena bez veze s biciklom</string>
-    <string name="guard_core_log_lost">Straža: veza izgubljena</string>
+    <string name="guard_core_log_lost">Straža: veza prekinuta</string>
     <string name="guard_core_log_back">Straža: veza ponovno uspostavljena, stanje alarma %1$s, brava %2$s</string>
     <string name="guard_core_log_budget">Straža: dosegnuta granica automatskih naredbi, zasad samo obavijesti</string>
     <string name="guard_core_log_restored">Straža nastavljena nakon ponovnog pokretanja YABA-e</string>
@@ -61,13 +61,13 @@
     <string name="guard_core_error_not_s3">Straža postoji samo za S3 i X3.</string>
     <string name="guard_core_siren_budget">Sirena ostaje isključena jer je YABA u zadnjih deset minuta već poslala mnogo naredbi biciklu.</string>
     <string name="guard_core_notif_not_locked_title">Bicikl nije zaključan</string>
-    <string name="guard_core_notif_not_locked">YABA nije mogla ponovno zaključati bicikl (brava javlja %1$s). Otvori YABA-u i dodirni „Pokušaj ponovno”.</string>
-    <string name="guard_core_notif_not_locked_unknown">YABA nema potvrdu da je bicikl ponovno zaključan. Otvori YABA-u i dodirni „Pokušaj ponovno”.</string>
+    <string name="guard_core_notif_not_locked">YABA nije mogla ponovno zaključati bicikl (brava javlja %1$s). Otvori YABA-u i dodirni „Pokušaj ponovno“.</string>
+    <string name="guard_core_notif_not_locked_unknown">YABA nema potvrdu da je bicikl ponovno zaključan. Otvori YABA-u i dodirni „Pokušaj ponovno“.</string>
     <string name="guard_core_log_relocked">Straža: brava ponovno upisana (5521\u00A0=\u00A01), brava javlja %1$s</string>
     <string name="guard_core_log_not_locked">Straža: bicikl ostaje otključan (brava %1$s). YABA više ne pokušava sama.</string>
-    <string name="guard_core_log_held">Straža: bicikl je bio otključan kad se veza vratila. YABA ga ponovno zaključava tek nakon „Pokušaj ponovno”.</string>
-    <string name="guard_core_log_watch_seen">Straža: bicikl sada javlja stanje alarma 2, njegov nadzor kretanja radi.</string>
-    <string name="guard_core_log_watch_left">Straža: bicikl javlja stanje alarma %1$s, njegov nadzor kretanja više ne radi.</string>
+    <string name="guard_core_log_held">Straža: bicikl je bio otključan kad se veza vratila. YABA ga ponovno zaključava tek nakon „Pokušaj ponovno“.</string>
+    <string name="guard_core_log_watch_seen">Straža: bicikl sada javlja stanje alarma 2, njegov alarm je uključen.</string>
+    <string name="guard_core_log_watch_left">Straža: bicikl javlja stanje alarma %1$s, njegov alarm više nije uključen.</string>
     <string name="guard_core_log_cancelled">Straža: %1$s prekinuto prije nego što je išta stiglo do bicikla</string>
     <string name="guard_core_log_disarmed_unconfirmed">Straža završena bez odgovora bicikla</string>
     <string name="guard_core_step_arm">uključivanje</string>

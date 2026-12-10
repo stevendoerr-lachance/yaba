@@ -66,7 +66,6 @@
         <item quantity="other">%1$d блока состояния с невозможными значениями пропущено; обычно так бывает при неверном ключе.</item>
     </plurals>
     <string name="s2diag_catch_none">Пока ни одного кода ошибки.</string>
-    <string name="s2diag_hit_title">Ошибка\u00A0%1$d: %2$s</string>
     <plurals name="s2diag_hit_group">
         <item quantity="one">Ошибка\u00A0%1$d, %2$d×, в %3$s</item>
         <item quantity="few">Ошибка\u00A0%1$d, %2$d×, последняя в %3$s</item>

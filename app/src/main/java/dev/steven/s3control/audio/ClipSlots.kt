@@ -18,12 +18,12 @@ import dev.steven.s3control.ble.crc32BigEndian
  * The payload must be a VM_SOUND container (as produced by [BellConverter]); [looksLikeVmSound]
  * sanity-checks one before it goes near the bike. Max 512 KiB (oad.c slot capacity).
  */
-enum class ClipSlot(val soundId: Int, val filetype: Int, val labelResName: String) {
-    LOCK(0x0C, 0x0D, "lab_clip_lock"),
-    UNLOCK(0x0D, 0x0E, "lab_clip_unlock"),
-    STARTUP(0x10, 0x11, "lab_clip_startup"),
-    SHUTDOWN(0x11, 0x12, "lab_clip_shutdown"),
-    CHARGING(0x12, 0x13, "lab_clip_charging");
+enum class ClipSlot(val soundId: Int, val filetype: Int) {
+    LOCK(0x0C, 0x0D),
+    UNLOCK(0x0D, 0x0E),
+    STARTUP(0x10, 0x11),
+    SHUTDOWN(0x11, 0x12),
+    CHARGING(0x12, 0x13);
 
     companion object {
         /**

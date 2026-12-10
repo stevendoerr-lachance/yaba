@@ -13,10 +13,8 @@
     <string name="cockpit_theme_night">Nacht</string>
     <string name="cockpit_theme_hint">Tag ist das helle Farbschema und in der Sonne am besten lesbar.</string>
     <string name="cockpit_check_hint">Für Tests im Stand, zum Beispiel den Wackeltest am Kabel des Kick-Lock.</string>
-    <string name="cockpit_events_no_incidents">Keine Vorfälle und keine Marken. Abbrüche, Versandmodus, Fehler und Cockpit-Marken erscheinen hier.</string>
 
     <!-- Riding suggestion -->
-    <string name="cockpit_suggest">Das Bike fährt. Am Lenker ist das Cockpit leichter lesbar.</string>
     <string name="cockpit_suggest_later">Nicht jetzt</string>
 
     <!-- Frame -->

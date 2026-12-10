@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fahren (UX 1.2, section 5): the parking bar, the Wache's hidden riding settings, the tube. -->
+<resources>
+    <string name="ride_parking_title">Pri parkiranju</string>
+    <string name="ride_parking_off">Isključen</string>
+    <string name="ride_parking_alarm">Alarm</string>
+    <string name="ride_parking_guard">Straža</string>
+    <string name="ride_parking_off_caption">Bicikl ne reagira kad ga netko pomakne.</string>
+    <string name="ride_parking_alarm_caption">Zaključan bicikl pri potresanju sam uključuje alarm, a tvoj mobitel o tome ništa ne saznaje.</string>
+    <string name="ride_parking_guard_teaser">Uz stražu tvoj mobitel javlja svaki pokret zaključanog bicikla.</string>
+    <string name="ride_parking_alarm_running">Alarm na biciklu zvoni</string>
+    <string name="ride_guard_hidden">Postavke vožnje vraćaju se čim straža završi.</string>
+    <string name="ride_tube_to_ride_cd">Prijeđi na „Vožnja“</string>
+</resources>

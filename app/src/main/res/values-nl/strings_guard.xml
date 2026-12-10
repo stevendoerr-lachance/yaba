@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Bewaking (the guard design section 7): the section on Rijden, the hero while it is active, the locked links. -->
-    <string name="guard_section_title">Bewaking</string>
-    <string name="guard_intro">De bewaking vergrendelt je fiets en zet zijn bewegingsbewaking aan. YABA blijft verbonden en stuurt je een melding op deze telefoon zodra het een beweging herkent.</string>
     <string name="guard_arm">Bewaking inschakelen</string>
     <string name="guard_siren_now">Sirene meteen</string>
-    <string name="guard_siren_now_caption">Bij de eerste beweging die YABA herkent, zet YABA de sirene van de fiets aan. Zonder deze instelling stuurt YABA je alleen een melding; de fiets zet zijn sirene dan pas zelf aan na meerdere schokken.</string>
 
     <!-- Why arming is not offered (GuardRules.armBlocker) -->
     <string name="guard_blocker_not_connected">Verbind YABA eerst met de fiets.</string>
@@ -15,34 +12,17 @@
 
     <!-- Phases -->
     <string name="guard_arming">Inschakelen …</string>
-    <string name="guard_arming_text">YABA vergrendelt de fiets en wacht tot die zijn bewegingsbewaking bevestigt. Dat duurt maximaal %1$d seconden.</string>
-    <string name="guard_active_since">Bewaking actief sinds %1$s</string>
-    <string name="guard_watch_bike">De fiets let zelf op beweging, en YABA blijft verbonden.</string>
-    <string name="guard_watch_unconfirmed">De fiets heeft zijn bewegingsbewaking niet bevestigd (alarmstatus %1$d). Daarom herkent YABA alleen een draaiend wiel, ingedrukte knoppen, het slot en de accu.</string>
-    <string name="guard_watch_unconfirmed_unknown">De fiets heeft zijn bewegingsbewaking niet bevestigd. Daarom herkent YABA alleen een draaiend wiel, ingedrukte knoppen, het slot en de accu.</string>
     <string name="guard_watch_retry">Opnieuw proberen</string>
     <string name="guard_end">Bewaking beëindigen</string>
     <string name="guard_silence">Sirene uit</string>
-    <string name="guard_lever_hint">Schuiven beëindigt de bewaking en ontgrendelt de fiets.</string>
-    <string name="guard_lever_hint_offline">Zonder verbinding wacht YABA na het schuiven tot %1$d seconden op de fiets. Komt de verbinding terug, dan wordt de fiets ontgrendeld; anders eindigt de bewaking alleen in YABA.</string>
-    <string name="guard_alarm_at">Alarm om %1$s</string>
-    <string name="guard_rearming">Herstelt de bewaking …</string>
+    <string name="guard_lever_hint_offline">Zonder verbinding wacht YABA tot %1$d\u00A0seconden op de fiets, anders eindigt de bewaking alleen in YABA.</string>
     <string name="guard_disarming">Beëindigt de bewaking …</string>
-    <string name="guard_disarming_wait">YABA wacht maximaal %1$d seconden op de verbinding met de fiets.</string>
-    <string name="guard_lost_watch">Verbinding met de fiets onderbroken. De bewegingsbewaking van de fiets loopt door, en YABA maakt opnieuw verbinding.</string>
-    <string name="guard_lost">Verbinding met de fiets onderbroken. YABA maakt opnieuw verbinding.</string>
 
-    <!-- Latest lines -->
-    <string name="guard_events_title">Recent</string>
-    <string name="guard_events_all">Alle gebeurtenissen onder Diagnose</string>
     <string name="guard_share_journal">Bewakingslogboek delen</string>
 
     <!-- Hints -->
-    <string name="guard_notifications_off">Meldingen staan uit voor YABA. De sirene werkt, maar je telefoon meldt je geen beweging.</string>
-    <string name="guard_notifications_allow">Meldingen toestaan</string>
     <string name="guard_battery_hint">Zet de batterijoptimalisatie voor YABA uit, zodat Android de verbinding met de fiets ’s nachts niet beëindigt.</string>
     <string name="guard_battery_open">Batterij-instellingen openen</string>
-    <string name="guard_alarm_choice_locked">Zolang de bewaking actief is, blijft het alarm aan.</string>
     <string name="guard_link_locked">Zolang de bewaking actief is, blijft YABA verbonden met de fiets. Beëindig eerst de bewaking.</string>
 
     <!-- Issues (GuardState.issue) -->
@@ -72,4 +52,63 @@
     <string name="guard_issue_ended_partly">De bewaking is beëindigd. YABA heeft opdrachten naar de fiets gestuurd, maar geen antwoord gekregen. “Rijden” toont na de volgende verbinding hoe de fiets ervoor staat.</string>
     <string name="guard_issue_not_locked">De fiets is niet vergrendeld (slot meldt %1$s). “Opnieuw proberen” vergrendelt hem en herstelt de bewaking.</string>
     <string name="guard_issue_not_locked_unknown">YABA heeft geen bevestiging dat de fiets vergrendeld is. “Opnieuw proberen” vergrendelt hem en herstelt de bewaking.</string>
+    <!-- UX 1.2 (GUARD): arm sheet, board, Wachposten, history, alarm bar, human lines. -->
+    <string name="guard_arm_sheet_title">Bewaking</string>
+    <string name="guard_arm_sheet_lead">YABA vergrendelt de fiets en zet zijn alarm op scherp. Beweegt iemand de fiets, dan meldt je telefoon zich.</string>
+    <string name="guard_arm_sheet_end">Om te beëindigen schuif je in YABA de schuif opzij. Een back-upcode op de fiets laat juist het alarm afgaan.</string>
+    <string name="guard_board_bike">Fiets</string>
+    <string name="guard_board_phone">Telefoon</string>
+    <string name="guard_board_siren">Sirene</string>
+    <string name="guard_board_siren_switch">Meteen</string>
+    <string name="guard_board_row_cd">%1$s: %2$s</string>
+    <string name="guard_board_bike_preview">Wordt vergrendeld en let zelf op beweging.</string>
+    <string name="guard_board_bike_arming">Wordt vergrendeld. YABA wacht maximaal %1$d\u00A0seconden op de bevestiging.</string>
+    <string name="guard_board_bike_watching">Vergrendeld, zijn alarm staat op scherp.</string>
+    <string name="guard_board_bike_unconfirmed">Heeft zijn alarm niet bevestigd. YABA let dan op het wiel, de knoppen, het slot en de accu.</string>
+    <string name="guard_board_bike_alarm">Meldt beweging.</string>
+    <string name="guard_board_bike_rearming">Wordt opnieuw vergrendeld en ingeschakeld.</string>
+    <string name="guard_board_bike_lost_watch">Let waarschijnlijk zelf verder op beweging en slaat bij schokken alarm.</string>
+    <string name="guard_board_bike_lost">Had zijn alarm niet bevestigd. Zonder verbinding herkent YABA geen beweging.</string>
+    <string name="guard_board_bike_disarming">Wordt ontgrendeld, de bewaking eindigt.</string>
+    <string name="guard_board_phone_ok">Meldt elke beweging, ook bij een vergrendeld scherm.</string>
+    <string name="guard_board_phone_notifications_off">Meldt niets, omdat meldingen voor YABA uit staan.</string>
+    <string name="guard_board_phone_allow">Toestaan</string>
+    <string name="guard_board_phone_battery">Android kan YABA op de achtergrond afsluiten.</string>
+    <string name="guard_board_phone_alarm">Heeft je om %1$s gewaarschuwd.</string>
+    <string name="guard_board_phone_lost">Hoort pas van een beweging als de verbinding terug is.</string>
+    <string name="guard_board_siren_now">Gaat af bij de eerste beweging, maximaal vier keer achter elkaar.</string>
+    <string name="guard_board_siren_later">Gaat pas af als de fiets meerdere keren wordt geschud.</string>
+    <string name="guard_board_siren_yaba">Klinkt, ronde %1$d van %2$d.</string>
+    <string name="guard_board_siren_bike">De sirene van de fiets klinkt.</string>
+    <string name="guard_board_siren_snoozed">Blijft uit tot %1$s. Daarna gaat ze bij de volgende beweging weer af.</string>
+    <string name="guard_board_siren_lost">Zonder verbinding gaat ze pas af als de fiets meerdere keren wordt geschud.</string>
+    <string name="guard_status_arming">Bewaking wordt ingeschakeld</string>
+    <string name="guard_status_active">Bewaking actief sinds %1$s</string>
+    <string name="guard_status_alarm">Alarm om %1$s</string>
+    <string name="guard_status_lost">Verbinding onderbroken sinds %1$s</string>
+    <string name="guard_status_disarming">Bewaking wordt beëindigd</string>
+    <string name="guard_status_disarming_offline">YABA wacht maximaal %1$d\u00A0seconden op de fiets.</string>
+    <string name="guard_rearming_sending">Schakelt opnieuw in …</string>
+    <string name="guard_silence_caption">Stopt de sirene voor twee minuten. De fiets blijft vergrendeld, en de bewaking loopt door.</string>
+    <string name="guard_lever_track">Schuif om te beëindigen</string>
+    <string name="guard_lever_hint_end">Beëindigt de bewaking en ontgrendelt de fiets.</string>
+    <string name="guard_last_line">Laatst: %1$s, %2$s.</string>
+    <string name="guard_last_line_sentence">Laatst om %1$s: %2$s</string>
+    <string name="guard_history_link">Verloop (%1$d)</string>
+    <string name="guard_history_title">Verloop van de bewaking</string>
+    <string name="guard_history_all">Alle meetwaarden onder Diagnose</string>
+    <string name="guard_history_empty">De bewaking heeft nog niets gemeld.</string>
+    <string name="guard_alarm_bar">Alarm bij de fiets om %1$s</string>
+    <string name="guard_event_armed">Bewaking aan, door de fiets bevestigd</string>
+    <string name="guard_event_armed_unconfirmed">Bewaking aan, zonder bevestiging van de fiets</string>
+    <string name="guard_event_arm_failed">Inschakelen mislukt</string>
+    <string name="guard_event_siren">Sirene aan</string>
+    <string name="guard_event_silence">Sirene uit</string>
+    <string name="guard_event_rearmed">Opnieuw ingeschakeld</string>
+    <string name="guard_event_relocked">Fiets opnieuw vergrendeld</string>
+    <string name="guard_event_lost">Verbinding onderbroken</string>
+    <string name="guard_event_back">Weer verbonden</string>
+    <string name="guard_event_ended">Bewaking beëindigd</string>
+    <!-- /UX 1.2 -->
+    <string name="guard_board_battery_fix">Wijzigen</string>
 </resources>

@@ -28,7 +28,6 @@
     <string name="bikelab_clock_ahead">žuri %1$d\u00A0sekundi</string>
     <string name="bikelab_clock_behind">kasni %1$d\u00A0sekundi</string>
     <string name="bikelab_clock_unknown">nepoznato</string>
-    <string name="bikelab_parked_only">Samo u mirovanju i izvan načina vožnje; inače ovo isključuje pomoć motora.</string>
 
     <string name="bikelab_lamps_title">Kanali svjetala</string>
     <string name="bikelab_lamp_on">Kanal\u00A0%1$d uključen</string>
@@ -42,16 +41,13 @@
     <string name="bikelab_actions_title">U mirovanju</string>
     <string name="bikelab_sleep">Uspavaj sada</string>
     <string name="bikelab_alarm_stop">Zaustavi alarm</string>
-    <string name="bikelab_alarm_stop_note">Zaustavlja alarm u tijeku bez rezervnog koda. Naredba briše i softversko zaključavanje; bicikl se nakon toga može očitati kao otključan.</string>
     <string name="bikelab_selftest">Pokreni samotest</string>
     <string name="bikelab_selftest_hint">Bicikl odsvira dijagnostički ton, zapiše svoje stanje u dnevnik i zatim ide u stanje mirovanja. Dnevnik se prvo sprema.</string>
     <string name="bikelab_selftest_archiving">Sprema dnevnik …</string>
     <string name="bikelab_selftest_dialog_title">Pokreni samotest</string>
-    <string name="bikelab_selftest_dialog_text">Bicikl prvo sprema svoj dnevnik, zatim prolazi dijagnozu i ide u stanje mirovanja. Izvještaj izgura najstarije retke dnevnika; zato se prvo sprema.</string>
     <string name="bikelab_selftest_dialog_confirm">Pokreni</string>
     <string name="bikelab_cancel">Odustani</string>
 
-    <string name="bikelab_exp_title">Eksperimenti</string>
     <string name="bikelab_siren_title">Sirena</string>
     <string name="bikelab_siren_stage">Razina\u00A0%1$d</string>
     <string name="bikelab_siren_stop">Alarm isključen</string>

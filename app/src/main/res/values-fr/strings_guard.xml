@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Garde (the guard design section 7): the section on Rouler, the hero while it is active, the locked links. -->
-    <string name="guard_section_title">Garde</string>
-    <string name="guard_intro">La garde verrouille ton vélo et active sa surveillance des mouvements. YABA reste connectée et te prévient sur ce téléphone dès qu’elle détecte un mouvement.</string>
     <string name="guard_arm">Activer la garde</string>
     <string name="guard_siren_now">Sirène immédiate</string>
-    <string name="guard_siren_now_caption">Au premier mouvement qu’elle détecte, YABA déclenche la sirène du vélo. Sans ce réglage, YABA te prévient seulement ; le vélo ne déclenche alors sa sirène lui-même qu’après plusieurs secousses.</string>
 
     <!-- Why arming is not offered (GuardRules.armBlocker) -->
     <string name="guard_blocker_not_connected">Connecte d’abord YABA au vélo.</string>
@@ -15,34 +12,17 @@
 
     <!-- Phases -->
     <string name="guard_arming">Activation …</string>
-    <string name="guard_arming_text">YABA verrouille le vélo et attend qu’il confirme sa surveillance des mouvements. Cela prend jusqu’à %1$d secondes.</string>
-    <string name="guard_active_since">Garde active depuis %1$s</string>
-    <string name="guard_watch_bike">Le vélo surveille lui-même les mouvements, et YABA reste connectée.</string>
-    <string name="guard_watch_unconfirmed">Le vélo n’a pas confirmé sa surveillance des mouvements (état d’alarme %1$d). YABA ne détecte donc qu’une roue qui tourne, des boutons enfoncés, le verrou et la batterie.</string>
-    <string name="guard_watch_unconfirmed_unknown">Le vélo n’a pas confirmé sa surveillance des mouvements. YABA ne détecte donc qu’une roue qui tourne, des boutons enfoncés, le verrou et la batterie.</string>
     <string name="guard_watch_retry">Réessayer</string>
     <string name="guard_end">Terminer la garde</string>
     <string name="guard_silence">Couper la sirène</string>
-    <string name="guard_lever_hint">Glisser termine la garde et déverrouille le vélo.</string>
-    <string name="guard_lever_hint_offline">Sans connexion, YABA attend le vélo jusqu’à %1$d secondes après le glissement. Si la connexion revient, le vélo est déverrouillé\u00A0; sinon la garde se termine seulement dans YABA.</string>
-    <string name="guard_alarm_at">Alarme à %1$s</string>
-    <string name="guard_rearming">Rétablit la garde …</string>
+    <string name="guard_lever_hint_offline">Sans connexion, YABA attend le vélo jusqu’à %1$d\u00A0secondes, sinon la garde se termine seulement dans YABA.</string>
     <string name="guard_disarming">Termine la garde …</string>
-    <string name="guard_disarming_wait">YABA attend la connexion au vélo jusqu’à %1$d secondes.</string>
-    <string name="guard_lost_watch">Connexion au vélo interrompue. La surveillance des mouvements du vélo continue, et YABA se reconnecte.</string>
-    <string name="guard_lost">Connexion au vélo interrompue. YABA se reconnecte.</string>
 
-    <!-- Latest lines -->
-    <string name="guard_events_title">Récemment</string>
-    <string name="guard_events_all">Tous les événements sous Diagnostic</string>
     <string name="guard_share_journal">Partager le journal de la garde</string>
 
     <!-- Hints -->
-    <string name="guard_notifications_off">Les notifications sont désactivées pour YABA. La sirène fonctionne, mais ton téléphone ne te signale aucun mouvement.</string>
-    <string name="guard_notifications_allow">Autoriser les notifications</string>
     <string name="guard_battery_hint">Exclus YABA de l’optimisation de la batterie pour qu’Android ne coupe pas la connexion au vélo pendant la nuit.</string>
     <string name="guard_battery_open">Ouvrir les réglages de la batterie</string>
-    <string name="guard_alarm_choice_locked">Tant que la garde est active, l’alarme reste activée.</string>
     <string name="guard_link_locked">Tant que la garde est active, YABA reste connectée au vélo. Termine d’abord la garde.</string>
 
     <!-- Issues (GuardState.issue) -->
@@ -72,4 +52,63 @@
     <string name="guard_issue_ended_partly">La garde est terminée. YABA a envoyé des commandes au vélo, mais n’a reçu aucune réponse. «\u00A0Rouler\u00A0» montre l’état du vélo après la prochaine connexion.</string>
     <string name="guard_issue_not_locked">Le vélo n’est pas verrouillé (le verrou indique %1$s). «\u00A0Réessayer\u00A0» le verrouille et rétablit la garde.</string>
     <string name="guard_issue_not_locked_unknown">YABA n’a pas de confirmation que le vélo est verrouillé. «\u00A0Réessayer\u00A0» le verrouille et rétablit la garde.</string>
+    <!-- UX 1.2 (GUARD): arm sheet, board, Wachposten, history, alarm bar, human lines. -->
+    <string name="guard_arm_sheet_title">Garde</string>
+    <string name="guard_arm_sheet_lead">YABA verrouille le vélo et arme son alarme. Si quelqu’un déplace le vélo, ton téléphone te prévient.</string>
+    <string name="guard_arm_sheet_end">Pour terminer, tu fais glisser le curseur dans YABA. Un code de secours saisi sur le vélo déclenche au contraire l’alarme.</string>
+    <string name="guard_board_bike">Vélo</string>
+    <string name="guard_board_phone">Téléphone</string>
+    <string name="guard_board_siren">Sirène</string>
+    <string name="guard_board_siren_switch">Immédiate</string>
+    <string name="guard_board_row_cd">%1$s\u00A0: %2$s</string>
+    <string name="guard_board_bike_preview">Est verrouillé et surveille lui-même les mouvements.</string>
+    <string name="guard_board_bike_arming">Verrouillage en cours. YABA attend sa confirmation jusqu’à %1$d\u00A0secondes.</string>
+    <string name="guard_board_bike_watching">Verrouillé, son alarme est armée.</string>
+    <string name="guard_board_bike_unconfirmed">N’a pas confirmé son alarme. YABA surveille alors la roue, les boutons, le verrou et la batterie.</string>
+    <string name="guard_board_bike_alarm">Signale un mouvement.</string>
+    <string name="guard_board_bike_rearming">Est de nouveau verrouillé et réarmé.</string>
+    <string name="guard_board_bike_lost_watch">Continue probablement de surveiller lui-même les mouvements et déclenche l’alarme en cas de secousses.</string>
+    <string name="guard_board_bike_lost">N’avait pas confirmé son alarme. Sans connexion, YABA ne détecte aucun mouvement.</string>
+    <string name="guard_board_bike_disarming">Est déverrouillé, la garde se termine.</string>
+    <string name="guard_board_phone_ok">Signale chaque mouvement, même écran verrouillé.</string>
+    <string name="guard_board_phone_notifications_off">Ne signale rien, car les notifications de YABA sont désactivées.</string>
+    <string name="guard_board_phone_allow">Autoriser</string>
+    <string name="guard_board_phone_battery">Android peut fermer YABA en arrière-plan.</string>
+    <string name="guard_board_phone_alarm">T’a prévenu à %1$s.</string>
+    <string name="guard_board_phone_lost">N’apprend un mouvement qu’une fois la connexion revenue.</string>
+    <string name="guard_board_siren_now">Démarre au premier mouvement, au plus quatre fois de suite.</string>
+    <string name="guard_board_siren_later">Ne démarre que si le vélo est secoué plusieurs fois.</string>
+    <string name="guard_board_siren_yaba">Retentit, passage %1$d sur %2$d.</string>
+    <string name="guard_board_siren_bike">La sirène du vélo retentit.</string>
+    <string name="guard_board_siren_snoozed">Reste coupée jusqu’à %1$s. Ensuite, elle redémarre au prochain mouvement.</string>
+    <string name="guard_board_siren_lost">Sans connexion, elle ne démarre que si le vélo est secoué plusieurs fois.</string>
+    <string name="guard_status_arming">Activation de la garde</string>
+    <string name="guard_status_active">Garde active depuis %1$s</string>
+    <string name="guard_status_alarm">Alarme à %1$s</string>
+    <string name="guard_status_lost">Connexion interrompue depuis %1$s</string>
+    <string name="guard_status_disarming">Fin de la garde</string>
+    <string name="guard_status_disarming_offline">YABA attend le vélo jusqu’à %1$d\u00A0secondes.</string>
+    <string name="guard_rearming_sending">Réarmement …</string>
+    <string name="guard_silence_caption">Coupe la sirène pendant deux minutes. Le vélo reste verrouillé, et la garde continue.</string>
+    <string name="guard_lever_track">Glisser pour terminer</string>
+    <string name="guard_lever_hint_end">Termine la garde et déverrouille le vélo.</string>
+    <string name="guard_last_line">Dernier\u00A0: %1$s, %2$s.</string>
+    <string name="guard_last_line_sentence">Dernier à %1$s\u00A0: %2$s</string>
+    <string name="guard_history_link">Historique (%1$d)</string>
+    <string name="guard_history_title">Historique de la garde</string>
+    <string name="guard_history_all">Toutes les mesures sous Diagnostic</string>
+    <string name="guard_history_empty">La garde n’a encore rien signalé.</string>
+    <string name="guard_alarm_bar">Alarme sur le vélo à %1$s</string>
+    <string name="guard_event_armed">Garde active, confirmée par le vélo</string>
+    <string name="guard_event_armed_unconfirmed">Garde active, sans confirmation du vélo</string>
+    <string name="guard_event_arm_failed">Échec de l’activation</string>
+    <string name="guard_event_siren">Sirène activée</string>
+    <string name="guard_event_silence">Sirène coupée</string>
+    <string name="guard_event_rearmed">Réarmée</string>
+    <string name="guard_event_relocked">Vélo de nouveau verrouillé</string>
+    <string name="guard_event_lost">Connexion interrompue</string>
+    <string name="guard_event_back">De nouveau connecté</string>
+    <string name="guard_event_ended">Garde terminée</string>
+    <!-- /UX 1.2 -->
+    <string name="guard_board_battery_fix">Modifier</string>
 </resources>

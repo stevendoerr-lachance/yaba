@@ -2,9 +2,6 @@
 <resources>
     <string name="speedplus_title">Speed++ (roues de 24″)</string>
     <string name="speedplus_text" formatted="false">Règle ton vélo sur des roues de 24″. Il compte alors 84\u00A0% de la vitesse réelle et ne coupe l’assistance qu’à environ 29,7\u00A0km/h (EU) ou 38\u00A0km/h (US). YABA t’affiche partout la vitesse réelle\u00A0; le compteur du vélo affiche moins.</string>
-    <string name="speedplus_on">Activer Speed++</string>
-    <string name="speedplus_off">Revenir à 28″</string>
-    <string name="speedplus_active">Activé. YABA multiplie la vitesse du vélo par 1,1875.</string>
     <string name="speedplus_odometer" formatted="false">Tant que c’est activé, le compteur kilométrique du vélo compte environ 16\u00A0% de moins.</string>
     <string name="speedplus_unknown">YABA lit la taille des roues à la connexion au vélo.</string>
     <string name="speedplus_unread">YABA n’a pas pu lire la taille des roues.</string>

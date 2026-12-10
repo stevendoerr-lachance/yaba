@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Visualizzatore dei registri: una registrazione del tragitto (CSV) e il registro della bici (testo), ui/screens/RideLogViewer.kt. -->
 <resources>
-    <string name="logview_open">Visualizza</string>
     <string name="logview_close">Chiudi</string>
     <string name="logview_share">Condividi</string>
     <string name="logview_loading">Lettura del file…</string>
@@ -34,14 +33,10 @@
     <string name="logview_tube_fault_note">Ultimo codice sul tubo orizzontale, %1$s.</string>
     <string name="logview_tube_top_note">La velocità massima di questo tragitto.</string>
     <string name="logview_tube_none_note">In questa registrazione la bici non ha segnalato alcuna velocità.</string>
-    <string name="logview_fact_start">Inizio</string>
     <string name="logview_fact_duration">Durata</string>
     <string name="logview_fact_distance">Distanza</string>
     <string name="logview_fact_top">Velocità max.</string>
     <string name="logview_fact_avg">Media in marcia</string>
-    <string name="logview_fact_battery_start">Batteria all’inizio</string>
-    <string name="logview_fact_battery_end">Batteria alla fine</string>
-    <string name="logview_fact_events">Eventi</string>
     <string name="logview_fact_marks">Marcatori</string>
     <string name="logview_distance_note">YABA calcola distanza e media dalla velocità letta ogni 2 secondi; la media conta solo il tempo in cui la bici era in movimento.</string>
 
@@ -76,7 +71,6 @@
     <string name="logview_signal_supply">Alimentazione sotto 20 V</string>
     <string name="logview_short_locked">Kick Lock bloccato</string>
     <string name="logview_short_shipping">Modalità spedizione</string>
-    <string name="logview_signal_not_seen">non rilevato</string>
     <plurals name="logview_signal_seen">
         <item quantity="one">una volta, %2$s</item>
         <item quantity="other">%1$s volte, la prima %2$s</item>
@@ -90,7 +84,6 @@
 
     <string name="logview_events_title">Eventi</string>
     <string name="logview_events_all">Tutti</string>
-    <string name="logview_events_incidents">Anomalie</string>
     <plurals name="logview_events_incidents_count">
         <item quantity="one">%1$s anomalia</item>
         <item quantity="other">%1$s anomalie</item>
@@ -132,11 +125,8 @@
     <string name="logview_never_connected_note">Velocità, batteria e segnali sono quindi sconosciuti.</string>
     <string name="logview_legend_link_down">Senza connessione</string>
     <string name="logview_zoom_in">Ingrandisci</string>
-    <string name="logview_zoom_out">Riduci</string>
-    <string name="logview_zoom_all">Registrazione intera</string>
     <string name="logview_zoom_window">Sezione: %1$s</string>
     <string name="logview_signal_fault_8">Errore 8: la batteria spegne la sua uscita</string>
-    <string name="logview_signal_unknown">sconosciuto</string>
     <string name="logview_signal_parked_only">bloccato solo da fermo</string>
     <string name="logview_signals_none_riding">A parte il Kick Lock da fermo, YABA non ha rilevato nessuno di questi segnali.</string>
     <string name="logview_event_incident">Anomalia</string>

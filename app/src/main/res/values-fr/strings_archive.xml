@@ -1,29 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Archives sonores, import dump SPI et S6, enregistrement micro, ensembles sonores et journal audio. -->
 <resources>
-    <string name="archive_title">Archives</string>
-    <string name="archive_hint">Chaque son que YABA envoie, enregistre ou importe reste conservé sur ce téléphone sans suppression automatique, prêt à être écouté, partagé en ZIP ou envoyé vers un emplacement.</string>
     <string name="archive_empty">Aucun son archivé sur ce téléphone pour l’instant. Enregistre les sons de ton vélo ou importe un fichier VM_SOUND, WAV, un pack audio S6 ou une image flash SPI.</string>
-    <plurals name="archive_summary_count">
-        <item quantity="one">%1$d\u00A0son · %2$s</item>
-        <item quantity="many">%1$d\u00A0sons · %2$s</item>
-        <item quantity="other">%1$d\u00A0sons · %2$s</item>
-    </plurals>
     <string name="archive_size_kb">%1$d\u00A0ko</string>
     <string name="archive_size_mb">%1$s\u00A0Mo</string>
 
-    <string name="archive_kind_recorded">Enregistrement micro</string>
-    <string name="archive_kind_dump">Original extrait de la flash</string>
-    <string name="archive_kind_s6">VanMoof\u00A0S6</string>
-    <string name="archive_kind_cc0">Ensemble sonore</string>
     <string name="archive_kind_sent">Envoyé</string>
-    <string name="archive_kind_imported">Importé</string>
-    <string name="archive_row_meta">%1$s · %2$s</string>
-    <string name="archive_send_action">Envoyer</string>
-    <string name="archive_delete_action">Supprimer</string>
-    <string name="archive_send_sheet_title">Emplacement cible pour «\u00A0%1$s\u00A0»</string>
-    <string name="archive_send_bell_slot">Sonnerie (remplace «\u00A0%1$s\u00A0»)</string>
-    <string name="archive_more">Afficher plus de sons</string>
 
     <!-- Import & sauvegarde ZIP -->
     <string name="archive_import_button">Importer un fichier ou une image flash</string>
@@ -50,9 +32,6 @@
     <string name="archive_saved_zip_ok">Archives enregistrées en ZIP.</string>
 
     <!-- Enregistrement micro -->
-    <string name="archive_run_title">Enregistrer les sons du vélo</string>
-    <string name="archive_run_hint">À l’arrêt, YABA joue les signaux courants l’un après l’autre et enregistre chacun avec le microphone du téléphone. Les alarmes et les sons Apple Find\u00A0My ne sont jamais lancés automatiquement.</string>
-    <string name="archive_run_include_loud">Enregistrer aussi les 6 sonnettes et klaxons forts</string>
     <plurals name="archive_run_start">
         <item quantity="one">Enregistrer %1$d\u00A0son</item>
         <item quantity="many">Enregistrer %1$d\u00A0sons</item>
@@ -60,7 +39,6 @@
     </plurals>
     <string name="archive_run_stop">Arrêter l’enregistrement</string>
     <string name="archive_run_progress">Enregistrement de «\u00A0%1$s\u00A0» (%2$d sur %3$d)</string>
-    <string name="archive_run_single_progress">Enregistrement de «\u00A0%1$s\u00A0»…</string>
     <string name="archive_run_keep_quiet">Garde le téléphone près du tube supérieur. L’arrêt met fin à la série\u00A0; le son déjà lancé finit de jouer sur le vélo.</string>
     <plurals name="archive_run_done">
         <item quantity="one">%1$d\u00A0enregistrement conservé.</item>
@@ -70,41 +48,11 @@
     <string name="archive_run_done_notes">%1$d\u00A0sans signal audible, %2$d\u00A0coupés ignorés.</string>
     <string name="archive_run_disturbed">Enregistrement arrêté car le vélo a bougé ou un bouton a été pressé. Les prises terminées sont conservées.</string>
     <string name="archive_run_tube_cd">Enregistrement sonore %1$d sur %2$d</string>
-    <string name="archive_mic_perm_allow">Autoriser le microphone</string>
-    <string name="archive_mic_perm_settings">Autoriser le microphone dans les réglages</string>
     <string name="archive_mic_perm_hint">YABA a besoin du microphone pour capter le haut-parleur du vélo. L’écoute n’a lieu que lorsque tu lances un enregistrement.</string>
 
     <!-- Protection avant remplacement, Find My à l’arrêt & auto-réparation -->
-    <string name="archive_record_first_action">Enregistrer d’abord</string>
-    <string name="archive_bell_confirm_title">Remplacer la sonnerie actuelle</string>
-    <string name="archive_bell_confirm_text">YABA n’a pas encore d’enregistrement du son actuellement stocké dans «\u00A0%1$s\u00A0». Tu peux l’enregistrer au microphone avant l’envoi du nouveau fichier.</string>
     <string name="archive_findmy_standstill">Le son de localisation place le vélo dans son mode Find\u00A0My pendant cinq secondes et ne peut être joué qu’à l’arrêt.</string>
     <string name="archive_fmn_tiers_note">Sur un S3 avec Apple Find\u00A0My, le firmware utilise aussi les sons Find\u00A0My pour l’appairage, l’activation ou la désactivation (double appui sur Power déverrouillé) et la dissociation (5\u00A0appuis sur Power).</string>
-    <string name="archive_heal_bell_title">Sonnerie personnalisée incomplète</string>
-    <string name="archive_heal_bell_text">Le dernier transfert de «\u00A0%1$s\u00A0» s’est interrompu. YABA a basculé temporairement la sonnette du guidon sur Ding-Dong pour qu’elle reste audible.</string>
-    <string name="archive_heal_bell_action">Renvoyer «\u00A0%1$s\u00A0»</string>
-
-    <!-- Ensembles sonores -->
-    <string name="archive_sets_title">Ensembles sonores</string>
-    <string name="archive_sets_hint">Cinq sons assortis pour la sonnette, le verrouillage, le déverrouillage, le démarrage et l’extinction en un seul envoi groupé. Chaque fichier est d’abord stocké dans les archives.</string>
-    <string name="archive_set_crystal_name">Cristal</string>
-    <string name="archive_set_crystal_desc">Carillons harmoniques clairs</string>
-    <string name="archive_set_analog_name">Analogique</string>
-    <string name="archive_set_analog_desc">Impulsions synthétiques chaleureuses</string>
-    <string name="archive_set_gracht_name">Canal</string>
-    <string name="archive_set_gracht_desc">Timbre classique en laiton avec harmoniques</string>
-    <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
-    <string name="archive_set_s6_desc">Assemblé à partir de tes sons S6 importés</string>
-    <string name="archive_set_s6_builtin_desc">Ping, verrouillage, déverrouillage, démarrage et arrêt du S6</string>
-    <string name="archive_s6_chooser_hint">Sons S6 d’origine, adaptés au S3. Touche une ligne pour l’écouter sur ce téléphone.</string>
-    <string name="archive_s6_show_all">Afficher les %1$d\u00A0sons S6</string>
-    <string name="archive_s6_catalog_summary">%1$d\u00A0sons intégrés</string>
-    <string name="archive_set_send">Envoyer l’ensemble</string>
-    <string name="archive_set_sending">Envoi de %1$s\u00A0: «\u00A0%2$s\u00A0» (%3$d/%4$d, %5$d\u00A0%%)</string>
-    <string name="archive_set_done">Ensemble «\u00A0%1$s\u00A0» (%2$d\u00A0sons) transféré.</string>
-    <string name="archive_set_failed">L’ensemble «\u00A0%1$s\u00A0» s’est arrêté après %2$d\u00A0sons sur %3$d.</string>
-    <string name="archive_set_confirm_title">Remplacer %1$d\u00A0sons sur le vélo</string>
-    <string name="archive_set_confirm_text">YABA n’a pas encore d’enregistrement pour\u00A0: %1$s. Tu peux d’abord les enregistrer au microphone avant l’envoi de «\u00A0%2$s\u00A0».</string>
 
     <!-- Journal des sons et Apple Find My -->
     <string name="archive_log_title">Sons et Find\u00A0My dans le journal</string>
@@ -134,4 +82,81 @@
         <item quantity="many">%1$d\u00A0signaux Find\u00A0My</item>
         <item quantity="other">%1$d\u00A0signaux Find\u00A0My</item>
     </plurals>
+    <!-- klang 1.2 (generated block, UX 1.2 section 6): begin -->
+    <string name="sets_s6_name">VanMoof\u00A0S6</string>
+    <string name="sets_s6_tag">du VanMoof S6</string>
+    <string name="sets_s6_origin">Six sons du VanMoof S6, convertis pour le S3.</string>
+    <string name="sets_factory_name">Sons d’usine</string>
+    <string name="sets_factory_tag">sauvegardés\u00A0: %1$d sur 6</string>
+    <string name="sets_factory_origin">Le son d’usine, issu de tes copies et des originaux S3.</string>
+    <string name="sets_factory_primary">Rétablir les sons d’usine</string>
+    <string name="sets_crystal_name">Cristal</string>
+    <string name="sets_analog_name">Analogique</string>
+    <string name="sets_brass_name">Laiton</string>
+    <string name="sets_selfmade_tag">fait maison</string>
+    <string name="sets_crystal_origin">Des sons de cloche clairs, créés par YABA et libres d’utilisation (CC0). Le son de charge reste.</string>
+    <string name="sets_analog_origin">Des sons chauds et courts comme d’un vieux synthétiseur, créés par YABA et libres d’utilisation (CC0). Le son de charge reste.</string>
+    <string name="sets_brass_origin">Des cloches en laiton claires avec harmoniques, créées par YABA et libres d’utilisation (CC0). Le son de charge reste.</string>
+    <string name="sets_send">Envoyer au vélo</string>
+    <string name="s6cat_bells">Sonnettes</string>
+    <string name="s6cat_controls">Commandes</string>
+    <string name="s6cat_assist">Assistance</string>
+    <string name="s6cat_system">Système</string>
+    <string name="s6cat_find_my">Find My</string>
+    <string name="s6cat_navigation">Navigation</string>
+    <string name="s6cat_alarm">Alarme</string>
+    <string name="s6name_bell_ping">Ping</string>
+    <string name="s6name_bell_classic">Classique</string>
+    <string name="s6name_bell_dingdong">Ding-dong</string>
+    <string name="s6name_bell_bramm">Bramm</string>
+    <string name="s6name_bell_laser">Laser</string>
+    <string name="s6name_bell_flash">Éclair</string>
+    <string name="s6name_bell_cat">Chat</string>
+    <string name="s6name_bell_quack">Coin-coin</string>
+    <string name="s6name_positive">Confirmation</string>
+    <string name="s6name_negative">Refus</string>
+    <string name="s6name_setting">Réglage</string>
+    <string name="s6name_error">Erreur</string>
+    <string name="s6name_code">Code</string>
+    <string name="s6name_lock">Verrouiller</string>
+    <string name="s6name_unlock_fail">Déverrouillage échoué</string>
+    <string name="s6name_locate">Localiser</string>
+    <string name="s6name_power0">Assistance 0</string>
+    <string name="s6name_power1">Assistance 1</string>
+    <string name="s6name_power2">Assistance 2</string>
+    <string name="s6name_power3">Assistance 3</string>
+    <string name="s6name_power4">Assistance 4</string>
+    <string name="s6name_boost">Boost</string>
+    <string name="s6name_boot">Démarrage</string>
+    <string name="s6name_startup">Mise en marche</string>
+    <string name="s6name_welcome">Bienvenue</string>
+    <string name="s6name_shutdown">Extinction</string>
+    <string name="s6name_sleep">Veille</string>
+    <string name="s6name_charging">Charge</string>
+    <string name="s6name_reset">Réinitialisation</string>
+    <string name="s6name_update">Mise à jour</string>
+    <string name="s6name_update_success">Mise à jour terminée</string>
+    <string name="s6name_update_fail">Mise à jour échouée</string>
+    <string name="s6name_findmy_pair">Couplage Find My</string>
+    <string name="s6name_findmy_success">Find My prêt</string>
+    <string name="s6name_findmy_fail">Find My échoué</string>
+    <string name="s6name_findmy_enabled">Find My activé</string>
+    <string name="s6name_findmy_disabled">Find My désactivé</string>
+    <string name="s6name_alarm">Alarme</string>
+    <string name="s6name_alarm_warning1">Avertissement d’alarme 1</string>
+    <string name="s6name_alarm_warning2">Avertissement d’alarme 2</string>
+    <string name="s6name_nav_start">Début d’itinéraire</string>
+    <string name="s6name_nav_straight">Tout droit</string>
+    <string name="s6name_nav_left">Tourner à gauche</string>
+    <string name="s6name_nav_right">Tourner à droite</string>
+    <string name="s6name_nav_wrong">Mauvais virage</string>
+    <string name="s6name_nav_finish">Arrivée</string>
+    <string name="s6name_indicator">Clignotant</string>
+    <string name="s6name_crash">Chute</string>
+    <string name="s6name_crash_success">Chute signalée</string>
+    <string name="s6name_s3_nebelhorn">Corne de brume</string>
+    <string name="s6name_s3_ping">Ping</string>
+    <string name="s6name_s3_positive">Confirmation</string>
+    <string name="s6name_s3_code">Code</string>
+    <string name="sets_brass_formerly">S’appelait autrefois «\u00A0Canal\u00A0».</string>
 </resources>

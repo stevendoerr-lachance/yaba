@@ -1,8 +1,5 @@
 package dev.steven.s3control.ui
 
-import android.content.Context
-import android.content.ContextWrapper
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -37,6 +34,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -45,7 +43,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -57,8 +54,10 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
@@ -75,10 +74,17 @@ import androidx.window.layout.WindowInfoTracker
 import androidx.window.layout.WindowLayoutInfo
 import dev.steven.s3control.AppViewModel
 import dev.steven.s3control.R
+import dev.steven.s3control.audio.SoundQueueState
+import dev.steven.s3control.data.BikeCredentials
 import dev.steven.s3control.ble.Link
 import dev.steven.s3control.ble.Op
 import dev.steven.s3control.ui.cockpit.CockpitScreen
 import dev.steven.s3control.ui.components.BigButton
+import dev.steven.s3control.ui.components.GuardAlarmBar
+import dev.steven.s3control.ui.components.GuardSheets
+import dev.steven.s3control.ui.components.LocalSheetHost
+import dev.steven.s3control.ui.components.SheetHost
+import dev.steven.s3control.ui.components.SheetHostLayer
 import dev.steven.s3control.ui.components.LocalShellBle
 import dev.steven.s3control.ui.components.LocalShellBlePrompt
 import dev.steven.s3control.ui.components.LocalShellCommands
@@ -97,6 +103,10 @@ import dev.steven.s3control.ui.components.shellLabelStyle
 import dev.steven.s3control.ui.components.tabGlyph
 import dev.steven.s3control.ui.components.tabGlyphWidth
 import dev.steven.s3control.ui.screens.BikeHeroPanel
+import dev.steven.s3control.ui.screens.BikePaneBase
+import dev.steven.s3control.ui.screens.DiagnosisPaneBase
+import dev.steven.s3control.ui.screens.HeroBase
+import dev.steven.s3control.ui.components.SoundPaneBase
 import dev.steven.s3control.ui.screens.BikeScreen
 import dev.steven.s3control.ui.screens.DiagnosisScreen
 import dev.steven.s3control.ui.screens.GarageScreen
@@ -117,6 +127,11 @@ import kotlin.math.roundToInt
  * column with a bottom destination bar, and the inner screen gets two panes split at the fold:
  * the bike on the left, always; the chosen destination on the right. The language stands in both shells, without a bike
  * ([ShellLanguageCorner]).
+ *
+ * Sheets ([dev.steven.s3control.ui.components.YabaSheet]) lie over the whole window on the cover screen and over the right
+ * pane on the inner screen. One [SheetHost] serves both layouts and its layer moves with a fold, so an open sheet survives
+ * folding and unfolding. System back closes the topmost sheet first, then a sub page (the screen's own BackHandler),
+ * then the Garage, the Fahrtenschreiber and the tab, as before.
  */
 @Composable
 fun AppRoot(vm: AppViewModel) {
@@ -180,11 +195,31 @@ fun AppRoot(vm: AppViewModel) {
     val inOnboarding = vaultReadError == null && (!hasBikes || !onboardingDone)
 
     val navigator = remember {
+        val go: (Destination) -> Unit = { d ->
+            // a visit of the Bike tab (the stage's arrival plays once per visit, not after a sub page, the garage or a fold)
+            if (d == Destination.BIKE && destinationName != d.name) dev.steven.s3control.ui.components.StageArrival.newVisit()
+            LogInsightsNav.close(); garageOpen = false; destinationName = d.name
+        }
         Navigator(
-            go = { d -> LogInsightsNav.close(); garageOpen = false; destinationName = d.name },
+            go = go,
             openGarage = { LogInsightsNav.close(); garageOpen = true },
             closeOverlay = { garageOpen = false },
+            // Only parks the link: the collector below brings its tab to the front, and the tab's screen takes the
+            // link as soon as it is composed (ConsumeShellLink).
+            open = ShellLinks::post,
         )
+    }
+    val sheetHost = remember { SheetHost() }
+    // A link posted from outside a tab (DemoActivity, the inner hero's tube) brings its tab to the front; the tab's own
+    // ConsumeShellLink then opens the page, sub page or sheet the path names. [Navigator.open] posts the same way. A
+    // link nobody took in time (its tab is not offered) is dropped here, so a recreated shell (language, theme) does
+    // not follow it again.
+    LaunchedEffect(navigator) {
+        ShellLinks.pending.collect { link ->
+            if (link != null) {
+                if (ShellLinks.isStale()) ShellLinks.clear() else navigator.go(link.destination)
+            }
+        }
     }
 
     // Auto-connect once per readiness change and preferred bike. A manual disconnect stays a
@@ -242,14 +277,18 @@ fun AppRoot(vm: AppViewModel) {
         LocalShellCommands provides tracker,
         LocalShellBle provides readiness,
         LocalShellBlePrompt provides blePrompt,
+        LocalSheetHost provides sheetHost,
     ) {
         if (cockpitOpen) {
             CockpitScreen(vm, layoutInfo, onClose = { vm.closeCockpit() })
             return@CompositionLocalProvider
         }
+        // A transfer or a recording of a minute should not die because the screen went dark, on whatever tab the owner
+        // waits (the cockpit keeps the screen on by itself).
+        SoundKeepScreenOn(vm)
         BoxWithConstraints(Modifier.fillMaxSize().background(S3.colors.asphalt)) {
             val wide = maxWidth >= 600.dp
-            // Every destination and the garage is composed once and moved between the two
+            // Every destination, the garage and the Fahrtenschreiber is composed once and moved between the two
             // layouts, so folding, unfolding or rotating keeps scroll positions, typed text and
             // open dialogs. (Two SaveableStateProviders with one key swapped in a single pass
             // would drop the saved state.)
@@ -266,12 +305,39 @@ fun AppRoot(vm: AppViewModel) {
                     GarageScreen(vm, wide = w, onClose = navigator.closeOverlay, modifier = Modifier.fillMaxSize())
                 }
             }
+            val insights = remember(vm) {
+                movableContentOf { w: Boolean -> LogInsightsScreen(vm, w, Modifier.fillMaxSize()) }
+            }
+            // The sheets' layer, moved between the layouts like the screens, so what is open in a sheet stays open.
+            val sheets = remember(sheetHost) {
+                movableContentOf { w: Boolean -> SheetHostLayer(sheetHost, Modifier.fillMaxSize(), wide = w) }
+            }
             val content: @Composable (Boolean) -> Unit = { w ->
                 when {
-                    logInsightsOpen -> LogInsightsScreen(vm, w, Modifier.fillMaxSize())
+                    logInsightsOpen -> insights(w)
                     garageOpen -> garage(w)
                     else -> screens.getValue(destination)(w)
                 }
+            }
+            // The alarm starts: nothing may cover „Sirene aus“. A ride log or the bike's log over the whole window
+            // closes on both layouts (it replaces the shell, and with it the Wachposten and the alarm bar). On the cover
+            // every sheet closes too (a Tonwahl, a plan, the Wache's own two, also when their flag was set on the inner
+            // screen and waits for Fahren), and the Garage and the Fahrtenschreiber step aside, so Fahren's Wachposten
+            // or the alarm bar over the tab is in front. The inner screen needs none of that: its left pane stays live.
+            // Only the start counts, and a fold onto the cover while the alarm runs; what the owner opens after that
+            // stays open. Not composed while the cockpit is open (it returns above).
+            val alarming by remember(vm) { vm.guardState.map { it.alarming }.distinctUntilChanged() }
+                .collectAsStateWithLifecycle(initialValue = vm.guardState.value.alarming)
+            LaunchedEffect(alarming) {
+                if (alarming) LogViewNav.close()
+            }
+            LaunchedEffect(alarming, wide) {
+                if (!alarming || wide) return@LaunchedEffect
+                sheetHost.dismissAll()
+                GuardSheets.arm = false
+                GuardSheets.history = false
+                garageOpen = false
+                LogInsightsNav.close()
             }
             val viewing = logView
             when {
@@ -294,8 +360,11 @@ fun AppRoot(vm: AppViewModel) {
                 viewing != null -> Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                     LogViewer(vm, viewing, wide, layoutInfo, Modifier.fillMaxSize())
                 }
-                wide -> WideShell(vm, destinations, destination, garageOpen, hasFaults, layoutInfo, navigator, content)
-                else -> CompactShell(destinations, destination, garageOpen, hasFaults, navigator, content)
+                wide -> WideShell(
+                    vm, destinations, destination, garageOpen, hasFaults, layoutInfo, navigator, preferred, s2TestMode,
+                    sheetHost, sheets, content,
+                )
+                else -> CompactShell(vm, destinations, destination, garageOpen, hasFaults, navigator, sheetHost, sheets, content)
             }
         }
     }
@@ -321,40 +390,91 @@ private fun DestinationContent(vm: AppViewModel, destination: Destination, wide:
  */
 private val ShellLanguageCorner: @Composable () -> Unit = { LanguageButton() }
 
+/**
+ * The cover screen: the tab over the destination bar. While the Wache is in ALARM every tab but Fahren, and the Garage,
+ * has the alarm bar over its first line ([GuardAlarmBar], it renders nothing otherwise). Sheets lie over all of it, bar included; while one
+ * does, the tab under it is gone for TalkBack.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CompactShell(
+    vm: AppViewModel,
     destinations: List<Destination>,
     destination: Destination,
     garageOpen: Boolean,
     hasFaults: Boolean,
     nav: Navigator,
+    sheetHost: SheetHost,
+    sheets: @Composable (wide: Boolean) -> Unit,
     content: @Composable (wide: Boolean) -> Unit,
 ) {
-    if (garageOpen) {
-        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            content(false)
-        }
-        return
-    }
-    // While typing, the bar steps aside and the content takes the keyboard inset itself.
-    val imeVisible = WindowInsets.isImeVisible
-    Column(Modifier.fillMaxSize()) {
-        Box(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .windowInsetsPadding(
-                    if (imeVisible) WindowInsets.safeDrawing
-                    else WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-                ),
-        ) {
-            // The language in the top right corner of every tab, at the end of its first line (ShellCornerLine).
-            CompositionLocalProvider(LocalShellCorner provides ShellLanguageCorner) {
-                content(false)
+    val covered = coveredBySheet(sheetHost)
+    Box(Modifier.fillMaxSize()) {
+        if (garageOpen) {
+            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).then(covered)) {
+                // The Garage opened while the alarm runs (its start closes it, see AppRoot) keeps the alarm bar on top.
+                GuardAlarmBar(vm)
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    content(false)
+                }
+            }
+        } else {
+            // While typing, the bar steps aside and the content takes the keyboard inset itself.
+            val imeVisible = WindowInsets.isImeVisible
+            Column(Modifier.fillMaxSize().then(covered)) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .windowInsetsPadding(
+                            if (imeVisible) WindowInsets.safeDrawing
+                            else WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                        ),
+                ) {
+                    // The only thing ever above a tab's first line: the running alarm, on every tab but Fahren.
+                    if (destination != Destination.RIDE) GuardAlarmBar(vm)
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        // The language in the top right corner of every tab, at the end of its first line (ShellCornerLine).
+                        CompositionLocalProvider(LocalShellCorner provides ShellLanguageCorner) {
+                            content(false)
+                        }
+                    }
+                }
+                if (!imeVisible) DestinationBar(destinations, destination, hasFaults, tabTap(destination, garageOpen, nav))
             }
         }
-        if (!imeVisible) DestinationBar(destinations, destination, hasFaults, nav.go)
+        sheets(false)
+    }
+}
+
+/**
+ * A tap on a tab of the bar or the tab row. The open tab tapped again goes back to its first page: the tab's screen
+ * takes its root link ([tabRoot]) and closes its sub page. With the Garage or the Fahrtenschreiber over the tab, the
+ * tap closes that first, as for any other tab.
+ */
+private fun tabTap(current: Destination, garageOpen: Boolean, nav: Navigator): (Destination) -> Unit = { d ->
+    if (d == current && !garageOpen && !LogInsightsNav.open.value) ShellLinks.post(tabRoot(d)) else nav.go(d)
+}
+
+/**
+ * What lies under an open sheet is gone for TalkBack: the sheet is a pane of its own and the tab is out of reach. Only
+ * the semantics change; the tab is not recomposed for it.
+ */
+private fun coveredBySheet(host: SheetHost): Modifier =
+    if (host.hasSheets) Modifier.clearAndSetSemantics {} else Modifier
+
+/** Keeps the screen on while the sound queue runs or the microphone records (UX 1.2 section 6.13). */
+@Composable
+private fun SoundKeepScreenOn(vm: AppViewModel) {
+    val queue by vm.soundQueue.collectAsStateWithLifecycle()
+    val run by vm.soundRunState.collectAsStateWithLifecycle()
+    val on = queue is SoundQueueState.Running || run.running
+    val view = LocalView.current
+    DisposableEffect(view, on) {
+        if (!on) return@DisposableEffect onDispose { }
+        val before = view.keepScreenOn
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = before }
     }
 }
 
@@ -522,6 +642,11 @@ private fun TabLabel(text: String, style: TextStyle, color: Color, alert: Boolea
 
 // --- Inner screen ---------------------------------------------------------------------------------
 
+/**
+ * The inner screen: the bike on the left, the tab on the right. The left pane scrolls on its own and composes, under the
+ * hero, what belongs to the open tab ([InnerPaneBase]); the right pane has the tab row, the tab, and the sheets over
+ * both (the left pane stays live, so its tube shows a preview or a transfer while a sheet is open).
+ */
 @Composable
 private fun WideShell(
     vm: AppViewModel,
@@ -531,6 +656,10 @@ private fun WideShell(
     hasFaults: Boolean,
     layoutInfo: WindowLayoutInfo?,
     nav: Navigator,
+    preferred: BikeCredentials?,
+    s2TestMode: Boolean,
+    sheetHost: SheetHost,
+    sheets: @Composable (wide: Boolean) -> Unit,
     content: @Composable (wide: Boolean) -> Unit,
 ) {
     val fold = layoutInfo?.displayFeatures
@@ -539,6 +668,15 @@ private fun WideShell(
     val density = LocalDensity.current
     var originX by remember { mutableFloatStateOf(0f) }
     val heroScroll = rememberScrollState()
+    val base = when {
+        garageOpen -> HeroBase.RIDE
+        else -> when (destination) {
+            Destination.RIDE -> HeroBase.RIDE
+            Destination.SOUND -> HeroBase.SOUND
+            Destination.DIAGNOSIS -> HeroBase.DIAGNOSIS
+            Destination.BIKE -> HeroBase.BIKE
+        }
+    }
 
     BoxWithConstraints(
         Modifier
@@ -559,21 +697,52 @@ private fun WideShell(
                     .padding(start = S3.l, end = S3.l, top = S3.l, bottom = S3.xl),
             ) {
                 // On Fahren the right pane shows the controls, so the hero leaves level and limit to them; on Diagnose
-                // the fault's paragraph stands there, so the hero keeps to the fault line.
+                // the fault's paragraph stands there, so the hero keeps to the fault line. [base] decides what stands
+                // under the name; while the Wache is active the Wachposten stands there on every tab.
                 BikeHeroPanel(
                     vm,
                     controlsVisible = !garageOpen && destination == Destination.RIDE,
-                    diagnosisBeside = !garageOpen && destination == Destination.DIAGNOSIS,
+                    base = base,
                 )
+                if (!garageOpen) InnerPaneBase(vm, base, preferred, s2TestMode)
             }
             Spacer(Modifier.width(split.hinge))
-            Column(Modifier.weight(1f).fillMaxHeight()) {
-                if (!garageOpen) DestinationTabs(destinations, destination, hasFaults, nav.go, tight = rightWidth < 380.dp)
-                Box(Modifier.weight(1f).fillMaxWidth()) {
-                    content(true)
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                Column(Modifier.fillMaxSize().then(coveredBySheet(sheetHost))) {
+                    if (!garageOpen) {
+                        DestinationTabs(destinations, destination, hasFaults, tabTap(destination, garageOpen, nav), tight = rightWidth < 380.dp)
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        content(true)
+                    }
                 }
+                sheets(true)
             }
         }
+    }
+}
+
+/**
+ * What the inner screen's left pane shows under the hero for the open tab: the place board on Klang, the five live checks
+ * on Diagnose, the stage on Bike, nothing more on Fahren (the hero is Fahren's). Not while the Wache is active: then the
+ * Wachposten in the hero is all the left pane says.
+ */
+@Composable
+private fun InnerPaneBase(vm: AppViewModel, base: HeroBase, preferred: BikeCredentials?, s2TestMode: Boolean) {
+    if (base == HeroBase.RIDE) return
+    val guard by vm.guardState.collectAsStateWithLifecycle()
+    val guardOffered = remember(vm, preferred, s2TestMode) {
+        vm.bikeState.map { FamilyGate.guard(FamilyGate.beforeConnect(it, preferred, s2TestMode)) }.distinctUntilChanged()
+    }.collectAsStateWithLifecycle(
+        initialValue = FamilyGate.guard(FamilyGate.beforeConnect(vm.bikeState.value, preferred, s2TestMode)),
+    )
+    if (guard.active && guardOffered.value) return
+    Spacer(Modifier.height(S3.xl))
+    when (base) {
+        HeroBase.SOUND -> SoundPaneBase(vm)
+        HeroBase.DIAGNOSIS -> DiagnosisPaneBase(vm)
+        HeroBase.BIKE -> BikePaneBase(vm)
+        HeroBase.RIDE -> Unit
     }
 }
 
@@ -695,10 +864,4 @@ private fun DestinationTabs(
             Box(Modifier.fillMaxWidth().height(1.dp).background(c.rib))
         }
     }
-}
-
-private tailrec fun Context.findActivity(): ComponentActivity? = when (this) {
-    is ComponentActivity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

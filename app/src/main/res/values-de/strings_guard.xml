@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Wache (the guard design section 7): the section on Fahren, the hero while it is active, the locked links. -->
-    <string name="guard_section_title">Wache</string>
-    <string name="guard_intro">Die Wache sperrt dein Bike und schaltet seine Bewegungswache ein. YABA bleibt verbunden und benachrichtigt dich auf diesem Handy, sobald es eine Bewegung erkennt.</string>
     <string name="guard_arm">Wache scharf schalten</string>
     <string name="guard_siren_now">Sirene sofort</string>
-    <string name="guard_siren_now_caption">Bei der ersten erkannten Bewegung schaltet YABA die Sirene am Bike ein. Ohne diese Einstellung benachrichtigt dich YABA nur; die Sirene schaltet das Bike dann erst nach mehreren Erschütterungen selbst ein.</string>
 
     <!-- Why arming is not offered (GuardRules.armBlocker) -->
     <string name="guard_blocker_not_connected">Verbinde YABA zuerst mit dem Bike.</string>
@@ -15,34 +12,17 @@
 
     <!-- Phases -->
     <string name="guard_arming">Schaltet scharf …</string>
-    <string name="guard_arming_text">YABA sperrt das Bike und wartet, bis es seine Bewegungswache bestätigt. Das dauert bis zu %1$d Sekunden.</string>
-    <string name="guard_active_since">Wache aktiv seit %1$s</string>
-    <string name="guard_watch_bike">Das Bike achtet selbst auf Bewegung, und YABA bleibt verbunden.</string>
-    <string name="guard_watch_unconfirmed">Das Bike hat seine Bewegungswache nicht bestätigt (Alarmzustand %1$d). YABA erkennt deshalb nur ein drehendes Laufrad, gedrückte Tasten, das Schloss und den Akku.</string>
-    <string name="guard_watch_unconfirmed_unknown">Das Bike hat seine Bewegungswache nicht bestätigt. YABA erkennt deshalb nur ein drehendes Laufrad, gedrückte Tasten, das Schloss und den Akku.</string>
     <string name="guard_watch_retry">Erneut versuchen</string>
     <string name="guard_end">Wache beenden</string>
     <string name="guard_silence">Sirene aus</string>
-    <string name="guard_lever_hint">Schieben beendet die Wache und entsperrt das Bike.</string>
-    <string name="guard_lever_hint_offline">Ohne Verbindung wartet YABA nach dem Schieben bis zu %1$d Sekunden auf das Bike. Kommt die Verbindung zurück, wird das Bike entsperrt, sonst endet die Wache nur in YABA.</string>
-    <string name="guard_alarm_at">Alarm um %1$s</string>
-    <string name="guard_rearming">Stellt die Wache wieder her …</string>
+    <string name="guard_lever_hint_offline">Ohne Verbindung wartet YABA bis zu %1$d\u00A0Sekunden auf das Bike, sonst endet die Wache nur in YABA.</string>
     <string name="guard_disarming">Beendet die Wache …</string>
-    <string name="guard_disarming_wait">YABA wartet bis zu %1$d Sekunden auf die Verbindung zum Bike.</string>
-    <string name="guard_lost_watch">Verbindung zum Bike unterbrochen. Die Bewegungswache am Bike läuft weiter, und YABA verbindet sich neu.</string>
-    <string name="guard_lost">Verbindung zum Bike unterbrochen. YABA verbindet sich neu.</string>
 
-    <!-- Latest lines -->
-    <string name="guard_events_title">Zuletzt</string>
-    <string name="guard_events_all">Alle Ereignisse unter Diagnose</string>
     <string name="guard_share_journal">Wache-Protokoll teilen</string>
 
     <!-- Hints -->
-    <string name="guard_notifications_off">Benachrichtigungen sind für YABA ausgeschaltet. Die Sirene funktioniert, aber dein Handy meldet dir keine Bewegung.</string>
-    <string name="guard_notifications_allow">Benachrichtigungen erlauben</string>
     <string name="guard_battery_hint">Nimm YABA von der Akku-Optimierung aus, damit Android die Verbindung zum Bike über Nacht nicht beendet.</string>
     <string name="guard_battery_open">Akku-Einstellungen öffnen</string>
-    <string name="guard_alarm_choice_locked">Solange die Wache aktiv ist, bleibt der Alarm eingeschaltet.</string>
     <string name="guard_link_locked">Solange die Wache aktiv ist, bleibt YABA mit dem Bike verbunden. Beende zuerst die Wache.</string>
 
     <!-- Issues (GuardState.issue) -->
@@ -72,4 +52,63 @@
     <string name="guard_issue_ended_partly">Die Wache ist beendet. YABA hat Befehle an das Bike geschickt, aber keine Antwort bekommen. „Fahren“ zeigt nach dem nächsten Verbinden, wie das Bike steht.</string>
     <string name="guard_issue_not_locked">Das Bike ist nicht gesperrt (Schloss meldet %1$s). „Erneut versuchen“ sperrt es und stellt die Wache wieder her.</string>
     <string name="guard_issue_not_locked_unknown">YABA hat keine Bestätigung, dass das Bike gesperrt ist. „Erneut versuchen“ sperrt es und stellt die Wache wieder her.</string>
+    <!-- UX 1.2 (GUARD): arm sheet, board, Wachposten, history, alarm bar, human lines. -->
+    <string name="guard_arm_sheet_title">Wache</string>
+    <string name="guard_arm_sheet_lead">YABA sperrt das Bike und schaltet seinen Alarm scharf. Bewegt jemand das Bike, meldet sich dein Handy.</string>
+    <string name="guard_arm_sheet_end">Zum Beenden ziehst du in YABA den Schieber. Ein Ersatzcode am Bike löst dagegen Alarm aus.</string>
+    <string name="guard_board_bike">Bike</string>
+    <string name="guard_board_phone">Handy</string>
+    <string name="guard_board_siren">Sirene</string>
+    <string name="guard_board_siren_switch">Sofort</string>
+    <string name="guard_board_row_cd">%1$s: %2$s</string>
+    <string name="guard_board_bike_preview">Wird gesperrt und achtet selbst auf Bewegung.</string>
+    <string name="guard_board_bike_arming">Wird gesperrt. YABA wartet bis zu %1$d\u00A0Sekunden auf seine Bestätigung.</string>
+    <string name="guard_board_bike_watching">Gesperrt, sein Alarm ist scharf.</string>
+    <string name="guard_board_bike_unconfirmed">Hat seinen Alarm nicht bestätigt. YABA achtet dann auf Laufrad, Tasten, Schloss und Akku.</string>
+    <string name="guard_board_bike_alarm">Meldet Bewegung.</string>
+    <string name="guard_board_bike_rearming">Wird wieder gesperrt und scharf geschaltet.</string>
+    <string name="guard_board_bike_lost_watch">Achtet wahrscheinlich weiter selbst auf Bewegung und schlägt bei Erschütterungen Alarm.</string>
+    <string name="guard_board_bike_lost">Hatte seinen Alarm nicht bestätigt. Ohne Verbindung erkennt YABA keine Bewegung.</string>
+    <string name="guard_board_bike_disarming">Wird entsperrt, die Wache endet.</string>
+    <string name="guard_board_phone_ok">Meldet jede Bewegung, auch bei gesperrtem Bildschirm.</string>
+    <string name="guard_board_phone_notifications_off">Meldet nichts, weil Benachrichtigungen für YABA aus sind.</string>
+    <string name="guard_board_phone_allow">Erlauben</string>
+    <string name="guard_board_phone_battery">Android kann YABA im Hintergrund beenden.</string>
+    <string name="guard_board_phone_alarm">Hat dich um %1$s\u00A0Uhr benachrichtigt.</string>
+    <string name="guard_board_phone_lost">Erfährt von einer Bewegung erst, wenn die Verbindung zurück ist.</string>
+    <string name="guard_board_siren_now">Startet bei der ersten Bewegung, höchstens viermal hintereinander.</string>
+    <string name="guard_board_siren_later">Startet erst, wenn das Bike mehrfach erschüttert wird.</string>
+    <string name="guard_board_siren_yaba">Läuft, Durchgang %1$d von %2$d.</string>
+    <string name="guard_board_siren_bike">Die Sirene des Bikes läuft.</string>
+    <string name="guard_board_siren_snoozed">Bleibt bis %1$s\u00A0Uhr aus. Danach startet sie bei der nächsten Bewegung wieder.</string>
+    <string name="guard_board_siren_lost">Ohne Verbindung startet sie erst, wenn das Bike mehrfach erschüttert wird.</string>
+    <string name="guard_status_arming">Wache wird eingeschaltet</string>
+    <string name="guard_status_active">Wache aktiv seit %1$s\u00A0Uhr</string>
+    <string name="guard_status_alarm">Alarm um %1$s\u00A0Uhr</string>
+    <string name="guard_status_lost">Verbindung unterbrochen seit %1$s\u00A0Uhr</string>
+    <string name="guard_status_disarming">Wache wird beendet</string>
+    <string name="guard_status_disarming_offline">YABA wartet bis zu %1$d\u00A0Sekunden auf das Bike.</string>
+    <string name="guard_rearming_sending">Schaltet neu scharf …</string>
+    <string name="guard_silence_caption">Stoppt die Sirene für zwei Minuten. Das Bike bleibt gesperrt, und die Wache läuft weiter.</string>
+    <string name="guard_lever_track">Zum Beenden ziehen</string>
+    <string name="guard_lever_hint_end">Beendet die Wache und entsperrt das Bike.</string>
+    <string name="guard_last_line">Zuletzt: %1$s\u00A0Uhr, %2$s.</string>
+    <string name="guard_last_line_sentence">Zuletzt um %1$s\u00A0Uhr: %2$s</string>
+    <string name="guard_history_link">Verlauf (%1$d)</string>
+    <string name="guard_history_title">Verlauf der Wache</string>
+    <string name="guard_history_all">Alle Messwerte unter Diagnose</string>
+    <string name="guard_history_empty">Die Wache hat noch nichts gemeldet.</string>
+    <string name="guard_alarm_bar">Alarm am Bike um %1$s\u00A0Uhr</string>
+    <string name="guard_event_armed">Wache eingeschaltet, vom Bike bestätigt</string>
+    <string name="guard_event_armed_unconfirmed">Wache eingeschaltet, ohne Bestätigung des Bikes</string>
+    <string name="guard_event_arm_failed">Scharf schalten fehlgeschlagen</string>
+    <string name="guard_event_siren">Sirene eingeschaltet</string>
+    <string name="guard_event_silence">Sirene ausgeschaltet</string>
+    <string name="guard_event_rearmed">Wieder scharf geschaltet</string>
+    <string name="guard_event_relocked">Bike wieder gesperrt</string>
+    <string name="guard_event_lost">Verbindung unterbrochen</string>
+    <string name="guard_event_back">Wieder verbunden</string>
+    <string name="guard_event_ended">Wache beendet</string>
+    <!-- /UX 1.2 -->
+    <string name="guard_board_battery_fix">Ändern</string>
 </resources>

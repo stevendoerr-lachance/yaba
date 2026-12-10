@@ -7,8 +7,19 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// A build for the owner's own phone: includes the local sound pack from dist/s6-pack (see sourceSets below).
+val privateBuild = providers.gradleProperty("yaba.private").orNull == "true"
+
 // Certificate SHA-256 established by shipped releases 1.0.0..1.1.4; changing it breaks in-place upgrades and wipes the vault.
 val expectedReleaseCertSha256 = "8d355959133ac352507d1e7c089f4553267d109c8004ddd84c246ce591860f13"
+
+// A private build is told apart by its file names too (yaba-privat-<abi>-<type>.apk instead of app-...), so its folder
+// never looks like a release that could be published.
+if (privateBuild) {
+    base {
+        archivesName.set("yaba-privat")
+    }
+}
 
 android {
     namespace = "dev.steven.s3control"
@@ -18,8 +29,8 @@ android {
         applicationId = "dev.steven.yaba"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.1.5"
+        versionCode = 8
+        versionName = "1.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -54,13 +65,14 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
+            versionNameSuffix = if (privateBuild) "-privat-debug" else "-debug"
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = releaseSigning
+            if (privateBuild) versionNameSuffix = "-privat"
         }
     }
 
@@ -79,10 +91,13 @@ android {
     }
     sourceSets {
         getByName("main") {
-            // Optional local S6 sound bundle (gitignored under dist/): embedded into APKs when present,
-            // while keeping the public Git repository free of proprietary firmware audio.
+            // Local sound pack (gitignored under dist/): VanMoof's S6 and S3 sounds and owner-supplied bells.
+            // The owner's own files go into dist/s6-pack/assets/own_sounds/ (.wav or .vms); OwnSounds puts them
+            // into the archive at the first start.
+            // Third-party audio, so only in a build for the owner's own phone (-Pyaba.private=true), never in
+            // a public release: a plain assembleRelease leaves it out even when the folder exists.
             val localS6Assets = rootProject.file("dist/s6-pack/assets")
-            if (localS6Assets.isDirectory) {
+            if (privateBuild && localS6Assets.isDirectory) {
                 assets.srcDir(localS6Assets)
             }
         }
@@ -154,6 +169,9 @@ val verifyReleaseSigningCert = tasks.register("verifyReleaseSigningCert") {
         if (mapping.isFile) {
             mapping.copyTo(releaseDir.resolve("mapping.txt"), overwrite = true)
         }
+        if (privateBuild) {
+            logger.warn("PRIVATE build (-Pyaba.private=true): these APKs contain third-party audio. Do not publish them.")
+        }
     }
 }
 
@@ -169,7 +187,6 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material3:material3-window-size-class")
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
 

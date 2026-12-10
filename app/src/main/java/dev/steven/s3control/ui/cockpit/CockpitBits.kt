@@ -942,7 +942,3 @@ internal fun RecentList(events: List<EventLog.Event>, rows: Int, rowHeight: Dp, 
         }
     }
 }
-
-/** Fills its box; used where a block keeps its height but has nothing to say. */
-@Composable
-internal fun Blank(modifier: Modifier = Modifier) = Spacer(modifier.fillMaxSize())

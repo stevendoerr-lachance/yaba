@@ -124,15 +124,12 @@
     <string name="core_sound_find_my">Suono di ricerca</string>
     <string name="core_sound_alarm_one">Allarme livello\u00A01</string>
     <string name="core_sound_alarm_two">Allarme livello\u00A02</string>
-    <string name="core_sound_noise">Rumore</string>
     <string name="core_sound_startup">Suono di avvio</string>
     <string name="core_sound_shutdown">Suono di spegnimento</string>
     <string name="core_sound_charging">Suono di ricarica</string>
     <string name="core_sound_diagnostics">Suono di diagnostica</string>
     <string name="core_sound_reset_countdown">Conto alla rovescia del riavvio</string>
     <string name="core_sound_firmware_loading">Caricamento firmware</string>
-    <string name="core_sound_firmware_failed">Errore firmware</string>
-    <string name="core_sound_unpair">Disabbinamento</string>
 
     <!-- Fault table: name and what to do -->
     <string name="core_fault_0_name">Batteria: protezione da cortocircuito</string>
@@ -430,7 +427,6 @@
     <string name="core_bell_no_audio">Il file non ha una traccia audio.</string>
     <string name="core_bell_unsupported">Questo telefono non può decodificare questo formato.</string>
     <string name="core_bell_no_data">Il file non contiene dati audio leggibili.</string>
-    <string name="core_bell_convert_failed">Conversione non riuscita.</string>
     <string name="core_bell_upload_aborted">Il trasferimento è stato interrotto. Tieni il telefono vicino alla bici, per favore, e invia di nuovo.</string>
 
     <!-- Ride logger -->
@@ -448,21 +444,6 @@
     <string name="core_ride_notif_searching">Ricerca della bici</string>
     <string name="core_ride_notif_stop">Ferma</string>
 
-    <!-- Debug builds only: demo data and component gallery -->
-    <string name="core_demo_kicklock_contact">Contatto Kick Lock: attivo</string>
-    <string name="core_gallery_connected">Connessa</string>
-    <string name="core_gallery_battery">Batteria</string>
-    <string name="core_gallery_percent">%1$d%%</string>
-    <string name="core_gallery_distance">Chilometri</string>
-    <string name="core_gallery_level">Livello</string>
-    <string name="core_gallery_limit">Limite</string>
-    <string name="core_gallery_speed_limit">Limite di velocità</string>
-    <string name="core_gallery_assist">Assistenza</string>
-    <string name="core_gallery_light">Luce</string>
-    <string name="core_gallery_soundboard">Pannello suoni</string>
-    <string name="core_gallery_send_bell">Invia suono campanello</string>
-    <string name="core_gallery_search_again">Cerca di nuovo</string>
-    <string name="core_notif_link_lost_riding">Connessione con la bici interrotta. La bici continua a marciare invariata e YABA si ricollega.</string>
     <string name="core_server_error_title">Errore del server di VanMoof</string>
     <string name="core_server_error_text">Il server di VanMoof ha risposto alle %1$s con l’errore\u00A0%2$d. La tua bici non è interessata: sblocco, luce, campanello e diagnostica funzionano direttamente via Bluetooth. Solo l’accesso all’account e la condivisione attendono il server. Tocca “Riprova” per ripetere la richiesta.</string>
     <string name="core_server_timeout_title">Nessuna risposta dal server di VanMoof</string>

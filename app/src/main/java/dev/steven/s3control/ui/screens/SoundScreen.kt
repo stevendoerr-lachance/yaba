@@ -1,228 +1,517 @@
 package dev.steven.s3control.ui.screens
 
-import android.Manifest
-import android.content.Context
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.provider.OpenableColumns
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.steven.s3control.AppViewModel
-import dev.steven.s3control.BellJob
 import dev.steven.s3control.R
-import dev.steven.s3control.audio.ArchiveKind
-import dev.steven.s3control.audio.BellConverter
 import dev.steven.s3control.audio.BellSlotRecord
-import dev.steven.s3control.audio.BundledBell
-import dev.steven.s3control.audio.ClipSlot
+import dev.steven.s3control.audio.PlaceContent
+import dev.steven.s3control.audio.PlaceView
+import dev.steven.s3control.audio.Places
+import dev.steven.s3control.audio.SlotChange
+import dev.steven.s3control.audio.SoundPlace
+import dev.steven.s3control.audio.SoundPlan
+import dev.steven.s3control.audio.SoundPlans
+import dev.steven.s3control.audio.SoundQueueState
+import dev.steven.s3control.audio.SoundSetFamily
+import dev.steven.s3control.audio.SoundSource
+import dev.steven.s3control.audio.plan
+import dev.steven.s3control.audio.soundDisplayName
+import dev.steven.s3control.audio.soundEmoji
 import dev.steven.s3control.ble.BellTone
 import dev.steven.s3control.ble.BikeFamily
 import dev.steven.s3control.ble.BikeState
-import dev.steven.s3control.ble.LabProtocol
 import dev.steven.s3control.ble.Op
-import dev.steven.s3control.ble.SOUNDS
 import dev.steven.s3control.ble.Sound
 import dev.steven.s3control.ble.SoundGroup
+import dev.steven.s3control.ui.ConsumeShellLink
+import dev.steven.s3control.ui.Destination
 import dev.steven.s3control.ui.FamilyGate
-import dev.steven.s3control.ui.components.BellPreview
+import dev.steven.s3control.ui.LinkPaths
+import dev.steven.s3control.ui.ShellLink
+import dev.steven.s3control.ui.components.AllSoundsPage
+import dev.steven.s3control.ui.components.ArchiveBackupSheet
+import dev.steven.s3control.ui.components.ArchiveDeleteDialog
+import dev.steven.s3control.ui.components.ArchivePageState
 import dev.steven.s3control.ui.components.BellToneTile
 import dev.steven.s3control.ui.components.BigButton
 import dev.steven.s3control.ui.components.CommandFeedback
 import dev.steven.s3control.ui.components.ConnectNotice
-import dev.steven.s3control.ui.components.Fact
+import dev.steven.s3control.ui.components.EntryRow
+import dev.steven.s3control.ui.components.FactoryCounts
 import dev.steven.s3control.ui.components.Hairline
 import dev.steven.s3control.ui.components.Hint
-import dev.steven.s3control.ui.components.KeptSound
-import dev.steven.s3control.ui.components.MatrixDisplay
-import dev.steven.s3control.ui.components.MatrixFrame
+import dev.steven.s3control.ui.components.KlangRohr
+import dev.steven.s3control.ui.components.KlangRohrState
+import dev.steven.s3control.ui.components.KlangbilderPage
+import dev.steven.s3control.ui.components.KlangbilderState
+import dev.steven.s3control.ui.components.PlaceRow
+import dev.steven.s3control.ui.components.PlacePickerSheet
+import dev.steven.s3control.ui.components.PlanSheet
 import dev.steven.s3control.ui.components.QuietButton
+import dev.steven.s3control.ui.components.RailBadge
+import dev.steven.s3control.ui.components.RailItem
 import dev.steven.s3control.ui.components.ScreenTitle
 import dev.steven.s3control.ui.components.SectionTitle
-import dev.steven.s3control.ui.components.SlotRow
-import dev.steven.s3control.ui.components.SoundArchiveSection
-import dev.steven.s3control.ui.components.SoundGroupHeader
-import dev.steven.s3control.ui.components.SoundLab
-import dev.steven.s3control.ui.components.SoundPad
-import dev.steven.s3control.ui.components.SoundSourceChooser
+import dev.steven.s3control.ui.components.SegmentRail
+import dev.steven.s3control.ui.components.SlotPickSheet
+import dev.steven.s3control.ui.components.SoundSubTitle
+import dev.steven.s3control.ui.components.SubPage
 import dev.steven.s3control.ui.components.TileNameFit
 import dev.steven.s3control.ui.components.TilePadX
+import dev.steven.s3control.ui.components.TonwahlStep
 import dev.steven.s3control.ui.components.UnderlinedAction
-import dev.steven.s3control.ui.components.UploadMeter
-import dev.steven.s3control.ui.components.appLocale
+import dev.steven.s3control.ui.components.archivePage
 import dev.steven.s3control.ui.components.fitTileName
-import dev.steven.s3control.ui.components.padLabel
+import dev.steven.s3control.ui.components.placeNameOf
+import dev.steven.s3control.ui.components.rememberArchiveUi
 import dev.steven.s3control.ui.components.rememberBellPreview
-import dev.steven.s3control.ui.components.rememberClipSending
+import dev.steven.s3control.ui.components.rememberBikePlayable
 import dev.steven.s3control.ui.components.rememberCommandFeedback
-import dev.steven.s3control.ui.components.waveformFrame
+import dev.steven.s3control.ui.components.rememberKlangRohrState
+import dev.steven.s3control.ui.components.rememberNowLine
+import dev.steven.s3control.ui.components.s6Page
+import dev.steven.s3control.ui.components.shareArchiveItem
+import dev.steven.s3control.ui.query
 import dev.steven.s3control.ui.theme.S3
-import java.text.DateFormat
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
-import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Where a command was started, so its error shows next to that control. */
 private object BellArea
-private object CustomArea
+
+/** The four pages of Klang, in rail order. */
+enum class KlangPage { BELL, TONES, SETS, ARCHIVE }
+
+/** The page Klang opens on: Klingel the first time per process, after that the last one. */
+private object KlangSession {
+    var page: KlangPage? = null
+}
+
+/** A sheet of Klang, as a string that survives a fold or a recreation. */
+private object Sheets {
+    fun slot(place: SoundPlace, pick: String? = null, step: TonwahlStep = TonwahlStep.LIST) =
+        listOf("slot", place.name, pick.orEmpty(), step.name).joinToString("\n")
+    fun plan(id: String) = "plan\n$id"
+    fun picker(key: String) = "picker\n$key"
+    const val BACKUP = "backup"
+}
+
+private const val SUB_ALL = "all"
+private const val SUB_S6 = "s6"
 
 /**
- * Klang in three blocks: the bell (four tones and the one slot of your own), every sound the bike can play,
- * and the Klang-Labor (volume per sound, the replaceable sounds in the bike).
+ * Klang in four pages under one rail (UX 1.2 section 6): Klingel (the four tones and the bell place), Töne (the six places
+ * and whether their factory tones can come back), Klangbilder (several places at once), Archiv (every sound on this
+ * phone). On the cover the title scrolls away and the Klangrohr and the rail stay pinned; nothing expands inline to
+ * choose a sound: choosing happens in a sheet, and closing it shows the page exactly as it was.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SoundScreen(vm: AppViewModel, wide: Boolean, modifier: Modifier = Modifier) {
     val state by vm.bikeState.collectAsStateWithLifecycle()
-    val job by vm.bell.collectAsStateWithLifecycle()
-    val slot by vm.bellSlot.collectAsStateWithLifecycle()
-    // Before the first connect the stored bike's family decides what this page offers (an S2: one sentence, no
-    // controls); values, link and busy come from the live state.
     val vault by vm.vault.collectAsStateWithLifecycle()
     val s2TestMode by vm.bike.s2Prefs.testMode.collectAsStateWithLifecycle()
     val preferred = remember(vault) { vm.preferredBike() }
     val gate = FamilyGate.beforeConnect(state, preferred, s2TestMode)
-    val feedback = rememberCommandFeedback(vm.bike)
-    val uploading = state.upload != null || Op.UPLOAD in state.busy
-    // A Sound-Lab clip on its way: the bike takes one transfer at a time, so the bell waits.
-    val clipSending = rememberClipSending(vm)
-    val soundRun by vm.soundRunState.collectAsStateWithLifecycle()
-    val bellSending = uploading && !clipSending
-    val linkBusy = uploading || clipSending || soundRun.running
+    val queue by vm.soundQueue.collectAsStateWithLifecycle()
+    val places by vm.places.collectAsStateWithLifecycle()
+    val pack by vm.s6Catalog.collectAsStateWithLifecycle()
     val gutter = if (wide) S3.l else S3.gutter
-    // One preview on the phone for the whole screen: a bell started in one chooser stops the one before.
     val preview = rememberBellPreview()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
-    // A one-minute BLE transfer or microphone recording run should not die because the screen went dark.
-    KeepScreenOn(linkBusy)
-
-    Column(
-        modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(start = gutter, end = gutter, top = S3.l, bottom = S3.xl),
-    ) {
-        // On the inner screen the tab row names the page.
-        if (!wide) ScreenTitle(stringResource(R.string.sound_title))
-        var above = !wide
-        // Nothing here that this bike can play (an S2 has no sound command): one sentence, no controls.
-        if (!FamilyGate.anySound(gate)) {
-            if (above) Spacer(Modifier.height(S3.l))
+    if (!FamilyGate.anySound(gate)) {
+        Column(modifier.fillMaxSize().padding(start = gutter, end = gutter, top = S3.l, bottom = S3.xl)) {
+            if (!wide) ScreenTitle(stringResource(R.string.sound_title))
+            Spacer(Modifier.height(S3.l))
             Text(
                 stringResource(if (gate.family == BikeFamily.S2) R.string.s2ui_sound_none else R.string.core_error_not_on_this_bike),
                 style = S3.type.body,
                 color = S3.colors.paint,
             )
-            return@Column
         }
-        if (!state.isReady) {
-            if (above) Spacer(Modifier.height(S3.l))
-            // Beside the hero (inner screen) one grey line: the hero already says what blocks the link and owns the action.
-            ConnectNotice(vm, state, stringResource(R.string.sound_connect_needed), heroBeside = wide)
-            above = true
-        }
-        if (FamilyGate.bellTones(gate) || FamilyGate.customBell(gate)) {
-            if (above) Spacer(Modifier.height(S3.xl))
-            SectionTitle(stringResource(R.string.sound_bell_title))
-            Spacer(Modifier.height(S3.s))
-            Hint(stringResource(R.string.sound_bell_hint))
-            if (FamilyGate.bellTones(gate)) {
-                Spacer(Modifier.height(S3.m))
-                BellTiles(vm, state, slot, linkBusy, customUploaded = job is BellJob.Uploaded, feedback)
-            }
-            if (FamilyGate.customBell(gate)) {
-                Spacer(Modifier.height(S3.l))
-                CustomBell(vm, state, job, slot, wide, linkBusy, bellSending, clipSending || soundRun.running, feedback, preview)
-            }
-            above = true
-        }
-        if (FamilyGate.soundboard(gate)) {
-            if (above) Spacer(Modifier.height(S3.xl))
-            SoundBoardSection(vm, state, linkBusy, feedback)
-            above = true
-        }
+        return
+    }
+
+    val offered = buildList {
+        if (FamilyGate.bellTones(gate) || FamilyGate.customBell(gate)) add(KlangPage.BELL)
         if (FamilyGate.soundLab(gate)) {
-            if (above) Spacer(Modifier.height(S3.xl))
-            SoundLab(vm, state, wide, bellUploading = bellSending || soundRun.running, preview = preview)
-            above = true
+            add(KlangPage.TONES)
+            add(KlangPage.SETS)
         }
-        if (FamilyGate.soundLab(gate) || FamilyGate.customBell(gate)) {
-            if (above) Spacer(Modifier.height(S3.xl))
-            SoundArchiveSection(vm, state, wide, uploading = uploading || clipSending, preview = preview)
+        add(KlangPage.ARCHIVE)
+    }
+    var chosen by rememberSaveable { mutableStateOf(KlangSession.page ?: KlangPage.BELL) }
+    // A page this bike does not offer (an S3 page before the first connect of another bike) shows the first one.
+    val page = if (chosen in offered) chosen else offered.first()
+    LaunchedEffect(page) { KlangSession.page = page }
+    var sheet by rememberSaveable { mutableStateOf<String?>(null) }
+    var subPage by rememberSaveable { mutableStateOf<String?>(null) }
+    var s6Open by rememberSaveable { mutableStateOf<String?>(null) }
+    val archiveState = remember { ArchivePageState() }
+    val setsState = remember { KlangbilderState() }
+    val lists = mapOf(
+        KlangPage.BELL to rememberLazyListState(),
+        KlangPage.TONES to rememberLazyListState(),
+        KlangPage.SETS to rememberLazyListState(),
+        KlangPage.ARCHIVE to rememberLazyListState(),
+    )
+
+    // A transfer that starts (from a sheet, a resend, a resumed queue) ends whatever still plays on the phone.
+    val transferRunning = queue is SoundQueueState.Running
+    LaunchedEffect(transferRunning) { if (transferRunning) preview.stop() }
+
+    ConsumeShellLink(Destination.SOUND) { link -> handleLink(link, offered, onPage = { chosen = it }, onSheet = { sheet = it }, onSub = { if (it == null && subPage != null) preview.stop(); subPage = it }) }
+
+    val select: (KlangPage) -> Unit = { next ->
+        if (next != page) {
+            preview.stop()
+            // Keep the rail where it is: a page whose title is scrolled away opens with its title away too.
+            val pinned = !wide && (lists.getValue(page).firstVisibleItemIndex > 0)
+            val target = lists.getValue(next)
+            chosen = next
+            if (pinned && target.firstVisibleItemIndex == 0 && target.firstVisibleItemScrollOffset == 0) {
+                scope.launch { target.scrollToItem(1) }
+            }
+        }
+    }
+
+    when (subPage) {
+        SUB_ALL -> AllSoundsPage(vm, wide, onBack = { subPage = null }, modifier = modifier)
+        SUB_S6 -> SubPage(
+            title = stringResource(R.string.klang_archive_s6_entry),
+            backLabel = stringResource(R.string.sound_title),
+            onBack = { subPage = null; preview.stop() },
+            wide = wide,
+            modifier = modifier,
+        ) {
+            s6Page(
+                pack = pack,
+                preview = preview,
+                openId = s6Open,
+                onOpen = { s6Open = it },
+                onToPlace = { key -> preview.stop(); sheet = Sheets.picker(key) },
+                context = context,
+                scope = scope,
+            )
+        }
+        else -> {
+            val rohr = rememberKlangRohrState(vm) ?: KlangRohrState.Idle(null)
+            val badges = railBadges(places, queue)
+            val labels = mapOf(
+                KlangPage.BELL to stringResource(R.string.klang_rail_bell),
+                KlangPage.TONES to stringResource(R.string.klang_rail_tones),
+                KlangPage.SETS to stringResource(R.string.klang_rail_sets),
+                KlangPage.ARCHIVE to stringResource(R.string.klang_rail_archive),
+            )
+            val archiveUi = rememberArchiveUi(vm)
+            LazyColumn(
+                modifier = modifier.fillMaxSize(),
+                state = lists.getValue(page),
+                contentPadding = PaddingValues(start = gutter, end = gutter, top = if (wide) 0.dp else S3.l, bottom = S3.xl),
+            ) {
+                if (!wide) {
+                    item(key = "title") { ScreenTitle(stringResource(R.string.sound_title)) }
+                }
+                stickyHeader(key = "rohr_rail") {
+                    Column(Modifier.fillMaxWidth().background(S3.colors.asphalt)) {
+                        if (!wide) {
+                            Spacer(Modifier.height(S3.s))
+                            KlangRohr(rohr)
+                        }
+                        if (offered.size > 1) {
+                            Spacer(Modifier.height(if (wide) S3.s else S3.xs))
+                            SegmentRail(
+                                items = offered.map { RailItem(it, labels.getValue(it), badges[it]) },
+                                selected = page,
+                                onSelect = select,
+                            )
+                        } else {
+                            Spacer(Modifier.height(S3.s))
+                            Hairline()
+                        }
+                        Spacer(Modifier.height(S3.s))
+                    }
+                }
+                when (page) {
+                    KlangPage.BELL -> bellPage(vm, state, gate, wide, onOpenSlot = { sheet = Sheets.slot(SoundPlace.BELL) })
+                    KlangPage.TONES -> tonesPage(
+                        vm = vm,
+                        state = state,
+                        wide = wide,
+                        places = places,
+                        hasPack = pack.isNotEmpty(),
+                        onOpenSlot = { sheet = Sheets.slot(it) },
+                        onPlan = { sheet = Sheets.plan(it) },
+                        onAll = { subPage = SUB_ALL },
+                    )
+                    KlangPage.SETS -> item(key = "sets") {
+                        KlangbilderPage(vm, setsState, preview, onOpenPlan = { sheet = Sheets.plan(it) })
+                    }
+                    KlangPage.ARCHIVE -> archivePage(
+                        ui = archiveUi,
+                        state = archiveState,
+                        preview = preview,
+                        stickyTop = false,
+                        onBackup = { sheet = Sheets.BACKUP },
+                        onToPlace = { key -> preview.stop(); sheet = Sheets.picker(key) },
+                        onShare = { item ->
+                            scope.launch(Dispatchers.Main) { shareArchiveItem(context, item, soundDisplayName(item, context.resources)) }
+                        },
+                        onS6 = { preview.stop(); subPage = SUB_S6 },
+                    )
+                }
+            }
+        }
+    }
+
+    // Sheets: each lies over the tab; closing one shows the page as it was.
+    val open = sheet
+    if (open != null) {
+        val parts = open.split('\n')
+        when (parts.first()) {
+            "slot" -> {
+                val place = SoundPlace.entries.firstOrNull { it.name == parts.getOrNull(1) }
+                if (place == null) {
+                    LaunchedEffect(open) { sheet = null }
+                } else {
+                    SlotPickSheet(
+                        vm = vm,
+                        place = place,
+                        onDismiss = { sheet = null },
+                        preselect = parts.getOrNull(2)?.ifBlank { null },
+                        step = TonwahlStep.entries.firstOrNull { it.name == parts.getOrNull(3) } ?: TonwahlStep.LIST,
+                        wide = wide,
+                        preview = preview,
+                    )
+                }
+            }
+            "plan" -> PlanSheet(vm, parts.getOrNull(1).orEmpty(), onDismiss = { sheet = null }, wide = wide, preview = preview)
+            "picker" -> {
+                val key = parts.getOrNull(1).orEmpty()
+                PlacePickerSheet(vm, key, onPlace = { place -> sheet = Sheets.slot(place, key) }, onDismiss = { sheet = null })
+            }
+            Sheets.BACKUP -> ArchiveBackupSheet(vm, onDismiss = { sheet = null })
+            else -> LaunchedEffect(open) { sheet = null }
+        }
+    }
+    ArchiveDeleteDialog(vm, archiveState, preview)
+}
+
+/** Opens the page, sub page or sheet a link names (UX 1.2 section 3.1); unknown links are dropped. */
+private fun handleLink(
+    link: ShellLink,
+    offered: List<KlangPage>,
+    onPage: (KlangPage) -> Unit,
+    onSheet: (String?) -> Unit,
+    onSub: (String?) -> Unit,
+) {
+    val path = link.path.substringBefore('?')
+    fun page(p: KlangPage) {
+        if (p in offered) onPage(p)
+        onSub(null)
+    }
+    when {
+        path == LinkPaths.SOUND_ROOT -> onSub(null)
+        path == LinkPaths.SOUND_BELL -> page(KlangPage.BELL)
+        path == LinkPaths.SOUND_TONES -> page(KlangPage.TONES)
+        path == LinkPaths.SOUND_SETS -> page(KlangPage.SETS)
+        path == LinkPaths.SOUND_ARCHIVE -> page(KlangPage.ARCHIVE)
+        path == LinkPaths.SOUND_ALL -> {
+            page(KlangPage.TONES)
+            onSub(SUB_ALL)
+        }
+        path == LinkPaths.SOUND_S6 -> {
+            page(KlangPage.ARCHIVE)
+            onSub(SUB_S6)
+        }
+        path.startsWith(LinkPaths.SOUND_SLOT) -> {
+            val place = SoundPlace.entries.firstOrNull { it.name == path.removePrefix(LinkPaths.SOUND_SLOT) } ?: return
+            page(if (place == SoundPlace.BELL || KlangPage.TONES !in offered) KlangPage.BELL else KlangPage.TONES)
+            val step = if (link.query("step") == "overwrite") TonwahlStep.OVERWRITE else TonwahlStep.LIST
+            onSheet(Sheets.slot(place, link.query("pick"), step))
+        }
+        path.startsWith(LinkPaths.SOUND_PLAN) -> {
+            val id = path.removePrefix(LinkPaths.SOUND_PLAN)
+            page(if (id == SoundPlan.SECURE) KlangPage.TONES else KlangPage.SETS)
+            onSheet(Sheets.plan(id))
         }
     }
 }
 
-// --- Klingelton ------------------------------------------------------------------------------
+/** Klingel or Töne FAULT when a place is probably silent; Töne ATTENTION while a failed queue waits; RUNNING where a queue runs. */
+private fun railBadges(places: List<PlaceView>, queue: SoundQueueState): Map<KlangPage, RailBadge> {
+    val out = HashMap<KlangPage, RailBadge>()
+    // The running dot sits where the steps can be followed: the bell row for the bell alone, else the board on Töne.
+    val planPage = when (queue.plan?.id) {
+        null -> null
+        SoundPlan.slotId(SoundPlace.BELL) -> KlangPage.BELL
+        else -> KlangPage.TONES
+    }
+    if (queue is SoundQueueState.Running && planPage != null) out[planPage] = RailBadge.RUNNING
+    if (queue is SoundQueueState.Failed) out[KlangPage.TONES] = RailBadge.ATTENTION
+    places.filter { it.content is PlaceContent.Silent }.forEach { v ->
+        out[if (v.place == SoundPlace.BELL) KlangPage.BELL else KlangPage.TONES] = RailBadge.FAULT
+    }
+    return out
+}
+
+// --- Klingel ---------------------------------------------------------------------------------
 
 /** Smallest size a fixed tone name may take on a tile before the tiles go two across. */
 private const val MIN_TILE_SP = 16f
 
-/** The tile name of [tone]: the slot's own sound stands in for "Nebelhorn" once YABA knows what it holds. */
-private fun toneName(tone: BellTone, slot: BellSlotRecord?): String =
-    if (tone == BellTone.FOGHORN && slot != null) slot.name else tone.label
+/** The tile name of [tone]: the place's own sound stands in for "Nebelhorn" once YABA knows what it holds. */
+private fun toneName(tone: BellTone, slot: BellSlotRecord?, display: (BellSlotRecord) -> String): String =
+    if (tone == BellTone.FOGHORN && slot != null) display(slot) else tone.label
 
 /**
- * The tile emoji of [tone] (the owner asked for these, keep them): a bundled bell in the slot brings its own;
- * a file of your own keeps the slot's, as the bike still plays it as "Nebelhorn".
+ * The tile emoji of [tone] (the owner asked for these, keep them): the Nebelhorn tile shows what the bell place holds
+ * (soundEmoji: a bundled bell's own, a retired bell's, an S6 sound's), else the tone's own.
  */
 internal fun toneEmoji(tone: BellTone, slot: BellSlotRecord?): String {
-    if (tone != BellTone.FOGHORN || slot?.bundledId == null) return tone.emoji
-    return BundledBell.entries.firstOrNull { it.name == slot.bundledId }?.emoji ?: tone.emoji
+    if (tone != BellTone.FOGHORN || slot == null) return tone.emoji
+    return soundEmoji(slot.bundledId, tone.code, null, slot.sourceTag, slot.name)
+}
+
+private fun LazyListScope.bellPage(
+    vm: AppViewModel,
+    state: BikeState,
+    gate: BikeState,
+    wide: Boolean,
+    onOpenSlot: () -> Unit,
+) {
+    if (!state.isReady) {
+        item(key = "b_connect") {
+            Column(Modifier.padding(top = S3.s, bottom = S3.m)) {
+                ConnectNotice(vm, state, stringResource(R.string.sound_connect_needed), heroBeside = wide)
+            }
+        }
+    }
+    item(key = "b_tones") {
+        val slot by vm.bellSlot.collectAsStateWithLifecycle()
+        val feedback = rememberCommandFeedback(vm.bike)
+        val sending = rememberClipSendingOrUpload(vm, state)
+        Column(Modifier.fillMaxWidth().padding(top = S3.s)) {
+            SectionTitle(stringResource(R.string.sound_bell_title))
+            Spacer(Modifier.height(S3.xs))
+            Hint(stringResource(R.string.sound_bell_hint))
+            if (FamilyGate.bellTones(gate)) {
+                Spacer(Modifier.height(S3.m))
+                BellTiles(vm, state, slot, sending, feedback)
+            }
+        }
+    }
+    if (FamilyGate.customBell(gate)) {
+        item(key = "b_place") {
+            val places by vm.places.collectAsStateWithLifecycle()
+            val view = places.firstOrNull { it.place == SoundPlace.BELL } ?: return@item
+            val playable = rememberBikePlayable(vm)
+            val slotState by vm.bellSlotState.collectAsStateWithLifecycle()
+            Column(Modifier.fillMaxWidth().padding(top = S3.m)) {
+                Hairline()
+                PlaceRow(
+                    view = view,
+                    name = placeNameOf(view),
+                    now = rememberNowLine(view),
+                    playEnabled = playable,
+                    onPlayOnBike = { vm.playPlaceOnBike(SoundPlace.BELL) },
+                    onOpen = onOpenSlot,
+                    action = stringResource(R.string.soundlab_clip_replace),
+                    actionDescription = stringResource(R.string.sound_custom_replace_cd, BellTone.FOGHORN.label),
+                )
+                Hairline()
+                val content = view.content
+                if (content is PlaceContent.Silent) {
+                    BellSilentBlock(vm, view, content, slotState?.fallbackBellApplied == true, onOther = onOpenSlot)
+                }
+            }
+        }
+    }
+}
+
+/** True while any sound goes to the bike or the bell is being set: the tiles wait. */
+@Composable
+private fun rememberClipSendingOrUpload(vm: AppViewModel, state: BikeState): Boolean {
+    val clip = dev.steven.s3control.ui.components.rememberClipSending(vm)
+    val run by vm.soundRunState.collectAsStateWithLifecycle()
+    return clip || state.upload != null || Op.UPLOAD in state.busy || run.running
+}
+
+/** One block for a probably silent bell place: what happened, resend, choose another. */
+@Composable
+private fun BellSilentBlock(vm: AppViewModel, view: PlaceView, content: PlaceContent.Silent, fallbackApplied: Boolean, onOther: () -> Unit) {
+    val c = S3.colors
+    val res = LocalContext.current.resources
+    val item = content.interrupted
+    val name = item?.let { soundDisplayName(it, res) } ?: placeNameOf(view)
+    val block = dev.steven.s3control.ui.components.rememberSendBlock(vm) == null
+    Column(Modifier.fillMaxWidth().padding(top = S3.m)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.Canvas(Modifier.width(6.dp).height(6.dp)) { drawCircle(c.signal) }
+            Spacer(Modifier.width(S3.s))
+            Text(stringResource(R.string.klang_bell_silent_title, name), style = S3.type.bodyStrong, color = c.paint)
+        }
+        Spacer(Modifier.height(S3.xs))
+        val text = stringResource(R.string.klang_bell_silent_text) +
+            if (fallbackApplied) " " + stringResource(R.string.klang_bell_silent_fallback, BellTone.BELL.label) else ""
+        Text(text, style = S3.type.body, color = c.paint)
+        Spacer(Modifier.height(S3.m))
+        if (item != null) {
+            QuietButton(
+                stringResource(R.string.klang_bell_silent_resend, name),
+                onClick = {
+                    vm.sendPlan(SoundPlan(SoundPlan.slotId(SoundPlace.BELL), listOf(SlotChange(SoundPlace.BELL, SoundSource.Archived(item.id), item.name))))
+                },
+                enabled = block,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        UnderlinedAction(stringResource(R.string.klang_bell_silent_other), onClick = onOther)
+    }
 }
 
 @Composable
@@ -231,24 +520,25 @@ private fun BellTiles(
     state: BikeState,
     slot: BellSlotRecord?,
     uploading: Boolean,
-    customUploaded: Boolean,
     feedback: CommandFeedback,
 ) {
     val c = S3.colors
+    val res = LocalContext.current.resources
     val scope = rememberCoroutineScope()
     val setting = Op.BELL in state.busy
     val enabled = state.isReady && !uploading
     var pendingTone by remember { mutableStateOf<BellTone?>(null) }
     val current = state.bell
-    val customCaption = when {
-        slot != null -> stringResource(R.string.sound_tone_custom_record, BellTone.FOGHORN.label)
-        customUploaded -> stringResource(R.string.sound_tone_custom)
-        else -> stringResource(R.string.sound_tone_custom_option)
+    val display: (BellSlotRecord) -> String = { soundDisplayName(it.name, it.sourceTag, res) }
+    val customCaption = if (slot != null) {
+        stringResource(R.string.sound_tone_custom_record, BellTone.FOGHORN.label)
+    } else {
+        stringResource(R.string.sound_tone_custom_option)
     }
     val canPlay = FamilyGate.soundboard(state)
     val playOnce: (BellTone) -> Unit = { tone ->
         if (canPlay) {
-            feedback.run(BellArea, Op.SOUND) { vm.bike.play(Sound(tone.code, toneName(tone, slot), SoundGroup.HORN)) }
+            feedback.run(BellArea, Op.SOUND) { vm.bike.play(Sound(tone.code, toneName(tone, slot, display), SoundGroup.HORN)) }
         }
     }
     // A tap sets the tone and, once the bike took it, plays it there once. The active tone just plays.
@@ -280,13 +570,10 @@ private fun BellTiles(
     val titleStyle = S3.type.title
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val gap = 8.dp
-        val names = BellTone.entries.map { toneName(it, slot) }
+        val names = BellTone.entries.map { toneName(it, slot, display) }
         val custom = slot != null
         val fixedNames = BellTone.entries.filter { !(custom && it == BellTone.FOGHORN) }.map { it.label }
-        // The emoji stands on its own line above the name: the name keeps the tile's whole inner width.
         fun roomPx(n: Int) = with(density) { ((maxWidth - gap * (n - 1)) / n - TilePadX * 2).roundToPx() }
-        // Four across from 360 dp, but only while every tone name still reads at 16 sp or more in the
-        // expanded cut (a cover screen is read standing); otherwise two across at full size.
         val across = remember(fixedNames, maxWidth, titleStyle, measurer, density) {
             val four = maxWidth >= 360.dp && fixedNames.all { name ->
                 fitTileName(name, titleStyle, roomPx(4), measurer).style.fontSize.value >= MIN_TILE_SP
@@ -296,7 +583,6 @@ private fun BellTiles(
         val textPx = roomPx(across)
         val fits = remember(names, custom, textPx, titleStyle, measurer) {
             val each = names.map { fitTileName(it, titleStyle, textPx, measurer, minSize = 14.sp) }
-            // The fixed names share one size; a name of your own takes its own, never a larger one.
             val fixed = BellTone.entries.indices.filter { !(custom && BellTone.entries[it] == BellTone.FOGHORN) }
             val shared = fixed.map { each[it] }.minBy { it.style.fontSize.value }
             val sharedLines = fixed.maxOf { each[it].maxLines }
@@ -326,9 +612,9 @@ private fun BellTiles(
     }
 
     val note = when {
-        setting -> pendingTone?.let { stringResource(R.string.sound_bell_switching, toneName(it, slot)) }
+        setting -> pendingTone?.let { stringResource(R.string.sound_bell_switching, toneName(it, slot, display)) }
         state.isReady && current == null -> stringResource(R.string.sound_bell_unknown)
-        state.isReady && current != null -> stringResource(R.string.sound_bell_plays, toneName(current, slot))
+        state.isReady && current != null -> stringResource(R.string.sound_bell_plays, toneName(current, slot, display))
         else -> null
     }
     if (note != null) {
@@ -351,7 +637,6 @@ private fun EvenTileGrid(columns: Int, gap: Dp, modifier: Modifier = Modifier, c
         val gapPx = gap.roundToPx()
         val width = constraints.maxWidth
         val inner = (width - gapPx * (columns - 1)).coerceAtLeast(0)
-        // Column edges from the whole width, so the pixels left over by the division are spread, not lost.
         fun left(col: Int) = inner * col / columns + gapPx * col
         fun tileWidth(col: Int) = inner * (col + 1) / columns - inner * col / columns
         val tileHeight = measurables.withIndex().maxOfOrNull { (i, m) -> m.minIntrinsicHeight(tileWidth(i % columns)) } ?: 0
@@ -363,540 +648,186 @@ private fun EvenTileGrid(columns: Int, gap: Dp, modifier: Modifier = Modifier, c
     }
 }
 
-// --- Eigener Ton -----------------------------------------------------------------------------
+// --- Töne ------------------------------------------------------------------------------------
 
-/**
- * The one slot of your own (the bike plays it as "Nebelhorn"): a row that says what it holds, and under it
- * the chooser or how far the new sound got (converted, sending, done, failed). Choosing works without the bike.
- */
+/** The name of the Klangbild a set id stands for. */
 @Composable
-private fun CustomBell(
-    vm: AppViewModel,
-    state: BikeState,
-    job: BellJob,
-    slot: BellSlotRecord?,
-    wide: Boolean,
-    /** Any transfer on the link (the bell's or a clip's). */
-    uploading: Boolean,
-    /** The bell's own transfer is running. */
-    sending: Boolean,
-    /** A Sound-Lab clip is on its way: the bell is not sent meanwhile. */
-    sendBlocked: Boolean,
-    feedback: CommandFeedback,
-    preview: BellPreview,
-) {
-    val c = S3.colors
-    val context = LocalContext.current
-    val locale = appLocale()
-    val kept by vm.keptBells.collectAsStateWithLifecycle()
-    val archiveItems by vm.archiveItems.collectAsStateWithLifecycle()
-    val bellSlotState by vm.bellSlotState.collectAsStateWithLifecycle()
-    val activeMac by vm.activeBikeMac.collectAsStateWithLifecycle()
-    val archiveRevision by vm.soundArchive.revision.collectAsStateWithLifecycle()
-    val soundRun by vm.soundRunState.collectAsStateWithLifecycle()
-    val guardOn = vm.guardState.collectAsStateWithLifecycle().value.active
-    val hasOriginalBellBackup by produceState(true, activeMac, archiveRevision) {
-        value = withContext(Dispatchers.IO) {
-            runCatching { vm.soundArchive.hasOriginalBackup(activeMac, ClipSlot.BELL_SOUND_ID) }.getOrDefault(false)
-        }
-    }
-    var chooserOpen by rememberSaveable { mutableStateOf(false) }
-    var confirmOverwrite by remember { mutableStateOf(false) }
-    var pendingRecordBeforeUpload by remember { mutableStateOf(false) }
-    LaunchedEffect(job) { if (job !is BellJob.Idle) chooserOpen = false }
-    val fallbackName = stringResource(R.string.sound_audio_file)
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) vm.convertBell(uri, displayName(context, uri, fallbackName))
-    }
-    val pick: () -> Unit = { runCatching { picker.launch(arrayOf("audio/*", "application/octet-stream")) } }
-    val doUpload: () -> Unit = { feedback.run(CustomArea, Op.UPLOAD) { vm.uploadBell() } }
-    val micPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        val run = pendingRecordBeforeUpload
-        pendingRecordBeforeUpload = false
-        if (granted && run) {
-            preview.stop()
-            vm.soundRunner.recordSingle(ClipSlot.BELL_SOUND_ID) { doUpload() }
-        }
-    }
-    val recordThenUpload: () -> Unit = {
-        val hasMic = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        if (hasMic) {
-            preview.stop()
-            vm.soundRunner.recordSingle(ClipSlot.BELL_SOUND_ID) { doUpload() }
-        } else {
-            pendingRecordBeforeUpload = true
-            runCatching { micPermLauncher.launch(Manifest.permission.RECORD_AUDIO) }
-        }
-    }
-    val canChoose = !uploading && job !is BellJob.Converting
-    val foghorn = BellTone.FOGHORN.label
-    val ownName = stringResource(R.string.sound_custom_sound_name)
-    val openChooser: () -> Unit = {
-        if (job !is BellJob.Idle) vm.resetBell()
-        chooserOpen = true
-    }
-    val maxSeconds = BellConverter.MAX_SECONDS.toInt()
-    val damagedId = bellSlotState?.damagedId?.takeIf { bellSlotState?.empty == true }
-    val damagedName = remember(archiveItems, damagedId) {
-        damagedId?.let { id -> archiveItems.firstOrNull { it.id == id }?.name }
-    } ?: ownName
-
-    Hairline()
-    SlotRow(
-        name = ownName,
-        caption = when {
-            bellSlotState?.empty == true -> stringResource(R.string.soundlab_clip_empty)
-            slot != null -> stringResource(R.string.soundlab_clip_custom, slot.name, dateText(slot.sentAt, locale))
-            else -> stringResource(R.string.sound_custom_row_none, foghorn)
-        },
-        captionColor = if (bellSlotState?.empty == true) c.signal else c.fog,
-        onPlay = {
-            feedback.run(CustomArea, Op.SOUND) {
-                vm.bike.play(Sound(BellTone.FOGHORN.code, slot?.name ?: ownName, SoundGroup.HORN))
-            }
-        },
-        playEnabled = state.isReady && !uploading && FamilyGate.soundboard(state),
-    ) {
-        when {
-            sending || job is BellJob.Converting -> {}
-            chooserOpen -> UnderlinedAction(stringResource(R.string.soundlab_clip_cancel), onClick = {
-                preview.stop()
-                chooserOpen = false
-            })
-            job is BellJob.Ready || job is BellJob.Failed ->
-                UnderlinedAction(stringResource(R.string.soundlab_clip_cancel), onClick = { vm.resetBell() })
-            else -> UnderlinedAction(
-                stringResource(R.string.soundlab_clip_replace),
-                onClick = openChooser,
-                enabled = canChoose,
-                description = stringResource(R.string.sound_custom_replace_cd, foghorn),
-            )
-        }
-    }
-    // One red line at a time: a failed transfer says so itself.
-    if (job !is BellJob.Failed) {
-        feedback.errorFor(CustomArea, state.lastCommandError)?.let {
-            Hint(it, color = c.signal)
-            Spacer(Modifier.height(S3.s))
-        }
-    }
-
-    val body: @Composable () -> Unit = {
-        if (sending) {
-            val name = (job as? BellJob.Ready)?.name ?: ownName
-            val fraction = state.upload ?: 0f
-            // On the inner screen the hero tube carries the transfer; the pane keeps the line and its percent.
-            if (!wide) {
-                UploadMeter(fraction = fraction, done = false)
-                Spacer(Modifier.height(S3.m))
-            }
-            Text(
-                if (wide) {
-                    stringResource(R.string.sound_custom_sending_percent, name, (fraction * 100).toInt().coerceIn(0, 99))
-                } else {
-                    stringResource(R.string.sound_custom_sending_named, name)
-                },
-                style = S3.type.bodyStrong,
-                color = c.paint,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Hint(stringResource(R.string.sound_custom_keep_close))
-        } else if (chooserOpen && job is BellJob.Idle) {
-            val keptChoices = if (archiveItems.isNotEmpty()) {
-                val keptUnsent = stringResource(R.string.soundlab_clip_history_unsent)
-                val dumpDetail = stringResource(R.string.archive_kind_dump)
-                val recDetail = stringResource(R.string.archive_kind_recorded)
-                val s6Detail = stringResource(R.string.archive_kind_s6)
-                val ordered = remember(archiveItems) {
-                    archiveItems.sortedWith(
-                        compareByDescending<dev.steven.s3control.audio.ArchiveItem> {
-                            it.soundId == ClipSlot.BELL_SOUND_ID || it.dumpSlot == ClipSlot.BELL_SOUND_ID
-                        }.thenByDescending { maxOf(it.lastSentAt, it.firstSeenAt) },
-                    )
-                }
-                ordered.map { item ->
-                    val detail = when {
-                        item.lastSentAt > 0 -> stringResource(R.string.soundlab_clip_history_line, dateText(item.lastSentAt, locale))
-                        item.kind == ArchiveKind.DUMP -> dumpDetail
-                        item.kind == ArchiveKind.RECORDED -> recDetail
-                        item.sourceTag == "S6" -> s6Detail
-                        else -> keptUnsent
-                    }
-                    KeptSound(
-                        id = item.id,
-                        name = item.name,
-                        detail = detail,
-                        wave = MatrixFrame(item.wave24),
-                    )
-                }
-            } else {
-                // Keep all entries (including slot?.keptId) so the current bell can also be re-sent.
-                kept.map { k ->
-                    KeptSound(
-                        id = k.id,
-                        name = k.name,
-                        detail = stringResource(R.string.soundlab_clip_history_line, dateText(k.sentAt, locale)),
-                        wave = k.wave?.let(::MatrixFrame),
-                    )
-                }
-            }
-            SoundSourceChooser(
-                preview = preview,
-                slotName = foghorn,
-                enabled = canChoose,
-                onPick = pick,
-                onBundled = { bell, name -> vm.convertBell(bell.uri(context), name, bell.keepLevel, bell.name) },
-                note = pluralStringResource(R.plurals.sound_custom_intro, maxSeconds, maxSeconds),
-                kept = keptChoices,
-                onKept = { vm.chooseKeptBell(it.id) },
-                onBike = slot?.bundledId?.let { id -> BundledBell.entries.firstOrNull { it.name == id } },
-                targetSoundId = ClipSlot.BELL_SOUND_ID,
-                onBundledS6 = { vm.chooseBundledS6Bell(it) },
-            )
-        } else {
-            when (job) {
-                BellJob.Idle -> {
-                    if (damagedId != null) {
-                        Text(stringResource(R.string.archive_heal_bell_title), style = S3.type.bodyStrong, color = c.lamp)
-                        Spacer(Modifier.height(S3.xs))
-                        Hint(stringResource(R.string.archive_heal_bell_text, damagedName))
-                        Spacer(Modifier.height(S3.m))
-                        QuietButton(
-                            stringResource(R.string.archive_heal_bell_action, damagedName),
-                            onClick = { feedback.run(CustomArea, Op.UPLOAD) { vm.healDamagedBell() } },
-                            enabled = state.isReady && !sendBlocked && !LabProtocol.isMovingOrButtonHeld(state) && !guardOn,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        if (guardOn) Hint(stringResource(R.string.guard_core_error_active), Modifier.padding(top = S3.s)) else SendReason(state, sendBlocked)
-                    }
-                }
-
-                BellJob.Converting -> {
-                    LinearProgressIndicator(Modifier.fillMaxWidth(), color = c.led, trackColor = c.rib)
-                    Spacer(Modifier.height(S3.s))
-                    Text(stringResource(R.string.sound_custom_converting), style = S3.type.label, color = c.fog)
-                }
-
-                is BellJob.Ready -> {
-                    BellFile(job)
-                    Spacer(Modifier.height(S3.l))
-                    BigButton(
-                        stringResource(R.string.sound_custom_send),
-                        onClick = {
-                            if (!hasOriginalBellBackup) {
-                                confirmOverwrite = true
-                            } else {
-                                doUpload()
-                            }
-                        },
-                        enabled = state.isReady && !sendBlocked && !LabProtocol.isMovingOrButtonHeld(state) && !guardOn,
-                    )
-                    // While the Wache is active the controller refuses the upload (it pauses polling for minutes).
-                    if (guardOn) Hint(stringResource(R.string.guard_core_error_active), Modifier.padding(top = S3.s)) else SendReason(state, sendBlocked)
-                    Spacer(Modifier.height(S3.s))
-                    QuietButton(stringResource(R.string.sound_custom_other_file), onClick = openChooser, modifier = Modifier.fillMaxWidth())
-                }
-
-                BellJob.Uploaded -> {
-                    if (!wide) {
-                        UploadMeter(fraction = 1f, done = true)
-                        Spacer(Modifier.height(S3.m))
-                    }
-                    Text(stringResource(R.string.sound_custom_done), style = S3.type.bodyStrong, color = c.paint)
-                    Spacer(Modifier.height(S3.l))
-                    QuietButton(stringResource(R.string.soundlab_clip_finish), onClick = { vm.resetBell() }, modifier = Modifier.fillMaxWidth())
-                }
-
-                is BellJob.Failed -> {
-                    val ready = job.ready
-                    if (ready != null) {
-                        BellFile(ready)
-                        Spacer(Modifier.height(S3.m))
-                        val sent = job.sentFraction
-                        Text(
-                            if (sent != null) {
-                                stringResource(R.string.sound_custom_failed_at, (sent * 100).toInt().coerceIn(1, 99), foghorn)
-                            } else {
-                                stringResource(R.string.sound_custom_failed_before, foghorn)
-                            },
-                            style = S3.type.bodyStrong,
-                            color = c.signal,
-                        )
-                        Spacer(Modifier.height(S3.m))
-                        BigButton(
-                            stringResource(R.string.sound_custom_resend),
-                            onClick = { feedback.run(CustomArea, Op.UPLOAD) { vm.retryBell() } },
-                            enabled = state.isReady && !sendBlocked && !LabProtocol.isMovingOrButtonHeld(state) && !guardOn,
-                        )
-                        if (guardOn) Hint(stringResource(R.string.guard_core_error_active), Modifier.padding(top = S3.s)) else SendReason(state, sendBlocked)
-                        Spacer(Modifier.height(S3.s))
-                    } else {
-                        Text(job.message, style = S3.type.bodyStrong, color = c.signal)
-                        Spacer(Modifier.height(S3.m))
-                    }
-                    QuietButton(stringResource(R.string.sound_custom_other_file), onClick = openChooser, modifier = Modifier.fillMaxWidth())
-                }
-            }
-        }
-    }
-    val hasBody = sending || (chooserOpen && job is BellJob.Idle) || job !is BellJob.Idle || (!chooserOpen && damagedId != null)
-    if (hasBody) {
-        Spacer(Modifier.height(S3.s))
-        body()
-        Spacer(Modifier.height(S3.l))
-    }
-    Hairline()
-
-    if (confirmOverwrite && job is BellJob.Ready) {
-        val canRecordFirst = state.isReady && LabProtocol.isParked(state) && !guardOn && !sendBlocked && !soundRun.running
-        AlertDialog(
-            onDismissRequest = { confirmOverwrite = false },
-            title = { Text(stringResource(R.string.archive_bell_confirm_title), style = S3.type.section, color = c.paint) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(S3.s)) {
-                    Text(stringResource(R.string.archive_bell_confirm_text, foghorn), style = S3.type.body, color = c.paint)
-                    if (canRecordFirst) {
-                        Spacer(Modifier.height(S3.xs))
-                        QuietButton(
-                            stringResource(R.string.archive_record_first_action),
-                            onClick = {
-                                confirmOverwrite = false
-                                recordThenUpload()
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton({
-                    confirmOverwrite = false
-                    doUpload()
-                }) { Text(stringResource(R.string.soundlab_clip_confirm_ok), style = S3.type.bodyStrong, color = c.lamp) }
-            },
-            dismissButton = {
-                TextButton({ confirmOverwrite = false }) {
-                    Text(stringResource(R.string.soundlab_clip_cancel), style = S3.type.bodyStrong, color = c.paint)
-                }
-            },
-        )
-    }
+private fun setName(setId: String): String = when (setId) {
+    SoundPlan.S6 -> stringResource(R.string.sets_s6_name)
+    SoundSetFamily.CRYSTAL.id -> stringResource(R.string.sets_crystal_name)
+    SoundSetFamily.ANALOG.id -> stringResource(R.string.sets_analog_name)
+    SoundSetFamily.GRACHT.id -> stringResource(R.string.sets_brass_name)
+    else -> setId
 }
 
-/** Why sending waits, in one line under the button; nothing when it may go. */
-@Composable
-private fun SendReason(state: BikeState, sendBlocked: Boolean) {
-    val reason = when {
-        !state.isReady -> R.string.sound_custom_connect_first
-        LabProtocol.isMovingOrButtonHeld(state) -> R.string.sound_send_standstill
-        sendBlocked -> R.string.sound_custom_wait_transfer
-        else -> null
-    } ?: return
-    Spacer(Modifier.height(S3.s))
-    Hint(stringResource(reason))
-}
+/** How many places a set covers (S6 from its picks, a YABA set five). */
+private fun setCovers(setId: String, pack: Int): Int = if (setId == SoundPlan.S6) pack else 5
 
-/** The converted file: its waveform (fog, a picture and not a sound), name and facts. */
 @Composable
-private fun BellFile(job: BellJob.Ready) {
+private fun TonesStatus(places: List<PlaceView>, s6Covers: Int) {
     val c = S3.colors
-    val result = job.result
-    val wave = remember(result) { waveformFrame(result.file, 36) }
-    val locale = appLocale()
-
-    MatrixDisplay(
-        frame = wave,
-        columns = 36,
-        lit = c.fog,
-        glow = Color.Transparent,
-        description = stringResource(R.string.sound_custom_waveform, job.name),
-        modifier = Modifier.fillMaxWidth(),
+    val silent = places.any { it.content is PlaceContent.Silent }
+    val factory = places.count { Places.holdsFactory(it) }
+    // A place "Werkstöne zurückholen" sent back is a factory tone, not part of a Klangbild.
+    val bySet = places.filter { !Places.holdsFactory(it) }
+        .mapNotNull { (it.content as? PlaceContent.Yaba)?.setId }.groupingBy { it }.eachCount()
+    val set = bySet.entries.maxByOrNull { it.value }?.takeIf { (id, n) -> n * 2 >= setCovers(id, s6Covers) }
+    val text = when {
+        silent -> stringResource(R.string.klang_tones_status_silent)
+        factory == places.size -> stringResource(R.string.klang_tones_status_factory)
+        set != null -> stringResource(R.string.klang_tones_status_set, setName(set.key), set.value, setCovers(set.key, s6Covers))
+        else -> {
+            val own = places.size - factory
+            stringResource(
+                R.string.klang_tones_status_mixed,
+                pluralStringResource(R.plurals.klang_tones_own, own, own),
+                pluralStringResource(R.plurals.klang_tones_factory_n, factory, factory),
+            )
+        }
+    }
+    Text(
+        text,
+        style = S3.type.body,
+        color = if (silent) c.signal else c.paint,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
-    Spacer(Modifier.height(S3.l))
-    Text(job.name, style = S3.type.bodyStrong, color = c.paint, maxLines = 2, overflow = TextOverflow.Ellipsis)
-    if (result.trimmed) {
-        Text(
-            stringResource(R.string.sound_custom_trimmed, BellConverter.MAX_SECONDS.toInt()),
-            style = S3.type.label,
-            color = c.lamp,
-        )
-    }
-    Spacer(Modifier.height(S3.m))
-    Row(horizontalArrangement = Arrangement.spacedBy(S3.l)) {
-        Fact(
-            stringResource(R.string.sound_fact_length),
-            stringResource(R.string.sound_value_seconds, String.format(locale, "%.1f", result.seconds)),
-        )
-        if (result.sampleRate > 0) {
-            Fact(
-                stringResource(R.string.sound_fact_sample_rate),
-                stringResource(R.string.sound_value_khz, khzNumber(result.sampleRate, locale)),
-            )
-        }
-        Fact(
-            stringResource(R.string.sound_fact_size),
-            stringResource(R.string.sound_value_kb, (result.file.size + 500) / 1000),
-        )
-    }
 }
 
-/** The picked file's name without its extension ("ufo.mp3" is "ufo"), as the clip slots name theirs. */
-private fun displayName(context: Context, uri: Uri, fallback: String): String {
-    val name = runCatching {
-        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-            if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getString(0) else null
-        }
-    }.getOrNull()
-    return name?.takeIf { it.isNotBlank() }?.substringBeforeLast('.')?.ifBlank { null }
-        ?: uri.lastPathSegment?.substringAfterLast('/')
-        ?: fallback
-}
-
-private fun khzNumber(rate: Int, locale: Locale): String =
-    DecimalFormat("0.##", DecimalFormatSymbols.getInstance(locale)).format(rate / 1000.0)
-
-private fun dateText(millis: Long, locale: Locale): String =
-    DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(Date(millis))
-
-// --- Alle Töne am Bike -----------------------------------------------------------------------
-
-/** SoundPad's horizontal padding (12 dp each side, Controls.kt): the room its label really gets. */
-private val PadTextInset = 24.dp
-private val PadGap = 8.dp
-private const val PAD_MAX_COLUMNS = 4
-
-/** Every sound the bike plays, in groups that fold; only "Klingeln und Hupen" stands open at first. */
-@Composable
-private fun SoundBoardSection(
+private fun LazyListScope.tonesPage(
     vm: AppViewModel,
     state: BikeState,
-    uploading: Boolean,
-    feedback: CommandFeedback,
+    wide: Boolean,
+    places: List<PlaceView>,
+    hasPack: Boolean,
+    onOpenSlot: (SoundPlace) -> Unit,
+    onPlan: (String) -> Unit,
+    onAll: () -> Unit,
 ) {
-    val c = S3.colors
-    val enabled = state.isReady && !uploading
-    val measurer = rememberTextMeasurer()
-    val labelStyle = S3.type.label
-    val density = LocalDensity.current
-
-    SectionTitle(stringResource(R.string.sound_board_title))
-    Spacer(Modifier.height(S3.s))
-    Hint(stringResource(if (uploading) R.string.sound_board_quiet else R.string.sound_board_hint))
-    Spacer(Modifier.height(S3.m))
-
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val rowPx = constraints.maxWidth
-        val gapPx = with(density) { PadGap.roundToPx() }
-        val insetPx = with(density) { PadTextInset.roundToPx() }
-        Column {
-            Hairline()
-            SoundGroup.entries.forEach { group ->
-                key(group) {
-                    val sounds = SOUNDS.filter { it.group == group }
-                    if (sounds.isNotEmpty()) {
-                        var open by rememberSaveable { mutableStateOf(group == SoundGroup.HORN) }
-                        SoundGroupHeader(
-                            title = group.label,
-                            summary = pluralStringResource(R.plurals.soundlab_group_sounds, sounds.size, sounds.size),
-                            expanded = open,
-                            onToggle = { open = !open },
-                        )
-                        if (open) {
-                            // As SoundPad sets them (padLabel): fewer pads per row rather than a label cut
-                            // mid-word or ellipsized (long German words at 320 dp with large font scale).
-                            val labels = sounds.map { padLabel(it.label) }
-                            val columns = remember(labels, rowPx, gapPx, insetPx, measurer, labelStyle) {
-                                padColumns(labels, PAD_MAX_COLUMNS, rowPx, gapPx, insetPx, measurer, labelStyle)
-                            }
-                            Column(Modifier.fillMaxWidth().padding(top = S3.xs, bottom = S3.l)) {
-                                if (group == SoundGroup.ALARM) {
-                                    Hint(stringResource(R.string.sound_board_alarm_warning), color = c.lamp)
-                                    Spacer(Modifier.height(S3.s))
-                                }
-                                if (group == SoundGroup.SIGNAL) {
-                                    Hint(
-                                        stringResource(R.string.archive_findmy_standstill),
-                                        color = if (state.moving) c.lamp else c.fog,
-                                    )
-                                    Spacer(Modifier.height(S3.s))
-                                }
-                                Column(verticalArrangement = Arrangement.spacedBy(PadGap)) {
-                                    sounds.chunked(columns).forEach { row ->
-                                        Row(
-                                            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                                            horizontalArrangement = Arrangement.spacedBy(PadGap),
-                                        ) {
-                                            row.forEach { sound ->
-                                                val padEnabled = if (sound.id == 0x05) enabled && !state.moving else enabled
-                                                SoundPad(
-                                                    label = sound.label,
-                                                    emoji = sound.emoji,
-                                                    onClick = { feedback.run(group, Op.SOUND) { vm.bike.play(sound) } },
-                                                    enabled = padEnabled,
-                                                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                                                )
-                                            }
-                                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                                        }
-                                    }
-                                }
-                                feedback.errorFor(group, state.lastCommandError)?.let {
-                                    Spacer(Modifier.height(S3.s))
-                                    Hint(it, color = c.signal)
-                                }
-                            }
-                        }
-                        Hairline()
+    if (!state.isReady) {
+        item(key = "t_connect") {
+            Column(Modifier.padding(top = S3.s, bottom = S3.m)) {
+                ConnectNotice(vm, state, stringResource(R.string.sound_connect_needed), heroBeside = wide)
+            }
+        }
+    }
+    if (places.isEmpty()) return
+    item(key = "t_failed") { QueueFailedBlock(vm) }
+    item(key = "t_status") {
+        val pack by vm.s6Catalog.collectAsStateWithLifecycle()
+        val s6Plan = remember(pack) { SoundPlans.s6(pack) }
+        val s6Covers = s6Plan?.changes?.size ?: 6
+        // By the file itself too: an S6 set sent by YABA 1.1.5 has no set id, and the button would offer it again.
+        val allS6 = s6Plan != null && SoundPlans.holding(s6Plan, places) >= s6Covers
+        val queue by vm.soundQueue.collectAsStateWithLifecycle()
+        Column(Modifier.fillMaxWidth().padding(top = S3.s)) {
+            TonesStatus(places, s6Covers)
+            // "Sind die Originale jetzt weg?" in words, with the board's dots: the legend sits right here, not under it.
+            if (!wide) {
+                Spacer(Modifier.height(S3.xs))
+                FactoryCounts(places)
+            }
+            // One BigButton per page: while a failed plan waits, "Rest senden" above is the one.
+            if (hasPack && s6Plan != null && !allS6 && state.family != BikeFamily.S2 && queue !is SoundQueueState.Failed) {
+                Spacer(Modifier.height(S3.m))
+                BigButton(stringResource(R.string.klang_s6_all), onClick = { onPlan(SoundPlan.S6) })
+            }
+        }
+    }
+    if (!wide) {
+        item(key = "t_board_title") {
+            val playable = rememberBikePlayable(vm)
+            val queue by vm.soundQueue.collectAsStateWithLifecycle()
+            val run by vm.soundRunState.collectAsStateWithLifecycle()
+            Column(Modifier.fillMaxWidth().padding(top = S3.l)) {
+                SoundSubTitle(stringResource(R.string.klang_tones_title))
+                Spacer(Modifier.height(S3.xs))
+                if (!playable) {
+                    // While a transfer or a recording runs the bike plays nothing else; otherwise it is the link or riding.
+                    val busy = queue is SoundQueueState.Running || run.running
+                    Hint(stringResource(if (busy) R.string.sound_board_quiet else R.string.klang_play_bike_blocked))
+                } else {
+                    // What the ▷ at each row does, with the glyph itself (no font triangle, no emoji).
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        dev.steven.s3control.ui.components.PlayGlyph(false, Modifier.width(12.dp), enabled = true)
+                        Spacer(Modifier.width(6.dp))
+                        Hint(stringResource(R.string.klang_play_bike_hint))
                     }
                 }
+                Spacer(Modifier.height(S3.xs))
             }
+        }
+        places.forEach { view ->
+            item(key = "t_${view.place.name}") {
+                val playable = rememberBikePlayable(vm)
+                Column(Modifier.fillMaxWidth()) {
+                    Hairline()
+                    PlaceRow(
+                        view = view,
+                        name = placeNameOf(view),
+                        now = rememberNowLine(view),
+                        playEnabled = playable,
+                        onPlayOnBike = { vm.playPlaceOnBike(view.place) },
+                        onOpen = { onOpenSlot(view.place) },
+                        // 52 dp: the captions now say in words whether the factory tone can come back.
+                        compact = true,
+                    )
+                }
+            }
+        }
+    }
+    item(key = "t_entries") {
+        val unsecured = SoundPlans.secure(places).size
+        Column(Modifier.fillMaxWidth().padding(top = S3.l)) {
+            EntryRow(
+                title = stringResource(R.string.klang_entry_secure),
+                onClick = { onPlan(SoundPlan.SECURE) },
+                summary = if (unsecured > 0) pluralStringResource(R.plurals.klang_entry_secure_summary, unsecured, unsecured)
+                else stringResource(R.string.klang_entry_secure_all),
+                summaryColor = if (unsecured > 0) S3.colors.lamp else S3.colors.fog,
+            )
+            EntryRow(
+                title = stringResource(R.string.klang_entry_all),
+                onClick = onAll,
+                summary = stringResource(R.string.klang_entry_all_summary),
+            )
+            Hairline()
         }
     }
 }
 
 /**
- * Most pads per row (up to [maxColumns]) at which every label shows whole in a pad: at most SoundPad's two lines, and
- * every line ends where a line may end (after a space or after a hyphen, which [padLabel] made breakable), never
- * inside a word. Checked on the real layout, not on guessed pieces: the line breaker decides where it breaks.
- * Falls back to one column.
+ * A failed plan that waits (the rail's ATTENTION on Töne): which sound did not arrive and what the place holds now,
+ * „Rest senden“ and „Später“. The same lines as in the sheet that started it.
  */
-private fun padColumns(
-    labels: List<String>,
-    maxColumns: Int,
-    rowPx: Int,
-    gapPx: Int,
-    insetPx: Int,
-    measurer: TextMeasurer,
-    style: TextStyle,
-): Int {
-    if (rowPx == Constraints.Infinity) return 2
-    for (n in maxColumns downTo 2) {
-        val textPx = (rowPx - gapPx * (n - 1)) / n - insetPx
-        if (textPx <= 0) continue
-        val whole = labels.all { label ->
-            val layout = measurer.measure(label, style, constraints = Constraints(maxWidth = textPx))
-            layout.lineCount <= 2 && (0 until layout.lineCount - 1).all { line -> endsCleanly(label, layout.getLineEnd(line)) }
-        }
-        if (whole) return n
+@Composable
+private fun QueueFailedBlock(vm: AppViewModel) {
+    val c = S3.colors
+    val queue by vm.soundQueue.collectAsStateWithLifecycle()
+    val failed = queue as? SoundQueueState.Failed ?: return
+    val step = failed.steps.getOrNull(failed.index) ?: return
+    val state = step.state as? dev.steven.s3control.audio.StepState.Failed
+    val block = dev.steven.s3control.ui.components.rememberSendBlock(vm)
+    Column(Modifier.fillMaxWidth().padding(top = S3.s, bottom = S3.m)) {
+        Text(
+            dev.steven.s3control.ui.components.queueFailedText(failed),
+            style = S3.type.body,
+            color = c.signal,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        dev.steven.s3control.ui.components.queueFailDetail(state?.detail)?.let { Hint(it) }
+        Spacer(Modifier.height(S3.m))
+        BigButton(stringResource(R.string.klang_plan_resume), onClick = { vm.resumeQueue() }, enabled = block == null)
+        dev.steven.s3control.ui.components.sendBlockRes(block)?.let { Hint(stringResource(it), Modifier.padding(top = S3.xs)) }
+        UnderlinedAction(stringResource(R.string.klang_plan_later), onClick = { vm.dismissQueue() })
     }
-    return 1
 }
+
+// --- Shared ----------------------------------------------------------------------------------
 
 /** Whether a line of [text] that ends at [end] (exclusive) ends between words: after a space, a hyphen or a ZWSP. */
 internal fun endsCleanly(text: String, end: Int): Boolean {
     if (end <= 0 || end >= text.length) return true
     val last = text[end - 1]
-    return last.isWhitespace() || last == '-' || last == '\u200B'
+    return last.isWhitespace() || last == '-' || last == '​'
 }
 
-@Composable
-private fun KeepScreenOn(on: Boolean) {
-    val view = LocalView.current
-    DisposableEffect(view, on) {
-        if (!on) return@DisposableEffect onDispose { }
-        val before = view.keepScreenOn
-        view.keepScreenOn = true
-        onDispose { view.keepScreenOn = before }
-    }
-}

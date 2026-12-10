@@ -177,7 +177,8 @@ fun CheckRow(
     val valueColor = if (health == Health.PROBLEM) c.signal else if (value == DASH) c.fog else c.paint
     val scaled = LocalDensity.current.fontScale > 1.15f
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val stacked = scaled || maxWidth < 360.dp
+        // Side by side from 300 dp: the cover's 340 dp column holds „Kick-Lock-Spule … Nicht erkannt (42)“ on one line.
+        val stacked = scaled || maxWidth < 300.dp
         Column(Modifier.fillMaxWidth()) {
             Row(
                 Modifier

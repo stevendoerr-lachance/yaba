@@ -95,7 +95,7 @@ private const val JOIN_SECONDS = 95L
 /** Legend for two or more series: a short line key in the series colour, the label in text colour. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TraceLegend(series: List<TraceSeries>, modifier: Modifier = Modifier, extra: Pair<String, Color>? = null) {
+private fun TraceLegend(series: List<TraceSeries>, modifier: Modifier = Modifier, extra: Pair<String, Color>? = null) {
     FlowRow(
         modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(S3.m),
@@ -337,11 +337,6 @@ private fun DrawScope.drawSeries(s: TraceSeries, x: (Long) -> Float, y: (Double)
         }
         drawPath(path, s.color, style = stroke)
     }
-}
-
-private fun DrawScope.ringedDot(center: Offset, color: Color, surface: Color) {
-    drawCircle(surface, radius = 6.dp.toPx(), center = center)
-    drawCircle(color, radius = 4.dp.toPx(), center = center)
 }
 
 /** A small single-series line for a ride row (speed over the ride). No axis: the row text carries the values. */

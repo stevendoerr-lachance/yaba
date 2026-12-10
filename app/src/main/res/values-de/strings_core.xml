@@ -124,15 +124,12 @@
     <string name="core_sound_find_my">Suchton</string>
     <string name="core_sound_alarm_one">Alarm Stufe\u00A01</string>
     <string name="core_sound_alarm_two">Alarm Stufe\u00A02</string>
-    <string name="core_sound_noise">Lärm</string>
     <string name="core_sound_startup">Startton</string>
     <string name="core_sound_shutdown">Abschaltton</string>
     <string name="core_sound_charging">Ladeton</string>
     <string name="core_sound_diagnostics">Diagnoseton</string>
     <string name="core_sound_reset_countdown">Neustart-Countdown</string>
     <string name="core_sound_firmware_loading">Firmware lädt</string>
-    <string name="core_sound_firmware_failed">Firmware fehlgeschlagen</string>
-    <string name="core_sound_unpair">Entkoppeln</string>
 
     <!-- Fault table: name and what to do -->
     <string name="core_fault_0_name">Akku: Kurzschlussschutz</string>
@@ -425,7 +422,6 @@
     <string name="core_bell_no_audio">In der Datei ist keine Tonspur.</string>
     <string name="core_bell_unsupported">Dieses Format kann das Handy nicht dekodieren.</string>
     <string name="core_bell_no_data">Die Datei enthält keine lesbaren Tondaten.</string>
-    <string name="core_bell_convert_failed">Umwandlung fehlgeschlagen.</string>
     <string name="core_bell_upload_aborted">Die Übertragung wurde abgebrochen. Bitte halt das Handy nah ans Bike und sende erneut.</string>
 
     <!-- Ride logger -->
@@ -442,21 +438,6 @@
     <string name="core_ride_notif_searching">Sucht das Bike</string>
     <string name="core_ride_notif_stop">Beenden</string>
 
-    <!-- Debug builds only: demo data and component gallery -->
-    <string name="core_demo_kicklock_contact">Kick-Lock-Kontakt: aktiv</string>
-    <string name="core_gallery_connected">Verbunden</string>
-    <string name="core_gallery_battery">Akku</string>
-    <string name="core_gallery_percent">%1$d\u00A0%%</string>
-    <string name="core_gallery_distance">Kilometer</string>
-    <string name="core_gallery_level">Stufe</string>
-    <string name="core_gallery_limit">Limit</string>
-    <string name="core_gallery_speed_limit">Tempolimit</string>
-    <string name="core_gallery_assist">Unterstützung</string>
-    <string name="core_gallery_light">Licht</string>
-    <string name="core_gallery_soundboard">Tonauswahl</string>
-    <string name="core_gallery_send_bell">Klingelton senden</string>
-    <string name="core_gallery_search_again">Erneut suchen</string>
-    <string name="core_notif_link_lost_riding">Verbindung zum Bike unterbrochen. Das Bike fährt unverändert weiter, YABA verbindet sich neu.</string>
     <string name="core_server_error_title">Fehler von VanMoofs Server</string>
     <string name="core_server_error_text">VanMoofs Server hat um %1$s\u00A0Uhr mit Fehler\u00A0%2$d geantwortet. Dein Bike ist davon nicht betroffen: Entsperren, Licht, Klingel und Diagnose laufen direkt über Bluetooth. Nur die Anmeldung und das Teilen warten auf den Server. Tipp auf „Erneut versuchen“, um die Anfrage zu wiederholen.</string>
     <string name="core_server_timeout_title">Keine Antwort von VanMoofs Server</string>

@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Guardia (the guard design section 7): the section on Guida, the hero while it is active, the locked links. -->
-    <string name="guard_section_title">Guardia</string>
-    <string name="guard_intro">La guardia blocca la tua bici e attiva la sua sorveglianza del movimento. YABA resta connessa e ti avvisa su questo telefono non appena rileva un movimento.</string>
     <string name="guard_arm">Attiva la guardia</string>
     <string name="guard_siren_now">Sirena subito</string>
-    <string name="guard_siren_now_caption">Al primo movimento che rileva, YABA accende la sirena della bici. Senza questa impostazione YABA ti avvisa soltanto; la bici accende allora la sirena da sola solo dopo diversi scossoni.</string>
 
     <!-- Why arming is not offered (GuardRules.armBlocker) -->
     <string name="guard_blocker_not_connected">Collega prima YABA alla bici.</string>
@@ -15,34 +12,17 @@
 
     <!-- Phases -->
     <string name="guard_arming">Attivazione …</string>
-    <string name="guard_arming_text">YABA blocca la bici e aspetta che confermi la sua sorveglianza del movimento. Ci vogliono fino a %1$d secondi.</string>
-    <string name="guard_active_since">Guardia attiva dalle %1$s</string>
-    <string name="guard_watch_bike">La bici sorveglia da sola il movimento, e YABA resta connessa.</string>
-    <string name="guard_watch_unconfirmed">La bici non ha confermato la sua sorveglianza del movimento (stato d’allarme %1$d). Per questo YABA rileva solo una ruota che gira, pulsanti premuti, il blocco e la batteria.</string>
-    <string name="guard_watch_unconfirmed_unknown">La bici non ha confermato la sua sorveglianza del movimento. Per questo YABA rileva solo una ruota che gira, pulsanti premuti, il blocco e la batteria.</string>
     <string name="guard_watch_retry">Riprova</string>
     <string name="guard_end">Termina la guardia</string>
     <string name="guard_silence">Spegni la sirena</string>
-    <string name="guard_lever_hint">Scorrere termina la guardia e sblocca la bici.</string>
-    <string name="guard_lever_hint_offline">Senza connessione, dopo lo scorrimento YABA aspetta la bici fino a %1$d secondi. Se la connessione torna, la bici viene sbloccata; altrimenti la guardia termina solo in YABA.</string>
-    <string name="guard_alarm_at">Allarme alle %1$s</string>
-    <string name="guard_rearming">Ripristina la guardia …</string>
+    <string name="guard_lever_hint_offline">Senza connessione YABA aspetta la bici fino a %1$d\u00A0secondi, altrimenti la guardia termina solo in YABA.</string>
     <string name="guard_disarming">Termina la guardia …</string>
-    <string name="guard_disarming_wait">YABA aspetta la connessione alla bici fino a %1$d secondi.</string>
-    <string name="guard_lost_watch">Connessione alla bici interrotta. La sorveglianza del movimento della bici continua, e YABA si ricollega.</string>
-    <string name="guard_lost">Connessione alla bici interrotta. YABA si ricollega.</string>
 
-    <!-- Latest lines -->
-    <string name="guard_events_title">Recenti</string>
-    <string name="guard_events_all">Tutti gli eventi in Diagnostica</string>
     <string name="guard_share_journal">Condividi il registro della guardia</string>
 
     <!-- Hints -->
-    <string name="guard_notifications_off">Le notifiche di YABA sono disattivate. La sirena funziona, ma il telefono non ti segnala alcun movimento.</string>
-    <string name="guard_notifications_allow">Consenti le notifiche</string>
     <string name="guard_battery_hint">Escludi YABA dall’ottimizzazione della batteria, così Android non chiude di notte la connessione alla bici.</string>
     <string name="guard_battery_open">Apri le impostazioni della batteria</string>
-    <string name="guard_alarm_choice_locked">Finché la guardia è attiva, l’allarme resta acceso.</string>
     <string name="guard_link_locked">Finché la guardia è attiva, YABA resta connessa alla bici. Termina prima la guardia.</string>
 
     <!-- Issues (GuardState.issue) -->
@@ -67,9 +47,68 @@
     <string name="guard_tube_lost_cd">Guardia attiva, connessione interrotta</string>
     <string name="guard_header_armed">Guardia</string>
     <string name="guard_header_alarm">Allarme</string>
-    <string name="guard_issue_arm_failed_partly">Non è stato possibile attivare la guardia. Motivo: %1$s. La bici potrebbe comunque essere già bloccata o avere l’allarme acceso. Controlla il cursore e «Allarme».</string>
+    <string name="guard_issue_arm_failed_partly">Non è stato possibile attivare la guardia. Motivo: %1$s. La bici potrebbe comunque essere già bloccata o avere l’allarme acceso. Controlla il cursore e “Allarme”.</string>
     <string name="guard_issue_disarm_locked">La guardia è terminata e l’allarme è spento, ma la bici risulta ancora bloccata (blocco %1$s). Puoi sbloccarla con il cursore.</string>
-    <string name="guard_issue_ended_partly">La guardia è terminata. YABA ha inviato comandi alla bici, ma non ha ricevuto risposta. «In sella» mostra lo stato della bici dopo la prossima connessione.</string>
-    <string name="guard_issue_not_locked">La bici non è bloccata (il blocco segnala %1$s). «Riprova» la blocca e ripristina la guardia.</string>
-    <string name="guard_issue_not_locked_unknown">YABA non ha la conferma che la bici sia bloccata. «Riprova» la blocca e ripristina la guardia.</string>
+    <string name="guard_issue_ended_partly">La guardia è terminata. YABA ha inviato comandi alla bici, ma non ha ricevuto risposta. “In sella” mostra lo stato della bici dopo la prossima connessione.</string>
+    <string name="guard_issue_not_locked">La bici non è bloccata (il blocco segnala %1$s). “Riprova” la blocca e ripristina la guardia.</string>
+    <string name="guard_issue_not_locked_unknown">YABA non ha la conferma che la bici sia bloccata. “Riprova” la blocca e ripristina la guardia.</string>
+    <!-- UX 1.2 (GUARD): arm sheet, board, Wachposten, history, alarm bar, human lines. -->
+    <string name="guard_arm_sheet_title">Guardia</string>
+    <string name="guard_arm_sheet_lead">YABA blocca la bici e attiva il suo allarme. Se qualcuno muove la bici, il tuo telefono ti avvisa.</string>
+    <string name="guard_arm_sheet_end">Per terminare, fai scorrere il cursore in YABA. Un codice di backup inserito sulla bici fa invece scattare l’allarme.</string>
+    <string name="guard_board_bike">Bici</string>
+    <string name="guard_board_phone">Telefono</string>
+    <string name="guard_board_siren">Sirena</string>
+    <string name="guard_board_siren_switch">Subito</string>
+    <string name="guard_board_row_cd">%1$s: %2$s</string>
+    <string name="guard_board_bike_preview">Viene bloccata e sorveglia da sola il movimento.</string>
+    <string name="guard_board_bike_arming">Viene bloccata. YABA aspetta la sua conferma fino a %1$d\u00A0secondi.</string>
+    <string name="guard_board_bike_watching">Bloccata, il suo allarme è attivo.</string>
+    <string name="guard_board_bike_unconfirmed">Non ha confermato il suo allarme. YABA sorveglia allora la ruota, i pulsanti, il blocco e la batteria.</string>
+    <string name="guard_board_bike_alarm">Segnala movimento.</string>
+    <string name="guard_board_bike_rearming">Viene bloccata e riattivata.</string>
+    <string name="guard_board_bike_lost_watch">Probabilmente continua a sorvegliare da sola il movimento e fa scattare l’allarme in caso di scosse.</string>
+    <string name="guard_board_bike_lost">Non aveva confermato il suo allarme. Senza connessione YABA non rileva alcun movimento.</string>
+    <string name="guard_board_bike_disarming">Viene sbloccata, la guardia termina.</string>
+    <string name="guard_board_phone_ok">Segnala ogni movimento, anche a schermo bloccato.</string>
+    <string name="guard_board_phone_notifications_off">Non segnala nulla, perché le notifiche di YABA sono disattivate.</string>
+    <string name="guard_board_phone_allow">Consenti</string>
+    <string name="guard_board_phone_battery">Android può chiudere YABA in background.</string>
+    <string name="guard_board_phone_alarm">Ti ha avvisato alle %1$s.</string>
+    <string name="guard_board_phone_lost">Viene a sapere di un movimento solo quando torna la connessione.</string>
+    <string name="guard_board_siren_now">Parte al primo movimento, al massimo quattro volte di seguito.</string>
+    <string name="guard_board_siren_later">Parte solo se la bici viene scossa più volte.</string>
+    <string name="guard_board_siren_yaba">Suona, giro %1$d di %2$d.</string>
+    <string name="guard_board_siren_bike">La sirena della bici suona.</string>
+    <string name="guard_board_siren_snoozed">Resta spenta fino alle %1$s. Poi riparte al prossimo movimento.</string>
+    <string name="guard_board_siren_lost">Senza connessione parte solo se la bici viene scossa più volte.</string>
+    <string name="guard_status_arming">Attivazione della guardia</string>
+    <string name="guard_status_active">Guardia attiva dalle %1$s</string>
+    <string name="guard_status_alarm">Allarme alle %1$s</string>
+    <string name="guard_status_lost">Connessione interrotta dalle %1$s</string>
+    <string name="guard_status_disarming">Chiusura della guardia</string>
+    <string name="guard_status_disarming_offline">YABA aspetta la bici fino a %1$d\u00A0secondi.</string>
+    <string name="guard_rearming_sending">Riattivazione …</string>
+    <string name="guard_silence_caption">Spegne la sirena per due minuti. La bici resta bloccata, e la guardia continua.</string>
+    <string name="guard_lever_track">Scorri per terminare</string>
+    <string name="guard_lever_hint_end">Termina la guardia e sblocca la bici.</string>
+    <string name="guard_last_line">Ultimo: %1$s, %2$s.</string>
+    <string name="guard_last_line_sentence">Ultimo alle %1$s: %2$s</string>
+    <string name="guard_history_link">Cronologia (%1$d)</string>
+    <string name="guard_history_title">Cronologia della guardia</string>
+    <string name="guard_history_all">Tutti i valori in Diagnostica</string>
+    <string name="guard_history_empty">La guardia non ha ancora segnalato nulla.</string>
+    <string name="guard_alarm_bar">Allarme sulla bici alle %1$s</string>
+    <string name="guard_event_armed">Guardia attiva, confermata dalla bici</string>
+    <string name="guard_event_armed_unconfirmed">Guardia attiva, senza conferma della bici</string>
+    <string name="guard_event_arm_failed">Attivazione non riuscita</string>
+    <string name="guard_event_siren">Sirena accesa</string>
+    <string name="guard_event_silence">Sirena spenta</string>
+    <string name="guard_event_rearmed">Riattivata</string>
+    <string name="guard_event_relocked">Bici di nuovo bloccata</string>
+    <string name="guard_event_lost">Connessione interrotta</string>
+    <string name="guard_event_back">Di nuovo connessa</string>
+    <string name="guard_event_ended">Guardia terminata</string>
+    <!-- /UX 1.2 -->
+    <string name="guard_board_battery_fix">Modifica</string>
 </resources>

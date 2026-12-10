@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Logweergave: één ritregistratie (CSV) en het logboek van de fiets (tekst), ui/screens/RideLogViewer.kt. -->
 <resources>
-    <string name="logview_open">Bekijken</string>
     <string name="logview_close">Sluiten</string>
     <string name="logview_share">Delen</string>
     <string name="logview_loading">Leest het bestand …</string>
@@ -34,14 +33,10 @@
     <string name="logview_tube_fault_note">Als laatste op de bovenbuis, %1$s.</string>
     <string name="logview_tube_top_note">De topsnelheid van deze rit.</string>
     <string name="logview_tube_none_note">In deze registratie heeft de fiets geen snelheid gemeld.</string>
-    <string name="logview_fact_start">Begin</string>
     <string name="logview_fact_duration">Duur</string>
     <string name="logview_fact_distance">Afstand</string>
     <string name="logview_fact_top">Topsnelheid</string>
     <string name="logview_fact_avg">Gemiddeld rijdend</string>
-    <string name="logview_fact_battery_start">Accu bij begin</string>
-    <string name="logview_fact_battery_end">Accu aan het eind</string>
-    <string name="logview_fact_events">Gebeurtenissen</string>
     <string name="logview_fact_marks">Markeringen</string>
     <string name="logview_distance_note">YABA berekent afstand en gemiddelde uit de snelheid die het elke 2 seconden las; het gemiddelde telt alleen de tijd waarin de fiets reed.</string>
 
@@ -76,7 +71,6 @@
     <string name="logview_signal_supply">Voeding onder 20 V</string>
     <string name="logview_short_locked">Kick Lock vergrendeld</string>
     <string name="logview_short_shipping">Transportmodus</string>
-    <string name="logview_signal_not_seen">niet gezien</string>
     <plurals name="logview_signal_seen">
         <item quantity="one">één keer, %2$s</item>
         <item quantity="other">%1$s keer, eerst %2$s</item>
@@ -90,7 +84,6 @@
 
     <string name="logview_events_title">Gebeurtenissen</string>
     <string name="logview_events_all">Alle</string>
-    <string name="logview_events_incidents">Incidenten</string>
     <plurals name="logview_events_incidents_count">
         <item quantity="one">%1$s incident</item>
         <item quantity="other">%1$s incidenten</item>
@@ -132,11 +125,8 @@
     <string name="logview_never_connected_note">Snelheid, accu en signalen zijn daarom onbekend.</string>
     <string name="logview_legend_link_down">Geen verbinding</string>
     <string name="logview_zoom_in">Inzoomen</string>
-    <string name="logview_zoom_out">Uitzoomen</string>
-    <string name="logview_zoom_all">Hele registratie</string>
     <string name="logview_zoom_window">Uitsnede: %1$s</string>
     <string name="logview_signal_fault_8">Storing 8: accu schakelt zijn uitgang uit</string>
-    <string name="logview_signal_unknown">onbekend</string>
     <string name="logview_signal_parked_only">alleen bij stilstand vergrendeld</string>
     <string name="logview_signals_none_riding">Behalve de Kick Lock bij stilstand heeft YABA geen van deze signalen gezien.</string>
     <string name="logview_event_incident">Incident</string>

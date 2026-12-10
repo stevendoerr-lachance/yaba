@@ -24,7 +24,6 @@
     <string name="loginsights_unit_min">%d\u00A0min</string>
     <string name="loginsights_unit_h_min">%1$d\u00A0u %2$d\u00A0min</string>
 
-    <string name="loginsights_entry_intro">De tachograaf toont ritten, stroombegrenzing, schakelen en ontwaakmomenten uit het logboek van de fiets.</string>
     <string name="loginsights_entry_empty">Op deze telefoon is nog geen logboek bewaard. Lees het logboek van de fiets één keer uit, dan verschijnen hier de ritten.</string>
     <string name="loginsights_entry_no_rides">Het bewaarde logboek bevat nog geen rit.</string>
     <string name="loginsights_entry_open">Tachograaf openen</string>
@@ -49,11 +48,8 @@
     </plurals>
     <string name="loginsights_archive_empty">Op deze telefoon is nog geen meetregel bewaard.</string>
     <string name="loginsights_archive_hint">Elke uitlezing blijft op de telefoon. YABA voegt ze samen, zodat ook ritten bewaard blijven die de fiets in zijn geheugen van 128 KB al heeft overschreven.</string>
-    <string name="loginsights_archive_read">Logboek nu uitlezen</string>
-    <string name="loginsights_archive_read_again">Opnieuw uitlezen</string>
     <string name="loginsights_archive_reading">Leest het logboek …</string>
     <string name="loginsights_archive_reading_percent">Leest het logboek, %d%%</string>
-    <string name="loginsights_archive_offline">Om uit te lezen moet de fiets verbonden zijn.</string>
     <string name="loginsights_archive_failed">Het logboek is niet aangekomen. Blijf bij de fiets en lees het opnieuw uit.</string>
     <string name="loginsights_archive_partial">De laatste uitlezing stopte voor het einde van het logboek. Wat aankwam, is bewaard.</string>
 

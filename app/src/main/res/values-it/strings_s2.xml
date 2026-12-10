@@ -10,7 +10,7 @@
     <string name="core_fault_s2_3_name">Sottotensione</string>
     <string name="core_fault_s2_3_hint">Tensione della batteria troppo bassa. Caricare la batteria.</string>
     <string name="core_fault_s2_motor_fast_alt_name">Motore troppo veloce (non confermato)</string>
-    <string name="core_fault_s2_motor_fast_alt_hint">Le fonti non concordano su questo codice; una lo legge come «motore troppo veloce». Annotare quando compare.</string>
+    <string name="core_fault_s2_motor_fast_alt_hint">Le fonti non concordano su questo codice; una lo legge come “motore troppo veloce”. Annotare quando compare.</string>
     <string name="core_fault_s2_motor_fast_name">Motore troppo veloce</string>
     <string name="core_fault_s2_motor_fast_hint">Il motore ha girato più veloce del consentito, per esempio in discesa. Di solito sparisce da solo.</string>
     <string name="core_fault_s2_6_name">Sovracorrente</string>

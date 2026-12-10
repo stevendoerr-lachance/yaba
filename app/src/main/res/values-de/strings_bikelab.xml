@@ -28,7 +28,6 @@
     <string name="bikelab_clock_ahead">geht %1$d\u00A0Sekunden vor</string>
     <string name="bikelab_clock_behind">geht %1$d\u00A0Sekunden nach</string>
     <string name="bikelab_clock_unknown">unbekannt</string>
-    <string name="bikelab_parked_only">Nur im Stand und außerhalb des Fahrmodus; das schaltet sonst die Unterstützung ab.</string>
 
     <string name="bikelab_lamps_title">Lampenkanäle</string>
     <string name="bikelab_lamp_on">Kanal\u00A0%1$d an</string>
@@ -42,16 +41,13 @@
     <string name="bikelab_actions_title">Im Stand</string>
     <string name="bikelab_sleep">Jetzt schlafen</string>
     <string name="bikelab_alarm_stop">Alarm stoppen</string>
-    <string name="bikelab_alarm_stop_note">Stoppt einen laufenden Alarm ohne Ersatzcode. Der Befehl löscht auch die Software-Sperre; das Bike gilt danach möglicherweise als entsperrt.</string>
     <string name="bikelab_selftest">Selbsttest starten</string>
     <string name="bikelab_selftest_hint">Das Bike spielt den Diagnose-Ton, schreibt seinen Zustand ins Protokoll und geht danach in Standby. Das Protokoll wird vorher gesichert.</string>
     <string name="bikelab_selftest_archiving">Sichert das Protokoll …</string>
     <string name="bikelab_selftest_dialog_title">Selbsttest starten</string>
-    <string name="bikelab_selftest_dialog_text">Das Bike sichert zuerst sein Protokoll, durchläuft dann die Diagnose und geht in Standby. Der Bericht schiebt die ältesten Protokollzeilen heraus; deshalb wird vorher gesichert.</string>
     <string name="bikelab_selftest_dialog_confirm">Starten</string>
     <string name="bikelab_cancel">Abbrechen</string>
 
-    <string name="bikelab_exp_title">Experimente</string>
     <string name="bikelab_siren_title">Sirene</string>
     <string name="bikelab_siren_stage">Stufe\u00A0%1$d</string>
     <string name="bikelab_siren_stop">Alarm aus</string>

@@ -6,8 +6,6 @@
     <string name="bike_add_bike">Bike hinzufügen</string>
     <string name="bike_delete">Löschen</string>
     <string name="bike_keep">Behalten</string>
-    <string name="bike_cancel">Abbrechen</string>
-    <string name="bike_share">Teilen</string>
     <string name="bike_yes">Ja</string>
     <string name="bike_no">Nein</string>
     <string name="bike_value_percent">%1$d\u00A0%%</string>
@@ -46,15 +44,12 @@
     <string name="bike_manage_bikes">Bikes verwalten</string>
     <string name="bike_no_bike_text">Füg dein S3 hinzu, dann siehst du hier Kilometerstand, Akku und Firmware.</string>
     <string name="bike_fact_distance">Kilometerstand</string>
-    <string name="bike_fact_battery">Akku</string>
-    <string name="bike_fact_battery_charging">Akku lädt</string>
     <string name="bike_fact_firmware">Firmware</string>
     <string name="bike_fact_frame">Rahmennummer</string>
     <string name="bike_fact_mac">MAC</string>
     <string name="bike_fact_model">Modell</string>
 
     <!-- Bike screen: connection -->
-    <string name="bike_connection_title">Verbindung</string>
     <string name="bike_connection_wake">Aufwecken</string>
     <string name="bike_connection_waking">Weckt …</string>
     <string name="bike_connection_refresh">Werte neu laden</string>
@@ -91,8 +86,6 @@
     <string name="bike_code_field_hint">Ziffern 1 bis 9</string>
     <string name="bike_code_set">Code setzen</string>
     <string name="bike_code_setting">Setzt Code …</string>
-    <string name="bike_code_set_done">Der Ersatzcode wurde gesetzt. Bitte probier ihn gleich am Bike aus.</string>
-    <string name="bike_code_clear">Code löschen</string>
     <string name="bike_code_clearing">Löscht …</string>
     <string name="bike_code_clear_done">Der Ersatzcode wurde gelöscht. Der Alarm ist jetzt ausgeschaltet.</string>
     <string name="bike_code_clear_title">Ersatzcode löschen?</string>
@@ -120,22 +113,15 @@
     <string name="bike_exp_setting">Setzt …</string>
 
     <!-- Bike screen: about -->
-    <string name="bike_about_title">Über</string>
-    <!-- matrix: ASCII A-Z 0-9 only, max 7 chars -->
-    <string name="bike_about_matrix">YABA</string>
-    <string name="bike_about_name">YABA</string>
     <string name="bike_about_version">Yet Another Bike App, Version\u00A0%1$s</string>
-    <string name="bike_about_slogan">Fährt weiter. Egal, was kommt.</string>
     <string name="bike_about_disclaimer">Für VanMoof S3, X3, S2 und X2. Nicht mit VanMoof affiliiert, keine offizielle VanMoof-App.</string>
     <string name="bike_about_credits">YABA beruht auf den offenen Arbeiten von mooovy (mjarkk), VanMoofKit (SvenTiigi), pymoof (quantsini) und auf der Firmware-Dekompilierung von Knight1. Vielen Dank dafür. Danke auch an alle, die das S3 entworfen und gebaut haben.</string>
 
     <!-- Diagnose screen -->
     <string name="bike_diag_title">Diagnose</string>
-    <string name="bike_diag_intro">YABA zeichnet auf, was das Bike meldet. Schaltet sich das Bike unterwegs ab, bleiben die Aufzeichnungen hier erhalten.</string>
 
     <!-- Diagnose: live check -->
     <string name="bike_live_title">Im Stand prüfen</string>
-    <string name="bike_live_connect_reason">Diese Werte kommen unmittelbar vom Bike. Sobald du dich verbindest, füllt sich die Liste.</string>
     <string name="bike_live_status">Betriebszustand des Bikes</string>
     <string name="bike_live_status_shipping_hint">Das Bike wechselt in den Versandmodus. Zum Aufwecken steck das Ladegerät an oder drück kurz die Taste unter dem Oberrohr.</string>
     <plurals name="bike_live_shipping_count">
@@ -149,7 +135,6 @@
     </plurals>
     <string name="bike_live_kicklock_switch">Kick-Lock-Schalter</string>
     <string name="bike_live_kicklock_reports_locked">Meldet gesperrt</string>
-    <string name="bike_live_kicklock_normal">Unauffällig</string>
     <string name="bike_live_kicklock_switch_hint">Meldet das Schloss während der Fahrt „gesperrt“, liegt die Ursache wahrscheinlich am Kick-Lock-Schalter oder an seinem Kabel.</string>
     <plurals name="bike_live_kicklock_riding">
         <item quantity="one">%1$d× während der Fahrt</item>
@@ -159,16 +144,12 @@
     <string name="bike_live_kicklock_coil_missing">Nicht erkannt (42)</string>
     <string name="bike_live_kicklock_coil_ok">Erkannt</string>
     <string name="bike_live_kicklock_coil_hint">Fehler\u00A042: Die Rückmeldeleitung der Spule ist offen. Fällt gleichzeitig die Akku-Erkennung aus, wechselt das Bike wahrscheinlich in den Versandmodus.</string>
-    <string name="bike_live_wheel">Laufrad dreht</string>
-    <string name="bike_live_lock">Schloss</string>
-    <string name="bike_live_charger">Ladegerät</string>
     <string name="bike_live_buttons">Tasten gedrückt</string>
     <string name="bike_live_button_bell">Klingel</string>
     <string name="bike_live_button_boost">Boost</string>
     <string name="bike_live_button_power">Ein/Neustart</string>
     <string name="bike_live_buttons_none">Keine</string>
     <string name="bike_live_buttons_hint">Bleibt die Anzeige ohne Fingerdruck bestehen, klemmt die Taste (Fehler\u00A040 oder 41). Ein Druck auf die Ein/Neustart-Taste während der Fahrt startet das Bike neu.</string>
-    <string name="bike_live_connected_for">Verbindung seit</string>
     <string name="bike_live_reconnects">Neuverbindungen</string>
     <string name="bike_live_reconnects_hint">Wie oft die Verbindung unterbrochen und wiederhergestellt wurde.</string>
 
@@ -179,7 +160,6 @@
         <item quantity="other">%1$d aktiv</item>
     </plurals>
     <string name="bike_faults_offline">YABA liest aktive Fehler direkt vom Bike. Sobald das Bike verbunden ist, werden sie hier angezeigt.</string>
-    <string name="bike_faults_none">Keine aktiven Fehler.</string>
     <string name="bike_fault_spoken">Fehler\u00A0%1$d: %2$s. %3$s</string>
     <string name="bike_lookup_title">Code nachschlagen</string>
     <string name="bike_lookup_hint">Gib die Zahl ein, die das Bike auf der Anzeige zeigt, zum Beispiel 42.</string>
@@ -200,10 +180,8 @@
     <string name="bike_logger_start_failed">Das Fahrtprotokoll konnte nicht gestartet werden: %1$s</string>
     <string name="bike_logger_battery_settings">Akku-Optimierung öffnen</string>
     <string name="bike_logger_coloros_path">Öffne unter ColorOS „Einstellungen“, „Akku“, „App-Akkuverbrauch“ und „YABA“, und erlaube die Hintergrundaktivität.</string>
-    <string name="bike_logger_unrestricted">Die Akku-Optimierung ist für YABA ausgeschaltet, deshalb läuft das Fahrtprotokoll im Hintergrund weiter.</string>
     <string name="bike_logger_recordings">Aufzeichnungen</string>
     <string name="bike_logger_empty">Noch keine Fahrt aufgezeichnet. Bitte starte das Fahrtprotokoll vor der nächsten Fahrt.</string>
-    <string name="bike_logger_share_title">Fahrtprotokoll teilen</string>
     <string name="bike_logger_delete_title">Aufzeichnung löschen?</string>
     <string name="bike_logger_delete_text">Die Fahrt vom %1$s wird gelöscht.</string>
     <string name="bike_logger_running_since">Läuft seit %1$s</string>
@@ -217,7 +195,6 @@
     <!-- Diagnose: events -->
     <string name="bike_events_title">Ereignisse</string>
     <string name="bike_events_all">Alle</string>
-    <string name="bike_events_incidents">Vorfälle</string>
     <plurals name="bike_events_incidents_count">
         <item quantity="one">%1$d Vorfall</item>
         <item quantity="other">%1$d Vorfälle</item>
@@ -242,15 +219,6 @@
         <item quantity="other">Zeilen</item>
     </plurals>
     <string name="bike_log_read_at">Ausgelesen um %1$s\u00A0Uhr.</string>
-    <plurals name="bike_log_tail">
-        <item quantity="one">Die letzte Zeile:</item>
-        <item quantity="other">Die letzten %1$d Zeilen:</item>
-    </plurals>
-    <string name="bike_log_all">Das gesamte Protokoll:</string>
-    <string name="bike_log_share">Protokoll teilen</string>
-    <string name="bike_log_share_failed">Die Datei konnte nicht geschrieben werden. Möglicherweise ist der Speicher voll.</string>
-    <string name="bike_log_share_subject">S3-Protokoll %1$s</string>
-    <string name="bike_log_share_title">Protokoll des Bikes teilen</string>
 
     <!-- Diagnose: raw data -->
     <string name="bike_raw_title">Rohdaten</string>
@@ -304,4 +272,38 @@
         <item quantity="one">%1$d Kennung ohne Wert</item>
         <item quantity="other">%1$d Kennungen ohne Wert</item>
     </plurals>
+    <!-- the stage (ui/components/BikeStage3D.kt) -->
+    <string name="bike_stage_hint">Zum Drehen seitlich ziehen. Doppelt tippen zerlegt das Bike.</string>
+    <string name="bike_stage_explode">Explosionszeichnung</string>
+    <string name="bike_stage_assemble">Zusammensetzen</string>
+    <string name="bike_stage_cd">3D-Ansicht von „%1$s“: %2$s</string>
+    <string name="bike_stage_turn_left">Nach links drehen</string>
+    <string name="bike_stage_turn_right">Nach rechts drehen</string>
+    <string name="bike_stage_part_bell">Klingeltaste</string>
+    <string name="bike_stage_part_display">Anzeige</string>
+    <string name="bike_stage_part_battery">Akku</string>
+    <string name="bike_stage_part_motor">Motor</string>
+    <string name="bike_stage_part_kick_lock">Kick-Lock</string>
+    <string name="bike_stage_part_light_front">Licht vorn</string>
+    <string name="bike_stage_part_light_rear">Rücklicht</string>
+    <string name="bike_stage_part_wheel">Laufrad</string>
+    <string name="bike_stage_part_shifter">Schaltung</string>
+    <string name="bike_stage_callout_battery">Akku %1$d\u00A0%%</string>
+    <string name="bike_stage_callout_locked">Kick-Lock: gesperrt</string>
+    <string name="bike_stage_callout_unlocked">Kick-Lock: entsperrt</string>
+    <string name="bike_stage_callout_fault">Fehler\u00A0%1$d</string>
+    <string name="bike_stage_callout_light">Licht: %1$s</string>
+    <string name="bike_stage_callout_motor">Motor: Stufe\u00A0%1$d</string>
+    <string name="bike_stage_callout_shift">Schaltung: %1$s</string>
+    <string name="bike_stage_callout_wheel">Laufrad: %1$s″</string>
+    <string name="bike_stage_callout_bell">Klingeltaste: %1$s</string>
+    <!-- the doors of the Bike tab (ui/screens/BikeScreen.kt) -->
+    <string name="bike_entry_cockpit">Cockpit</string>
+    <string name="bike_entry_code">Ersatzcode</string>
+    <string name="bike_entry_share">Teilen</string>
+    <string name="bike_entry_experiments">Experimente</string>
+    <string name="bike_entry_speedplus_on">Speed++ an</string>
+    <string name="bike_entry_speedplus_off">Speed++ aus</string>
+    <string name="bike_entry_about">Über YABA</string>
+    <string name="bike_entry_about_version">Version\u00A0%1$s</string>
 </resources>

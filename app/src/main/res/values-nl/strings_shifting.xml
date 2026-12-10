@@ -98,4 +98,5 @@
     <string name="shift_error_no_region">De regio van de fiets is onbekend, dus YABA weet niet welk schakelpuntgeheugen geldt. Er is niets verzonden.</string>
     <string name="shift_error_region_moved">De regio is veranderd sinds je deze punten instelde. Er is niets verzonden; controleer ze opnieuw.</string>
     <string name="shift_speedplus_note">De fiets schakelt op zijn eigen snelheidsmeter, niet op de echte snelheid die YABA toont. De snelheidsmarkering op de strook volgt de snelheid van de fiets: zijn schakelpunt bij %1$d\u00A0km/h komt in werkelijkheid bij ongeveer %2$d\u00A0km/h.</string>
+    <string name="shift_summary">%1$s, %2$s</string>
 </resources>

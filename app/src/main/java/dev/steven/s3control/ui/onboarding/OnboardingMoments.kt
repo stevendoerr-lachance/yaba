@@ -8,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -22,6 +21,7 @@ import dev.steven.s3control.ui.components.Moment
 import dev.steven.s3control.ui.components.OutburstCue
 import dev.steven.s3control.ui.components.Outbursts
 import dev.steven.s3control.ui.components.outburstFor
+import dev.steven.s3control.ui.components.rememberEpisode
 import kotlinx.coroutines.delay
 
 /*
@@ -34,14 +34,6 @@ import kotlinx.coroutines.delay
 internal const val NOT_FOUND_AFTER_MS = 12_000L
 
 internal class FindMoments(val cue: OutburstCue?, val notFound: Boolean, val vanMoofApp: Boolean)
-
-/** Counts up each time [active] ends, so that the next time it starts it is a new occurrence with a new key. */
-@Composable
-private fun rememberEpisode(active: Boolean): Int {
-    var episode by rememberSaveable { mutableStateOf(0) }
-    LaunchedEffect(active) { if (!active) episode++ }
-    return episode
-}
 
 /** Whether the official VanMoof app is installed; looked up again whenever the app comes back to the front. */
 @Composable

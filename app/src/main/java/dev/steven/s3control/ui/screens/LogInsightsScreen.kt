@@ -127,9 +127,6 @@ object LogInsightsNav {
     fun close() { _open.value = false }
 }
 
-/** Opens the Fahrtenschreiber (see [LogInsightsNav]). */
-fun openLogInsights() = LogInsightsNav.open()
-
 // --- Data -----------------------------------------------------------------------------------------
 
 /** Where the merged log text comes from. The real screen reads the archive; the debug demo passes a sample. */
@@ -1179,7 +1176,7 @@ private fun SoundLogSection(ins: LogInsights.Insights, fmt: Fmt) {
         if (findMyCount > 0) add(pluralStringResource(R.plurals.archive_log_summary_findmy, findMyCount, findMyCount))
     }
     Text(
-        summaryParts.joinToString(" · "),
+        summaryParts.joinToString(", "),
         style = S3.type.bodyStrong,
         color = when {
             alarmCount > 0 -> c.signal
@@ -1209,11 +1206,12 @@ private fun SoundEventRow(e: SoundEvent, fmt: Fmt) {
         SoundLogKind.BLE_TRIGGER -> stringResource(R.string.archive_log_ble_play)
         SoundLogKind.AUDIO_STOPPED -> stringResource(R.string.archive_log_stopped)
         SoundLogKind.PLAYED -> when {
-            known != null -> "${known.emoji} ${known.label}"
-            e.soundId == 0x1B -> "📡 ${stringResource(R.string.archive_log_fmn_pair)}"
-            e.soundId == 0x1C -> "📡 ${stringResource(R.string.archive_log_fmn_off)}"
-            e.soundId == 0x1D -> "📡 ${stringResource(R.string.archive_log_fmn_on)}"
-            e.soundId == 0x1E -> "📍 ${stringResource(R.string.archive_log_fmn_locate)}"
+            // Plain words: emoji belong to Klang's sound rows only (BRAND, Don't 8).
+            known != null -> known.label
+            e.soundId == 0x1B -> stringResource(R.string.archive_log_fmn_pair)
+            e.soundId == 0x1C -> stringResource(R.string.archive_log_fmn_off)
+            e.soundId == 0x1D -> stringResource(R.string.archive_log_fmn_on)
+            e.soundId == 0x1E -> stringResource(R.string.archive_log_fmn_locate)
             else -> e.raw
         }
     }
@@ -1236,7 +1234,7 @@ private fun SoundEventRow(e: SoundEvent, fmt: Fmt) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = S3.type.body, color = color)
-            Hint(details.joinToString(" · "))
+            Hint(details.joinToString(", "))
             Hint(stringResource(R.string.labx_firmware_text, e.raw))
         }
     }

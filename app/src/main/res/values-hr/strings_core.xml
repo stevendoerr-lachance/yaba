@@ -124,15 +124,12 @@
     <string name="core_sound_find_my">Ton traženja</string>
     <string name="core_sound_alarm_one">Alarm, razina\u00A01</string>
     <string name="core_sound_alarm_two">Alarm, razina\u00A02</string>
-    <string name="core_sound_noise">Buka</string>
     <string name="core_sound_startup">Ton pokretanja</string>
     <string name="core_sound_shutdown">Ton gašenja</string>
     <string name="core_sound_charging">Ton punjenja</string>
     <string name="core_sound_diagnostics">Ton dijagnoze</string>
     <string name="core_sound_reset_countdown">Odbrojavanje do ponovnog pokretanja</string>
     <string name="core_sound_firmware_loading">Učitavanje firmvera</string>
-    <string name="core_sound_firmware_failed">Greška firmvera</string>
-    <string name="core_sound_unpair">Prekid uparivanja</string>
 
     <!-- Fault table: name and what to do -->
     <string name="core_fault_0_name">Baterija: zaštita od kratkog spoja</string>
@@ -430,7 +427,6 @@
     <string name="core_bell_no_audio">Datoteka nema zvučni zapis.</string>
     <string name="core_bell_unsupported">Ovaj telefon ne može dekodirati ovaj format.</string>
     <string name="core_bell_no_data">Datoteka ne sadrži čitljive zvučne podatke.</string>
-    <string name="core_bell_convert_failed">Pretvorba nije uspjela.</string>
     <string name="core_bell_upload_aborted">Prijenos je prekinut. Drži telefon, molim te, blizu bicikla i pošalji ponovno.</string>
 
     <!-- Ride logger -->
@@ -448,21 +444,6 @@
     <string name="core_ride_notif_searching">Traženje bicikla</string>
     <string name="core_ride_notif_stop">Zaustavi</string>
 
-    <!-- Debug builds only: demo data and component gallery -->
-    <string name="core_demo_kicklock_contact">Kontakt Kick Locka: aktivan</string>
-    <string name="core_gallery_connected">Povezano</string>
-    <string name="core_gallery_battery">Baterija</string>
-    <string name="core_gallery_percent">%1$d\u00A0%%</string>
-    <string name="core_gallery_distance">Kilometri</string>
-    <string name="core_gallery_level">Razina</string>
-    <string name="core_gallery_limit">Limit</string>
-    <string name="core_gallery_speed_limit">Ograničenje brzine</string>
-    <string name="core_gallery_assist">Potpora</string>
-    <string name="core_gallery_light">Svjetlo</string>
-    <string name="core_gallery_soundboard">Ploča zvukova</string>
-    <string name="core_gallery_send_bell">Pošalji zvuk zvona</string>
-    <string name="core_gallery_search_again">Traži ponovno</string>
-    <string name="core_notif_link_lost_riding">Veza s biciklom je prekinuta. Bicikl se vozi dalje nepromijenjen, a YABA se ponovno povezuje.</string>
     <string name="core_server_error_title">Greška VanMoofova poslužitelja</string>
     <string name="core_server_error_text">VanMoofov poslužitelj odgovorio je u %1$s greškom\u00A0%2$d. Tvoj bicikl to ne pogađa: otključavanje, svjetlo, zvono i dijagnostika rade izravno preko Bluetootha. Samo prijava i dijeljenje čekaju poslužitelj. Dodirni „Pokušaj ponovno“ da ponoviš zahtjev.</string>
     <string name="core_server_timeout_title">Nema odgovora VanMoofova poslužitelja</string>

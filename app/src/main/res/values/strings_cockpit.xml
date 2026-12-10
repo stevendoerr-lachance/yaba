@@ -13,10 +13,8 @@
     <string name="cockpit_theme_night">Night</string>
     <string name="cockpit_theme_hint">Day is the light theme and is easiest to read in sunlight.</string>
     <string name="cockpit_check_hint">For tests while parked, for example the wiggle test on the Kick Lock cable.</string>
-    <string name="cockpit_events_no_incidents">No incidents or marks. Dropouts, shipping mode, faults and cockpit marks appear here.</string>
 
     <!-- Riding suggestion -->
-    <string name="cockpit_suggest">The bike is moving. On the handlebar, the cockpit is easier to read.</string>
     <string name="cockpit_suggest_later">Not now</string>
 
     <!-- Frame -->

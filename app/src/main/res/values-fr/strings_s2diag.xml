@@ -58,7 +58,6 @@
         <item quantity="other">%1$d blocs d’état aux valeurs impossibles ignorés\u00A0; cela vient le plus souvent d’une mauvaise clé.</item>
     </plurals>
     <string name="s2diag_catch_none">Aucun code d’erreur pour l’instant.</string>
-    <string name="s2diag_hit_title">Erreur\u00A0%1$d\u00A0: %2$s</string>
     <plurals name="s2diag_hit_group">
         <item quantity="one">Erreur\u00A0%1$d, %2$d×, à %3$s</item>
         <item quantity="other">Erreur\u00A0%1$d, %2$d×, la dernière à %3$s</item>

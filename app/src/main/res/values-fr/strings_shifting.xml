@@ -98,4 +98,5 @@
     <string name="shift_error_no_region">La région du vélo est inconnue\u00A0: YABA ne sait pas quel emplacement de points de passage est utilisé. Rien n’a été envoyé.</string>
     <string name="shift_error_region_moved">La région a changé depuis que tu as réglé ces points. Rien n’a été envoyé\u00A0; vérifie-les à nouveau.</string>
     <string name="shift_speedplus_note">Le vélo change de rapport selon son propre compteur, pas selon la vitesse réelle qu’affiche YABA. Le repère de vitesse sur la bande suit la vitesse du vélo\u00A0: son point à %1$d\u00A0km/h arrive en réalité vers %2$d\u00A0km/h.</string>
+    <string name="shift_summary">%1$s, %2$s</string>
 </resources>

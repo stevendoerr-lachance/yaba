@@ -24,7 +24,6 @@
     <string name="loginsights_unit_min">%d\u00A0min</string>
     <string name="loginsights_unit_h_min">%1$d\u00A0h %2$d\u00A0min</string>
 
-    <string name="loginsights_entry_intro">Le tachygraphe montre les trajets, la limitation de courant, le changement de vitesse et les réveils tirés du journal du vélo.</string>
     <string name="loginsights_entry_empty">Aucun journal n’est encore enregistré sur ce téléphone. Lis une fois le journal du vélo, et les trajets apparaîtront ici.</string>
     <string name="loginsights_entry_no_rides">Le journal enregistré ne contient encore aucun trajet.</string>
     <string name="loginsights_entry_open">Ouvrir le tachygraphe</string>
@@ -52,11 +51,8 @@
     </plurals>
     <string name="loginsights_archive_empty">Aucune ligne de mesure n’est encore enregistrée sur ce téléphone.</string>
     <string name="loginsights_archive_hint">Chaque lecture reste sur le téléphone. YABA les fusionne, ainsi les trajets que le vélo a déjà écrasés dans sa mémoire de 128\u00A0Ko sont conservés.</string>
-    <string name="loginsights_archive_read">Lire le journal maintenant</string>
-    <string name="loginsights_archive_read_again">Lire à nouveau</string>
     <string name="loginsights_archive_reading">Lecture du journal …</string>
     <string name="loginsights_archive_reading_percent">Lecture du journal, %d\u00A0%%</string>
-    <string name="loginsights_archive_offline">Pour lire le journal, le vélo doit être connecté.</string>
     <string name="loginsights_archive_failed">Le journal n’est pas arrivé. Reste près du vélo et lis-le à nouveau.</string>
     <string name="loginsights_archive_partial">La dernière lecture s’est arrêtée avant la fin du journal. Ce qui est arrivé est enregistré.</string>
 

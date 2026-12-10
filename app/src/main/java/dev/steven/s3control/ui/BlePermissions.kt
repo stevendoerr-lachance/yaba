@@ -1,12 +1,10 @@
 package dev.steven.s3control.ui
 
 import android.Manifest
-import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
@@ -56,14 +54,8 @@ object BlePermissions {
      * the prompt; before the first answer, after a prompt that was dismissed and once it stops asking, it is false ([PromptAnswers]).
      */
     fun rationale(context: Context): Boolean {
-        val activity = context.activity() ?: return false
+        val activity = context.findActivity() ?: return false
         return required.any { activity.shouldShowRequestPermissionRationale(it) }
-    }
-
-    private tailrec fun Context.activity(): Activity? = when (this) {
-        is Activity -> this
-        is ContextWrapper -> baseContext.activity()
-        else -> null
     }
 
     fun notificationsGranted(context: Context) = Build.VERSION.SDK_INT < 33 ||

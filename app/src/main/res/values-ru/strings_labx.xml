@@ -27,7 +27,6 @@
 
     <string name="labx_selftest_dialog_text">YABA сначала загружает журнал велосипеда и сохраняет его на телефоне; затем выполняется диагностика, после чего велосипед уходит в режим ожидания. Отчёт вытесняет самые старые строки журнала, поэтому он сохраняется заранее.</string>
 
-
     <!-- lamp channel accessibility -->
     <string name="labx_lamp_channel">Канал\u00A0%1$d</string>
     <string name="labx_lamp_state_on">вкл</string>
@@ -36,9 +35,6 @@
     <!-- Fahrtenschreiber: firmware tokens as a secondary line -->
     <string name="labx_firmware_text">Текст прошивки: %1$s</string>
     <string name="labx_derate_bat_temp">Температура батареи %1$s</string>
-
-    <!-- Sound-Lab: factory clip cannot be recovered -->
-    <string name="labx_clip_factory_warning">Заводской звук нельзя считать обратно с велосипеда. После замены он потерян навсегда; YABA не может его восстановить. Сохрани копию сам, если хочешь вернуть.</string>
 
     <!-- Clock sync fallback, self-test reasons, lamp override across reconnects -->
     <string name="labx_error_clock_restored">Велосипед не принял время ни в одном порядке байтов, поэтому YABA вернул его часам прежнее время.</string>

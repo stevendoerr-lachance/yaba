@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fahren (UX 1.2, section 5): the parking bar, the Wache's hidden riding settings, the tube. -->
+<resources>
+    <string name="ride_parking_title">Beim Parken</string>
+    <string name="ride_parking_off">Aus</string>
+    <string name="ride_parking_alarm">Alarm</string>
+    <string name="ride_parking_guard">Wache</string>
+    <string name="ride_parking_off_caption">Das Bike reagiert nicht, wenn jemand es bewegt.</string>
+    <string name="ride_parking_alarm_caption">Gesperrt schlägt das Bike bei Erschütterungen selbst Alarm, dein Handy erfährt davon nichts.</string>
+    <string name="ride_parking_guard_teaser">Mit der Wache meldet dein Handy jede Bewegung am gesperrten Bike.</string>
+    <string name="ride_parking_alarm_running">Alarm läuft am Bike</string>
+    <string name="ride_guard_hidden">Fahreinstellungen erscheinen wieder, sobald die Wache beendet ist.</string>
+    <string name="ride_tube_to_ride_cd">Zu Fahren wechseln</string>
+</resources>

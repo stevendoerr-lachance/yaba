@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Просмотр журналов: запись поездки (CSV) и журнал велосипеда (текст), ui/screens/RideLogViewer.kt. -->
 <resources>
-    <string name="logview_open">Открыть</string>
     <string name="logview_close">Закрыть</string>
     <string name="logview_share">Поделиться</string>
     <string name="logview_loading">Чтение файла…</string>
@@ -36,14 +35,10 @@
     <string name="logview_tube_fault_note">Последний код на верхней трубе, %1$s.</string>
     <string name="logview_tube_top_note">Максимальная скорость этой поездки.</string>
     <string name="logview_tube_none_note">В этой записи велосипед не сообщал скорость.</string>
-    <string name="logview_fact_start">Начало</string>
     <string name="logview_fact_duration">Длительность</string>
     <string name="logview_fact_distance">Расстояние</string>
     <string name="logview_fact_top">Макс. скорость</string>
     <string name="logview_fact_avg">Средняя в движении</string>
-    <string name="logview_fact_battery_start">Батарея в начале</string>
-    <string name="logview_fact_battery_end">Батарея в конце</string>
-    <string name="logview_fact_events">События</string>
     <string name="logview_fact_marks">Метки</string>
     <string name="logview_distance_note">YABA вычисляет расстояние и среднюю скорость по скорости, считанной каждые 2 секунды; средняя учитывает только время, когда велосипед ехал.</string>
 
@@ -78,7 +73,6 @@
     <string name="logview_signal_supply">Питание ниже 20 В</string>
     <string name="logview_short_locked">Kick Lock заблокирован</string>
     <string name="logview_short_shipping">Транспортный режим</string>
-    <string name="logview_signal_not_seen">не замечено</string>
     <plurals name="logview_signal_seen">
         <item quantity="one">%1$s раз, %2$s</item>
         <item quantity="few">%1$s раза, впервые %2$s</item>
@@ -96,7 +90,6 @@
 
     <string name="logview_events_title">События</string>
     <string name="logview_events_all">Все</string>
-    <string name="logview_events_incidents">Сбои</string>
     <plurals name="logview_events_incidents_count">
         <item quantity="one">%1$s сбой</item>
         <item quantity="few">%1$s сбоя</item>
@@ -142,11 +135,8 @@
     <string name="logview_never_connected_note">Поэтому скорость, батарея и сигналы неизвестны.</string>
     <string name="logview_legend_link_down">Без связи</string>
     <string name="logview_zoom_in">Увеличить</string>
-    <string name="logview_zoom_out">Уменьшить</string>
-    <string name="logview_zoom_all">Вся запись</string>
     <string name="logview_zoom_window">Фрагмент: %1$s</string>
     <string name="logview_signal_fault_8">Ошибка 8: батарея отключает свой выход</string>
-    <string name="logview_signal_unknown">неизвестно</string>
     <string name="logview_signal_parked_only">заблокирован только на стоянке</string>
     <string name="logview_signals_none_riding">Кроме Kick Lock на стоянке, YABA не заметил ни одного из этих сигналов.</string>
     <string name="logview_event_incident">Сбой</string>

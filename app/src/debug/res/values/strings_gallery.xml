@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debug builds only: demo data and component gallery. English only. -->
+    <string name="core_demo_kicklock_contact">Kick Lock contact: active</string>
+    <string name="core_gallery_connected">Connected</string>
+    <string name="core_gallery_battery">Battery</string>
+    <string name="core_gallery_percent">%1$d%%</string>
+    <string name="core_gallery_distance">Kilometers</string>
+    <string name="core_gallery_distance_value" translatable="false">%1$,.1f</string>
+    <string name="core_gallery_level">Level</string>
+    <string name="core_gallery_limit">Limit</string>
+    <string name="core_gallery_speed_limit">Speed limit</string>
+    <string name="core_gallery_assist">Assist</string>
+    <string name="core_gallery_light">Light</string>
+    <string name="core_gallery_soundboard">Sound board</string>
+    <string name="core_gallery_send_bell">Send bell sound</string>
+    <string name="core_gallery_search_again">Search again</string>
+</resources>

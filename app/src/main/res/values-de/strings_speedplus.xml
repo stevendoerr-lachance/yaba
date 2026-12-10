@@ -2,9 +2,6 @@
 <resources>
     <string name="speedplus_title">Speed++ (Laufradgröße 24″)</string>
     <string name="speedplus_text" formatted="false">Stellt dein Bike auf 24″-Laufräder. Es zählt dann 84\u00A0% des echten Tempos und schaltet die Unterstützung erst bei etwa 29,7\u00A0km/h (EU) oder 38\u00A0km/h (US) ab. YABA zeigt dir überall das echte Tempo; der Tacho am Bike zeigt weniger.</string>
-    <string name="speedplus_on">Speed++ einschalten</string>
-    <string name="speedplus_off">Zurück auf 28″</string>
-    <string name="speedplus_active">Aktiv. YABA rechnet das Tempo des Bikes mal 1,1875.</string>
     <string name="speedplus_odometer" formatted="false">Solange es aktiv ist, zählt der Kilometerstand im Bike etwa 16\u00A0% zu wenig.</string>
     <string name="speedplus_unknown">YABA liest die Laufradgröße beim Verbinden mit dem Bike.</string>
     <string name="speedplus_unread">YABA konnte die Laufradgröße nicht lesen.</string>

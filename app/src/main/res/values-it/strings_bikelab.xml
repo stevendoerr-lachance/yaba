@@ -28,7 +28,6 @@
     <string name="bikelab_clock_ahead">avanti di %1$d\u00A0secondi</string>
     <string name="bikelab_clock_behind">indietro di %1$d\u00A0secondi</string>
     <string name="bikelab_clock_unknown">sconosciuto</string>
-    <string name="bikelab_parked_only">Solo da fermo e fuori dalla modalità di guida; altrimenti toglie l’assistenza.</string>
 
     <string name="bikelab_lamps_title">Canali delle luci</string>
     <string name="bikelab_lamp_on">Canale\u00A0%1$d acceso</string>
@@ -42,16 +41,13 @@
     <string name="bikelab_actions_title">Da fermo</string>
     <string name="bikelab_sleep">Metti a riposo</string>
     <string name="bikelab_alarm_stop">Ferma l’allarme</string>
-    <string name="bikelab_alarm_stop_note">Ferma un allarme in corso senza il codice di backup. Il comando cancella anche il blocco software; la bici può poi risultare sbloccata.</string>
     <string name="bikelab_selftest">Avvia l’autotest</string>
     <string name="bikelab_selftest_hint">La bici suona il tono di diagnosi, scrive il suo stato nel registro e poi va in standby. Il registro viene salvato prima.</string>
     <string name="bikelab_selftest_archiving">Salvataggio del registro …</string>
     <string name="bikelab_selftest_dialog_title">Avvia l’autotest</string>
-    <string name="bikelab_selftest_dialog_text">La bici salva prima il suo registro, poi esegue la diagnosi e va in standby. Il rapporto spinge fuori le righe più vecchie; per questo si salva prima.</string>
     <string name="bikelab_selftest_dialog_confirm">Avvia</string>
     <string name="bikelab_cancel">Annulla</string>
 
-    <string name="bikelab_exp_title">Esperimenti</string>
     <string name="bikelab_siren_title">Sirena</string>
     <string name="bikelab_siren_stage">Livello\u00A0%1$d</string>
     <string name="bikelab_siren_stop">Allarme spento</string>

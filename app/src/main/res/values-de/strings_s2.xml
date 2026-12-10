@@ -2,37 +2,37 @@
 <resources>
     <!-- VanMoof S2/X2 error codes (ble/S2Protocol.kt S2Faults); not the S3 fault table. -->
     <string name="core_fault_s2_0_name">Kein Fehler</string>
-    <string name="core_fault_s2_0_hint">Das Rad meldet keinen Fehler.</string>
+    <string name="core_fault_s2_0_hint">Das Bike meldet keinen Fehler.</string>
     <string name="core_fault_s2_1_name">Motor blockiert</string>
-    <string name="core_fault_s2_1_hint">Der Motor konnte nicht drehen. Prüfen, dass nichts die Räder blockiert, dann Rad aus- und wieder einschalten.</string>
+    <string name="core_fault_s2_1_hint">Der Motor konnte nicht drehen. Prüf, dass nichts die Laufräder blockiert, und schalte das Bike dann aus und wieder ein.</string>
     <string name="core_fault_s2_2_name">Überspannung</string>
-    <string name="core_fault_s2_2_hint">Akkuspannung zu hoch. Ladegerät abziehen und Rad neu starten.</string>
+    <string name="core_fault_s2_2_hint">Die Akkuspannung ist zu hoch. Zieh das Ladegerät ab und starte das Bike neu.</string>
     <string name="core_fault_s2_3_name">Unterspannung</string>
-    <string name="core_fault_s2_3_hint">Akkuspannung zu niedrig. Akku laden.</string>
+    <string name="core_fault_s2_3_hint">Die Akkuspannung ist zu niedrig. Lad den Akku.</string>
     <string name="core_fault_s2_motor_fast_alt_name">Motor zu schnell (unbestätigt)</string>
-    <string name="core_fault_s2_motor_fast_alt_hint">Die Quellen sind sich bei diesem Code uneinig; eine liest ihn als „Motor zu schnell“. Notieren, wann er auftritt.</string>
+    <string name="core_fault_s2_motor_fast_alt_hint">Die Quellen sind sich bei diesem Code uneinig; eine liest ihn als „Motor zu schnell“. Notier dir, wann er auftritt.</string>
     <string name="core_fault_s2_motor_fast_name">Motor zu schnell</string>
-    <string name="core_fault_s2_motor_fast_hint">Der Motor hat schneller gedreht als erlaubt, etwa bergab. Verschwindet meist von selbst.</string>
+    <string name="core_fault_s2_motor_fast_hint">Der Motor hat schneller gedreht als erlaubt, etwa bergab. Der Code verschwindet meist von selbst.</string>
     <string name="core_fault_s2_6_name">Überstrom</string>
-    <string name="core_fault_s2_6_hint">Der Motor hat zu viel Strom gezogen. Rad neu starten; kommt es wieder, Motor prüfen lassen.</string>
+    <string name="core_fault_s2_6_hint">Der Motor hat zu viel Strom gezogen. Starte das Bike neu; kommt der Code wieder, lass den Motor prüfen.</string>
     <string name="core_fault_s2_7_name">Drehmomentsensor gestört</string>
-    <string name="core_fault_s2_7_hint">Der Pedalsensor liefert unplausible Werte. Rad ohne Last auf den Pedalen neu starten.</string>
+    <string name="core_fault_s2_7_hint">Der Pedalsensor liefert unplausible Werte. Starte das Bike neu, ohne die Pedale zu belasten.</string>
     <string name="core_fault_s2_8_name">Drehmomentsensor beim Start gestört</string>
-    <string name="core_fault_s2_8_hint">Der Pedalsensor lieferte beim Einschalten seltsame Werte. Rad ohne Last auf den Pedalen neu starten.</string>
+    <string name="core_fault_s2_8_hint">Der Pedalsensor lieferte beim Einschalten unplausible Werte. Starte das Bike neu, ohne die Pedale zu belasten.</string>
     <string name="core_fault_s2_9_name">Übertemperatur</string>
-    <string name="core_fault_s2_9_hint">Rad abkühlen lassen.</string>
+    <string name="core_fault_s2_9_hint">Lass das Bike abkühlen.</string>
     <string name="core_fault_s2_16_name">Hall-Sensoren passen nicht</string>
-    <string name="core_fault_s2_16_hint">Die Positionssensoren des Motors stimmen nicht überein. Motor-/Sensorkabel am Steuerrohr prüfen.</string>
+    <string name="core_fault_s2_16_hint">Die Positionssensoren des Motors stimmen nicht überein. Prüf das Motor- und Sensorkabel am Steuerrohr.</string>
     <string name="core_fault_s2_25_name">I²C-Busfehler</string>
-    <string name="core_fault_s2_25_hint">Interner Kommunikationsfehler im Modul. Rad neu starten.</string>
+    <string name="core_fault_s2_25_hint">Im Modul ist ein interner Kommunikationsfehler aufgetreten. Starte das Bike neu.</string>
     <string name="core_fault_s2_26_name">GSM-Modem antwortet nicht</string>
-    <string name="core_fault_s2_26_hint">Das Mobilfunkmodem reagiert nicht, die Ortung geht dann evtl. nicht. Rad neu starten.</string>
+    <string name="core_fault_s2_26_hint">Das Mobilfunkmodem reagiert nicht, die Ortung funktioniert deshalb vielleicht nicht. Starte das Bike neu.</string>
     <string name="core_fault_s2_27_name">Motorsteuerung antwortet nicht</string>
-    <string name="core_fault_s2_27_hint">Die Motorsteuerung reagiert nicht. Rad neu starten; bleibt es, Kabel zur Steuerung prüfen.</string>
+    <string name="core_fault_s2_27_hint">Die Motorsteuerung reagiert nicht. Starte das Bike neu; bleibt der Code, prüf das Kabel zur Steuerung.</string>
     <string name="core_fault_s2_28_name">GSM-Anmeldung fehlgeschlagen</string>
-    <string name="core_fault_s2_28_hint">Das Modem konnte sich nicht im Mobilfunknetz anmelden, die Ortung geht dann evtl. nicht.</string>
+    <string name="core_fault_s2_28_hint">Das Modem konnte sich nicht im Mobilfunknetz anmelden, die Ortung funktioniert deshalb vielleicht nicht.</string>
     <string name="core_fault_s2_29_name">Kein Strom vom Akku</string>
-    <string name="core_fault_s2_29_hint">Der Akku gibt keinen Strom ab. Akku laden und Akkustecker prüfen.</string>
+    <string name="core_fault_s2_29_hint">Der Akku gibt keinen Strom ab. Lad den Akku und prüf den Akkustecker.</string>
 
     <!-- S2 and Device Information characteristic names (error texts, GATT overview); a command this bike family lacks. -->
     <string name="core_char_s2_functions">Befehle (S2)</string>

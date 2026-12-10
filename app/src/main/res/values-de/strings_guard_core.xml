@@ -15,10 +15,10 @@
     <string name="guard_core_notif_searching">Verbindung unterbrochen. YABA sucht das Bike.</string>
     <string name="guard_core_notif_disarming_title">Wache wird beendet</string>
     <string name="guard_core_notif_alarm_title">Alarm am Bike</string>
-    <string name="guard_core_notif_alarm_title_at">Alarm am Bike um %1$s</string>
-    <string name="guard_core_notif_lost_title">Verbindung zum Bike verloren</string>
-    <string name="guard_core_notif_lost_watch">Verbindung zum Bike verloren. Die Bewegungswache am Bike läuft weiter.</string>
-    <string name="guard_core_notif_lost">Verbindung zum Bike verloren. YABA verbindet sich neu, sobald das Bike erreichbar ist.</string>
+    <string name="guard_core_notif_alarm_title_at">Alarm am Bike um %1$s\u00A0Uhr</string>
+    <string name="guard_core_notif_lost_title">Verbindung zum Bike unterbrochen</string>
+    <string name="guard_core_notif_lost_watch">Verbindung zum Bike unterbrochen. Sein Alarm ist wahrscheinlich weiter scharf.</string>
+    <string name="guard_core_notif_lost">Verbindung zum Bike unterbrochen. YABA verbindet sich neu, sobald das Bike erreichbar ist.</string>
     <string name="guard_core_notif_restart_title">Wache unterbrochen</string>
     <string name="guard_core_notif_restart_text">Android hat YABA im Hintergrund beendet. Tipp hier, damit die Wache weiterläuft.</string>
     <string name="guard_core_action_end">Wache beenden</string>
@@ -60,7 +60,7 @@
     <string name="guard_core_log_silence">Wache: Sirene aus</string>
     <string name="guard_core_log_disarmed">Wache beendet: Alarmzustand %1$s, Schloss %2$s</string>
     <string name="guard_core_log_disarmed_offline">Wache beendet, ohne Verbindung zum Bike</string>
-    <string name="guard_core_log_lost">Wache: Verbindung verloren</string>
+    <string name="guard_core_log_lost">Wache: Verbindung unterbrochen</string>
     <string name="guard_core_log_back">Wache: wieder verbunden, Alarmzustand %1$s, Schloss %2$s</string>
     <string name="guard_core_log_budget">Wache: Grenze für automatische Befehle erreicht, bis auf Weiteres nur Benachrichtigungen</string>
     <string name="guard_core_log_restored">Wache nach einem Neustart von YABA fortgesetzt</string>
@@ -72,13 +72,13 @@
     <string name="guard_core_error_not_s3">Die Wache gibt es nur für das S3 und das X3.</string>
     <string name="guard_core_siren_budget">Die Sirene bleibt aus, weil YABA in den letzten zehn Minuten schon viele Befehle an das Bike geschickt hat.</string>
     <string name="guard_core_notif_not_locked_title">Bike nicht gesperrt</string>
-    <string name="guard_core_notif_not_locked">YABA konnte das Bike nicht wieder sperren (Schloss meldet %1$s). Öffne YABA und tippe auf „Erneut versuchen“.</string>
-    <string name="guard_core_notif_not_locked_unknown">YABA hat keine Bestätigung, dass das Bike wieder gesperrt ist. Öffne YABA und tippe auf „Erneut versuchen“.</string>
+    <string name="guard_core_notif_not_locked">YABA konnte das Bike nicht wieder sperren (Schloss meldet %1$s). Öffne YABA und tipp auf „Erneut versuchen“.</string>
+    <string name="guard_core_notif_not_locked_unknown">YABA hat keine Bestätigung, dass das Bike wieder gesperrt ist. Öffne YABA und tipp auf „Erneut versuchen“.</string>
     <string name="guard_core_log_relocked">Wache: Schloss erneut geschrieben (5521\u00A0=\u00A01), Schloss meldet %1$s</string>
     <string name="guard_core_log_not_locked">Wache: Das Bike bleibt entsperrt (Schloss %1$s). YABA versucht es nicht weiter von selbst.</string>
     <string name="guard_core_log_held">Wache: Das Bike war beim Wiederverbinden entsperrt. YABA sperrt es erst nach „Erneut versuchen“ wieder.</string>
-    <string name="guard_core_log_watch_seen">Wache: Das Bike meldet jetzt Alarmzustand 2, seine Bewegungswache läuft.</string>
-    <string name="guard_core_log_watch_left">Wache: Das Bike meldet Alarmzustand %1$s, seine Bewegungswache läuft nicht mehr.</string>
+    <string name="guard_core_log_watch_seen">Wache: Das Bike meldet jetzt Alarmzustand 2, sein Alarm ist scharf.</string>
+    <string name="guard_core_log_watch_left">Wache: Das Bike meldet Alarmzustand %1$s, sein Alarm ist nicht mehr scharf.</string>
     <string name="guard_core_log_cancelled">Wache: %1$s abgebrochen, bevor etwas beim Bike ankam</string>
     <string name="guard_core_log_disarmed_unconfirmed">Wache beendet, ohne Antwort vom Bike</string>
     <string name="guard_core_step_arm">Einschalten</string>

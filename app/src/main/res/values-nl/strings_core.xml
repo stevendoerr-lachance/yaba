@@ -124,15 +124,12 @@
     <string name="core_sound_find_my">Zoektoon</string>
     <string name="core_sound_alarm_one">Alarmniveau\u00A01</string>
     <string name="core_sound_alarm_two">Alarmniveau\u00A02</string>
-    <string name="core_sound_noise">Lawaai</string>
     <string name="core_sound_startup">Opstarttoon</string>
     <string name="core_sound_shutdown">Uitschakeltoon</string>
     <string name="core_sound_charging">Laadtoon</string>
     <string name="core_sound_diagnostics">Diagnosetoon</string>
     <string name="core_sound_reset_countdown">Afteltijd voor herstart</string>
     <string name="core_sound_firmware_loading">Firmware laden</string>
-    <string name="core_sound_firmware_failed">Firmware mislukt</string>
-    <string name="core_sound_unpair">Ontkoppelen</string>
 
     <!-- Fault table: name and what to do -->
     <string name="core_fault_0_name">Accu: kortsluitbeveiliging</string>
@@ -425,7 +422,6 @@
     <string name="core_bell_no_audio">Het bestand heeft geen audiospoor.</string>
     <string name="core_bell_unsupported">Deze telefoon kan dit formaat niet decoderen.</string>
     <string name="core_bell_no_data">Het bestand bevat geen leesbare audiogegevens.</string>
-    <string name="core_bell_convert_failed">Omzetten mislukt.</string>
     <string name="core_bell_upload_aborted">De overdracht is afgebroken. Houd de telefoon alsjeblieft dicht bij de fiets en verzend opnieuw.</string>
 
     <!-- Ride logger -->
@@ -442,21 +438,6 @@
     <string name="core_ride_notif_searching">De fiets zoeken</string>
     <string name="core_ride_notif_stop">Stoppen</string>
 
-    <!-- Debug builds only: demo data and component gallery -->
-    <string name="core_demo_kicklock_contact">Kick Lock-contact: actief</string>
-    <string name="core_gallery_connected">Verbonden</string>
-    <string name="core_gallery_battery">Accu</string>
-    <string name="core_gallery_percent">%1$d%%</string>
-    <string name="core_gallery_distance">Kilometers</string>
-    <string name="core_gallery_level">Stand</string>
-    <string name="core_gallery_limit">Limiet</string>
-    <string name="core_gallery_speed_limit">Snelheidslimiet</string>
-    <string name="core_gallery_assist">Ondersteuning</string>
-    <string name="core_gallery_light">Licht</string>
-    <string name="core_gallery_soundboard">Soundboard</string>
-    <string name="core_gallery_send_bell">Beltoon verzenden</string>
-    <string name="core_gallery_search_again">Opnieuw zoeken</string>
-    <string name="core_notif_link_lost_riding">Verbinding met de fiets onderbroken. De fiets rijdt ongewijzigd door en YABA maakt opnieuw verbinding.</string>
     <string name="core_server_error_title">Fout van de server van VanMoof</string>
     <string name="core_server_error_text">De server van VanMoof heeft om %1$s\u00A0uur met fout\u00A0%2$d geantwoord. Je fiets wordt hierdoor niet beïnvloed: ontgrendelen, licht, bel en diagnose lopen rechtstreeks via Bluetooth. Alleen het inloggen en delen wachten op de server. Tik op “Opnieuw proberen” om het verzoek te herhalen.</string>
     <string name="core_server_timeout_title">Geen antwoord van de server van VanMoof</string>

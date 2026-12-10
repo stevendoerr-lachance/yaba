@@ -265,8 +265,8 @@ class ShiftCommandsTest {
         assertEquals(ShiftCheck.UNREADABLE, ShiftCheck.of(byteArrayOf(0), ByteArray(5)))
         assertEquals(ShiftCheck.ODD_MODE, ShiftCheck.of(byteArrayOf(2), ok))
         assertEquals(ShiftCheck.ODD_POINTS, ShiftCheck.of(byteArrayOf(0), ShiftPoints(10, 19, 61, 8, 17, 22).encode()))
-        assertEquals("5538 = 2 · 5537 = 10 19 24 8 17 22", ShiftCheck.detail(byteArrayOf(2), ok))
-        assertEquals("5538 = – · 5537 = –", ShiftCheck.detail(null, null))
+        assertEquals("5538 = 2, 5537 = 10 19 24 8 17 22", ShiftCheck.detail(byteArrayOf(2), ok))
+        assertEquals("5538 = –, 5537 = –", ShiftCheck.detail(null, null))
     }
 
     @Test

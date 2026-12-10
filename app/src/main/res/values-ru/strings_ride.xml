@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fahren (UX 1.2, section 5): the parking bar, the Wache's hidden riding settings, the tube. -->
+<resources>
+    <string name="ride_parking_title">На стоянке</string>
+    <string name="ride_parking_off">Выкл.</string>
+    <string name="ride_parking_alarm">Тревога</string>
+    <string name="ride_parking_guard">Охрана</string>
+    <string name="ride_parking_off_caption">Велосипед не реагирует, если его кто-то двигает.</string>
+    <string name="ride_parking_alarm_caption">Заблокированный велосипед сам поднимает тревогу при толчках, а твой телефон об этом не узнаёт.</string>
+    <string name="ride_parking_guard_teaser">С охраной твой телефон сообщает о каждом движении заблокированного велосипеда.</string>
+    <string name="ride_parking_alarm_running">На велосипеде звучит тревога</string>
+    <string name="ride_guard_hidden">Настройки езды вернутся, как только охрана будет снята.</string>
+    <string name="ride_tube_to_ride_cd">Перейти в «Езда»</string>
+</resources>

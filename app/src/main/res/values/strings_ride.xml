@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fahren (UX 1.2, section 5): the parking bar under the lever, the Wache's hidden riding settings, the tube. English is the default. -->
+<resources>
+    <string name="ride_parking_title">When parked</string>
+    <string name="ride_parking_off">Off</string>
+    <string name="ride_parking_alarm">Alarm</string>
+    <string name="ride_parking_guard">Guard</string>
+    <string name="ride_parking_off_caption">The bike does not react when someone moves it.</string>
+    <string name="ride_parking_alarm_caption">When locked, the bike raises its own alarm when it is shaken, and your phone does not learn about it.</string>
+    <string name="ride_parking_guard_teaser">With the guard, your phone reports every movement at the locked bike.</string>
+    <string name="ride_parking_alarm_running">Alarm sounding at the bike</string>
+    <string name="ride_guard_hidden">Riding settings come back as soon as the guard has ended.</string>
+    <string name="ride_tube_to_ride_cd">Switch to Ride</string>
+</resources>

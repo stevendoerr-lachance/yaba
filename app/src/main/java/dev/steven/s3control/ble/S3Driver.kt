@@ -656,7 +656,11 @@ class S3Driver internal constructor(
             host.update { it.copy(bell = BellTone.FOGHORN, upload = null) }
             onDone(true)
         } catch (e: Exception) {
-            host.update { it.copy(upload = null) }
+            // The reason has to be in the state before the caller hears of the failure: it reads it inside onDone.
+            // A cancelled command keeps what was there, so no raw "Job was cancelled" reaches the owner.
+            host.update {
+                it.copy(upload = null, lastCommandError = if (e is kotlinx.coroutines.CancellationException) it.lastCommandError else e.message)
+            }
             onDone(false)
             throw e
         } finally {
@@ -700,7 +704,11 @@ class S3Driver internal constructor(
             host.update { it.copy(upload = null) }
             onDone(true)
         } catch (e: Exception) {
-            host.update { it.copy(upload = null) }
+            // The reason has to be in the state before the caller hears of the failure: it reads it inside onDone.
+            // A cancelled command keeps what was there, so no raw "Job was cancelled" reaches the owner.
+            host.update {
+                it.copy(upload = null, lastCommandError = if (e is kotlinx.coroutines.CancellationException) it.lastCommandError else e.message)
+            }
             onDone(false)
             throw e
         } finally {

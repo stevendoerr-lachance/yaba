@@ -2,6 +2,7 @@ package dev.steven.s3control.audio
 
 import android.content.Context
 import java.io.File
+import java.io.InputStream
 import java.util.Locale
 import java.util.Properties
 import java.util.zip.ZipInputStream
@@ -17,7 +18,15 @@ data class BundledS6Sound(
     val wave24: IntArray,
     val emoji: String,
     val isBell: Boolean,
+    /** "S6" or "S3_ORIG" (the four original S3 sounds in the pack). */
+    val sourceTag: String = "S6",
 ) {
+    /** One of the four original S3 sounds in the pack ("S3 Original · Nebelhorn"), not an S6 sound. */
+    val s3Original: Boolean get() = sourceTag == "S3_ORIG"
+
+    /** CRC-32 of the VM_SOUND file: the pack names each entry by it, as the archive does. */
+    val crc: Long? get() = id.toLongOrNull(16)
+
     override fun equals(other: Any?): Boolean =
         other is BundledS6Sound && id == other.id && name == other.name
 
@@ -70,7 +79,12 @@ object BundledS6 {
 
         val slotMatches: List<BundledS6Sound> = when (targetSoundId) {
             null, ClipSlot.BELL_SOUND_ID -> emptyList()
-            ClipSlot.LOCK.soundId -> all.filter { it.soundId == ClipSlot.LOCK.soundId || it.shortName.equals("Lock", ignoreCase = true) }
+            // A lock tone is short: after "Lock" the short control sounds, never a bell.
+            ClipSlot.LOCK.soundId -> all.filter {
+                it.soundId == ClipSlot.LOCK.soundId || it.shortName.lowercase(Locale.ROOT) in LOCK_FILL
+            }.sortedBy { s ->
+                LOCK_FILL.indexOf(s.shortName.lowercase(Locale.ROOT)).let { if (it < 0) 99 else it }
+            }
             ClipSlot.UNLOCK.soundId -> all.filter {
                 it.shortName.equals("Positive", ignoreCase = true) ||
                     it.shortName.equals("Findmy Success", ignoreCase = true) ||
@@ -103,11 +117,15 @@ object BundledS6 {
             else -> all.filter { it.soundId == targetSoundId }
         }
 
-        val featured = (slotMatches + bells).distinctBy { it.id }
+        // Bells fill the suggestions only where a bell fits (the bell place, the charging tone); a lock tone of 3 s is odd.
+        val featured = (if (targetSoundId == ClipSlot.LOCK.soundId) slotMatches else slotMatches + bells).distinctBy { it.id }
         val featuredIds = featured.mapTo(HashSet()) { it.id }
         val remaining = all.filterNot { it.id in featuredIds }
         return featured to remaining
     }
+
+    /** The lock place's suggestions after "Lock", in this order. */
+    private val LOCK_FILL = listOf("lock", "code", "positive", "setting")
 
     data class S6SetPicks(
         val bell: BundledS6Sound,
@@ -160,28 +178,32 @@ object BundledS6 {
 
     fun loadClip(context: Context, item: BundledS6Sound): Clip {
         val bytes = readVmSoundBytes(context, item.id)
-        return ClipJobs.vmClip(context, bytes, item.name, sourceTag = "S6")
+        return ClipJobs.vmClip(context, bytes, item.name, sourceTag = item.sourceTag)
     }
 
-    private fun loadCatalogFromAssets(context: Context): List<BundledS6Sound> {
+    private fun loadCatalogFromAssets(context: Context): List<BundledS6Sound> =
+        context.assets.open(ASSET_NAME).use { raw -> parseCatalog(raw) }
+
+    /**
+     * The catalog from the pack ZIP: every `entries/<id>.properties`, read as UTF-8 ([loadPropertiesLenient]; the
+     * pack writes "S3 Original · Nebelhorn" in UTF-8, and reading it as Latin-1 showed "S3 Original Â· Nebelhorn").
+     * Audio entries are skipped unread. Testable without a Context.
+     */
+    internal fun parseCatalog(zip: InputStream): List<BundledS6Sound> {
         val propsById = LinkedHashMap<String, Properties>()
-        context.assets.open(ASSET_NAME).use { raw ->
-            ZipInputStream(raw.buffered()).use { zis ->
-                while (true) {
-                    val entry = zis.nextEntry ?: break
-                    val name = entry.name
-                    if (!entry.isDirectory && name.startsWith("entries/") && name.endsWith(".properties")) {
-                        val id = name.substringAfterLast('/').removeSuffix(".properties").lowercase(Locale.ROOT)
-                        val p = Properties()
-                        p.load(zis)
-                        propsById[id] = p
-                    }
-                    zis.closeEntry()
+        ZipInputStream(zip.buffered()).use { zis ->
+            while (true) {
+                val entry = zis.nextEntry ?: break
+                val name = entry.name
+                if (!entry.isDirectory && name.startsWith("entries/") && name.endsWith(".properties")) {
+                    val id = name.substringAfterLast('/').removeSuffix(".properties").lowercase(Locale.ROOT)
+                    readBoundedOrNull(zis, 64 * 1024)?.let { propsById[id] = loadPropertiesLenient(it) }
                 }
+                zis.closeEntry()
             }
         }
         return propsById.map { (id, p) ->
-            val fullName = p.getProperty("name")?.trim()?.ifEmpty { null } ?: "S6 · $id"
+            val fullName = repairMojibake(p.getProperty("name")?.trim()?.ifEmpty { null } ?: "S6 · $id")
             val isS3Orig = fullName.startsWith("S3 Original", ignoreCase = true) || p.getProperty("sourceTag") == "S3_ORIG"
             val short = if (isS3Orig) fullName else fullName.removePrefix("S6 · ").removePrefix("S6 - ").trim()
             val seconds = p.getProperty("seconds")?.toFloatOrNull() ?: 0f
@@ -201,6 +223,7 @@ object BundledS6 {
                 wave24 = wave,
                 emoji = emojiFor(short, soundId),
                 isBell = isBell,
+                sourceTag = if (isS3Orig) "S3_ORIG" else "S6",
             )
         }.sortedWith(
             compareByDescending<BundledS6Sound> { it.isBell }
@@ -237,7 +260,8 @@ object BundledS6 {
         return IntArray(cols) { idx -> parts.getOrElse(idx) { 0b0001000 } }
     }
 
-    private fun emojiFor(shortName: String, soundId: Int?): String {
+    /** The emoji of a pack sound by its short name ("Bell Cat", "Lock", "Nebelhorn"). */
+    internal fun emojiFor(shortName: String, soundId: Int?): String {
         val low = shortName.lowercase(Locale.ROOT)
         return when {
             "nebelhorn" in low || "ship" in low -> "🚢"

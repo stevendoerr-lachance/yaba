@@ -3,7 +3,6 @@ package dev.steven.s3control.ui.screens
 import android.content.res.Resources
 import androidx.annotation.PluralsRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -120,9 +119,9 @@ private sealed interface ShareAction {
     class End(override val email: String) : ShareAction
 }
 
-/** Bike sharing, embedded as a section in the Bike screen (not scrollable itself). */
+/** Bike sharing, embedded in the Bike tab's "Teilen" page (not scrollable itself). [withTitle]: false where the page names it. */
 @Composable
-fun ShareSection(vm: AppViewModel, modifier: Modifier = Modifier) {
+fun ShareSection(vm: AppViewModel, modifier: Modifier = Modifier, withTitle: Boolean = true) {
     val state by vm.bikeState.collectAsStateWithLifecycle()
     val vault by vm.vault.collectAsStateWithLifecycle()
     val shares by vm.shares.collectAsStateWithLifecycle()
@@ -131,8 +130,10 @@ fun ShareSection(vm: AppViewModel, modifier: Modifier = Modifier) {
     val bikeId = state.bike?.id
 
     Column(modifier.fillMaxWidth()) {
-        SectionTitle(stringResource(R.string.sound_share_title))
-        Spacer(Modifier.height(S3.s))
+        if (withTitle) {
+            SectionTitle(stringResource(R.string.sound_share_title))
+            Spacer(Modifier.height(S3.s))
+        }
         if (!loggedIn || bikeId == null) {
             ShareGate(loggedIn = loggedIn, hasBike = state.bike != null)
         } else {

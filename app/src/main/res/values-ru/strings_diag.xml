@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Diagnose (ui/screens/DiagnosisScreen.kt): the doors to its sub pages and the line without a fault. -->
+<resources>
+    <string name="diag_entry_logger">Запись поездок</string>
+    <string name="diag_entry_logger_running">идёт с %1$s</string>
+    <string name="diag_entry_logger_idle">не идёт</string>
+    <string name="diag_entry_events">События</string>
+    <plurals name="diag_entry_events_count">
+        <item quantity="one">%1$d инцидент</item>
+        <item quantity="few">%1$d инцидента</item>
+        <item quantity="many">%1$d инцидентов</item>
+        <item quantity="other">%1$d инцидента</item>
+    </plurals>
+    <string name="diag_entry_events_none">инцидентов нет</string>
+    <string name="diag_entry_lookup">Найти код</string>
+    <string name="diag_entry_bike_log">Журнал велосипеда</string>
+    <string name="diag_entry_bike_log_unread">ещё не прочитан</string>
+    <string name="diag_entry_bike_log_read">прочитан в %1$s</string>
+    <string name="diag_entry_raw">Сырые данные</string>
+    <string name="diag_no_fault">Велосипед не сообщает об ошибках.</string>
+</resources>

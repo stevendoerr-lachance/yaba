@@ -15,45 +15,25 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameMillis
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import dev.steven.s3control.R
 import dev.steven.s3control.audio.BellConverter
 import dev.steven.s3control.audio.BundledBell
 import dev.steven.s3control.audio.VmSound
@@ -64,17 +44,26 @@ import java.math.BigDecimal
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 // --- Preview on the phone -------------------------------------------------------------------------
 
 /**
- * Plays bundled bells on the phone, one at a time: starting one stops the one before. Takes
- * transient focus (music ducks and comes back) and stops when another app takes the audio.
+ * Plays sounds on the phone, one at a time: starting one stops the one before. Takes transient focus (music ducks and
+ * comes back) and stops when another app takes the audio.
+ *
+ * It owns everything that plays through it: a sequence ("Alle anhören") runs in [scope], the scope of the screen that
+ * remembers the preview, and [stop] ends the sound, the sequence and any preview that is still loading. So closing a
+ * sheet, changing the page or the tab, starting a transfer or leaving the app (each calls [stop]) leaves nothing that
+ * could start to play afterwards. Main thread only.
  */
 @Stable
-class BellPreview internal constructor(context: Context) {
+class BellPreview internal constructor(context: Context, internal val scope: CoroutineScope) {
     private val app = context.applicationContext
     private val audio: AudioManager = app.getSystemService(AudioManager::class.java)
     private val attributes = AudioAttributes.Builder()
@@ -100,26 +89,80 @@ class BellPreview internal constructor(context: Context) {
     var playingFileId by mutableStateOf<String?>(null)
         private set
 
-    /** The last preview started with media volume at zero, so there was nothing to hear. */
-    var muted by mutableStateOf(false)
+    /**
+     * The key of the row whose preview could not be played (a file id, a candidate key, "bell:<name>"), so the hint
+     * stands at that row. Cleared by the next preview and by [stop].
+     */
+    var failedId by mutableStateOf<String?>(null)
         private set
 
-    /** The last preview could not be played at all. */
-    var failed by mutableStateOf(false)
-        private set
+    /** The running "Alle anhören", if any. */
+    private var sequence: Job? = null
 
-    fun toggle(bell: BundledBell) {
-        if (playing == bell) stop() else play(bell)
+    /** Counts the user's preview requests: a preview that had to load first only plays if its token is still the last. */
+    private var request = 0
+
+    /** A token for a preview the user just asked for; every newer request and every [stop] outdates it. */
+    fun newRequest(): Int = ++request
+
+    /** False once a newer preview was asked for or [stop] was called after [token] was taken. */
+    fun isCurrent(token: Int): Boolean = token == request
+
+    /** The preview for the row [id] could not be loaded or played. */
+    fun markFailed(id: String) {
+        failedId = id
     }
 
-    fun toggleFile(id: String, file: File, isVmSound: Boolean) {
-        if (playingFileId == id) stop() else playFile(id, file, isVmSound)
-    }
-
-    fun playFile(id: String, file: File, isVmSound: Boolean) {
+    /** A user's tap on a single file: stops it when it plays, else ends whatever runs and plays it. */
+    fun toggleFile(id: String, file: File, isVmSound: Boolean, tubeName: String? = null, tubeWave: IntArray? = null) {
+        val wasPlaying = playingFileId == id
         stop()
+        if (!wasPlaying) playFile(id, file, isVmSound, tubeName, tubeWave)
+    }
+
+    /**
+     * Runs [block] as the one sequence of this preview ("Alle anhören"), in [scope]. A sequence before it is ended;
+     * [stop] cancels it. When it ends by itself the last sound is stopped.
+     */
+    fun playSequence(block: suspend () -> Unit) {
+        stop()
+        lateinit var job: Job
+        job = scope.launch(Dispatchers.Main, start = CoroutineStart.LAZY) {
+            try {
+                block()
+            } finally {
+                // Only the sequence that still owns the preview may silence it: one cancelled by stop() or replaced
+                // by a newer sequence must not cut what plays now.
+                if (sequence === job) {
+                    sequence = null
+                    halt()
+                }
+            }
+        }
+        sequence = job
+        job.start()
+    }
+
+    /** True while an "Alle anhören" started with [playSequence] runs. */
+    val sequenceRunning: Boolean get() = sequence?.isActive == true
+
+    /** The preview this player put on the Klangrohr, cleared again when it stops. */
+    private var announced: KlangRohrState.Preview? = null
+
+    /** Shows what plays on the Klangrohr (UX 1.2 section 6.2), when the caller named it. */
+    private fun announce(mp: MediaPlayer, name: String?, wave: IntArray?) {
+        if (name == null) return
+        val duration = runCatching { mp.duration }.getOrDefault(0).coerceAtLeast(200)
+        val preview = KlangRohrState.Preview(wave ?: IntArray(24) { 0b0011100 }, System.currentTimeMillis(), duration, name)
+        announced = preview
+        KlangPreview.single.value = preview
+    }
+
+    fun playFile(id: String, file: File, isVmSound: Boolean, tubeName: String? = null, tubeWave: IntArray? = null) {
+        halt()
+        failedId = null
         if (!file.isFile) {
-            failed = true
+            failedId = id
             return
         }
         val mp = MediaPlayer()
@@ -134,8 +177,8 @@ class BellPreview internal constructor(context: Context) {
             mp.prepare()
             true
         }.getOrDefault(false)
-        failed = !prepared
         if (!prepared) {
+            failedId = id
             runCatching { mp.release() }
             return
         }
@@ -143,60 +186,79 @@ class BellPreview internal constructor(context: Context) {
             mp.release()
             return
         }
-        mp.setOnCompletionListener { if (player === it) stop() }
+        // The end of one sound is not the end of a sequence: these only silence the player.
+        mp.setOnCompletionListener { if (player === it) halt() }
         mp.setOnErrorListener { p, _, _ ->
             if (player === p) {
-                failed = true
-                stop()
+                failedId = id
+                halt()
             }
             true
         }
-        muted = audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0
-        if (muted) {
-            runCatching {
-                audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
-            }
-        }
+        showVolumeIfMuted()
         player = mp
         playingFileId = id
         mp.start()
+        announce(mp, tubeName, tubeWave)
     }
 
-    fun play(bell: BundledBell) {
-        stop()
+    fun play(bell: BundledBell, tubeName: String? = null, tubeWave: IntArray? = null) {
+        halt()
         val mp = runCatching { MediaPlayer.create(app, bell.raw, attributes, audio.generateAudioSessionId()) }.getOrNull()
-        failed = mp == null
+        failedId = if (mp == null) bellKey(bell) else null
         if (mp == null) return
         // Refused during a phone call: stay quiet rather than talk over it.
         if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
             mp.release()
             return
         }
-        mp.setOnCompletionListener { if (player === it) stop() }
+        mp.setOnCompletionListener { if (player === it) halt() }
         mp.setOnErrorListener { p, _, _ ->
             if (player === p) {
-                failed = true
-                stop()
+                failedId = bellKey(bell)
+                halt()
             }
             true
         }
-        muted = audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0
-        // Muted: show the system's media slider where the finger is (the hint above may be scrolled
-        // out of view; TalkBack reads the slider too). Shows only, changes nothing.
-        if (muted) {
-            runCatching {
-                audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
-            }
-        }
+        showVolumeIfMuted()
         player = mp
         playing = bell
         mp.start()
+        announce(mp, tubeName, tubeWave)
     }
 
     /** Playback position in ms, 0 when nothing plays. Cheap enough to read once per frame. */
     fun positionMs(): Int = player?.let { runCatching { it.currentPosition }.getOrDefault(0) } ?: 0
 
+    /**
+     * Media volume at zero: show the system's media slider where the finger is, so the owner sees why nothing is heard
+     * (TalkBack reads the slider too). Shows only, changes nothing.
+     */
+    private fun showVolumeIfMuted() {
+        if (audio.getStreamVolume(AudioManager.STREAM_MUSIC) != 0) return
+        runCatching {
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
+        }
+    }
+
+    /**
+     * Stops everything this preview owns: the sound, a running sequence, and previews that are still loading (their
+     * token is outdated). Also takes a failure hint away. Called for every user action that ends a preview and when
+     * the sheet, page, tab or app is left.
+     */
     fun stop() {
+        val running = sequence
+        sequence = null
+        running?.cancel()
+        request++
+        failedId = null
+        halt()
+    }
+
+    /** Silences the player only; a sequence goes on and a loading preview may still start. */
+    private fun halt() {
+        announced?.let { mine -> if (KlangPreview.single.value === mine) KlangPreview.single.value = null }
+        announced = null
         val p = player ?: return
         player = null
         playing = null
@@ -209,11 +271,18 @@ class BellPreview internal constructor(context: Context) {
     }
 }
 
-/** A [BellPreview] that falls silent when the app goes to the background and is released with the screen. */
+/** The key a bundled bell has as a candidate row ("bell:<name>"), also the id of its failure hint. */
+internal fun bellKey(bell: BundledBell): String = "bell:${bell.name}"
+
+/**
+ * A [BellPreview] that falls silent when the app goes to the background and is released with the screen. Its sequences
+ * run in the scope of the composable that remembers it, so they end with it.
+ */
 @Composable
 fun rememberBellPreview(): BellPreview {
     val context = LocalContext.current
-    val preview = remember(context) { BellPreview(context) }
+    val scope = rememberCoroutineScope()
+    val preview = remember(context, scope) { BellPreview(context, scope) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { preview.stop() }
     DisposableEffect(preview) { onDispose { preview.stop() } }
     return preview
@@ -264,7 +333,7 @@ private suspend fun analyse(context: Context, bell: BundledBell): BundledBellFac
 fun bellSecondsNumber(seconds: Float, locale: Locale): String = String.format(locale, "%.1f", seconds)
 
 /** "1.9 seconds" for TalkBack, in the plural form each language uses for a decimal number. */
-private fun bellSecondsSpoken(seconds: Float, locale: Locale): String {
+internal fun bellSecondsSpoken(seconds: Float, locale: Locale): String {
     val value = BigDecimal(String.format(Locale.ROOT, "%.1f", seconds))
     val number = NumberFormat.getInstance(locale).apply {
         minimumFractionDigits = 1
@@ -274,126 +343,23 @@ private fun bellSecondsSpoken(seconds: Float, locale: Locale): String {
         .formatMeasures(Measure(value, MeasureUnit.SECOND))
 }
 
-// --- The row --------------------------------------------------------------------------------------
-
-private val WaveWidth = 96.dp
-private val WaveGap = 8.dp
-private val GlyphSize = 24.dp
-private val GlyphGap = 12.dp
-private val EmojiGap = 10.dp
-
-/**
- * One bundled bell as a plain row between hairlines: no frame, no fill. A small play glyph at the left edge, the
- * bell's emoji, the name, the waveform strip (fog; the columns already heard light in led while it plays) and the
- * caption that says where it sounds. Tapping the row plays it on the phone, a second tap stops it.
- * [onBike]: this bell is what the slot holds now (told in led, nothing to choose). [onChoose] null hides "Wählen",
- * which always keeps its place at the row's end: the name column takes what is left and wraps.
- */
-@Composable
-fun BundledBellRow(
-    name: String,
-    /** The bell's emoji ([SoundEmoji]). The owner asked for these on the bell list: keep them in a brand pass. */
-    emoji: String,
-    facts: BundledBellFacts?,
-    playing: Boolean,
-    positionMs: () -> Int,
-    onBike: Boolean,
-    chooseEnabled: Boolean,
-    onPreview: () -> Unit,
-    onChoose: (() -> Unit)?,
-    chooseDescription: String,
-    modifier: Modifier = Modifier,
-    locale: Locale = currentLocale(),
-) {
-    val c = S3.colors
-    val haptics = rememberHaptics()
-
-    // Read in the draw phase only: the waveform redraws every frame, nothing recomposes.
-    var progress by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(playing, facts) {
-        progress = 0f
-        val spanMs = (facts?.seconds ?: 0f) * 1000f
-        if (!playing || spanMs <= 0f) return@LaunchedEffect
-        while (true) {
-            withFrameMillis { }
-            progress = (positionMs() / spanMs).coerceIn(0f, 1f)
-        }
-    }
-
-    val shown = facts?.let { stringResource(R.string.bells_seconds, bellSecondsNumber(it.seconds, locale)) }
-    val description = facts?.let { stringResource(R.string.bells_row_cd, name, bellSecondsSpoken(it.seconds, locale)) } ?: name
-    val caption = stringResource(
-        when {
-            playing -> R.string.bells_state_playing
-            onBike -> R.string.bells_state_on_bike
-            else -> R.string.bells_caption_phone
-        },
-    )
-    val stateText = listOfNotNull(
-        stringResource(R.string.bells_state_playing).takeIf { playing },
-        stringResource(R.string.bells_state_on_bike).takeIf { onBike },
-    ).joinToString(", ").ifEmpty { null }
-    val actionLabel = stringResource(if (playing) R.string.bells_stop_action else R.string.bells_play_action)
-
-    Row(modifier.fillMaxWidth().heightIn(min = 72.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(
-            Modifier
-                .weight(1f)
-                .clickable(role = Role.Button, onClickLabel = actionLabel) { haptics.tick(); onPreview() }
-                .semantics {
-                    contentDescription = description
-                    if (stateText != null) stateDescription = stateText
-                }
-                .padding(top = 10.dp, bottom = 10.dp, end = S3.s),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PlayGlyph(playing, Modifier.width(GlyphSize))
-            Spacer(Modifier.width(GlyphGap))
-            SoundEmoji(emoji)
-            Spacer(Modifier.width(EmojiGap))
-            // The row reads name and spoken length as one; the parts stay silent.
-            Column(Modifier.weight(1f).clearAndSetSemantics { }) {
-                Text(
-                    name,
-                    style = S3.type.bodyStrong,
-                    color = if (onBike) c.led else c.paint,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    BellWave(facts?.wave, playing, { progress }, Modifier.weight(1f, fill = false).width(WaveWidth))
-                    Spacer(Modifier.width(WaveGap))
-                    Text(shown.orEmpty(), style = S3.type.label, color = c.fog, maxLines = 1, softWrap = false)
-                }
-                Text(
-                    caption,
-                    style = S3.type.caption,
-                    color = if (playing || onBike) c.led else c.fog,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        if (onChoose != null) {
-            UnderlinedAction(
-                stringResource(R.string.bells_choose),
-                onClick = onChoose,
-                enabled = chooseEnabled,
-                description = chooseDescription,
-            )
-        }
-    }
-}
+// --- Row parts ------------------------------------------------------------------------------------
 
 /**
  * Play or stop as a 5×5 patch of the matrix: a triangle while quiet, a square while it plays. Lit dots in fog,
- * in led while the bell sounds; the rest are ghost dots like the top tube's.
+ * in led while the bell sounds; the rest are ghost dots like the top tube's. [enabled]: null keeps the quiet fog
+ * triangle; true draws it in paint (a ▷ that does something now), false in ghost dots (it cannot play now), so the two
+ * states differ at a glance.
  */
 @Composable
-internal fun PlayGlyph(playing: Boolean, modifier: Modifier = Modifier) {
+internal fun PlayGlyph(playing: Boolean, modifier: Modifier = Modifier, enabled: Boolean? = null) {
     val c = S3.colors
-    val lit = if (playing) c.led else c.fog
+    val lit = when {
+        playing -> c.led
+        enabled == true -> c.paint
+        enabled == false -> c.rib
+        else -> c.fog
+    }
     val ghost = c.ledOff
     val columns = if (playing) StopColumns else PlayColumns
     Canvas(modifier.aspectRatio(1f).clearAndSetSemantics { }) {
@@ -454,6 +420,3 @@ internal fun BellWave(
         }
     }
 }
-
-@Composable
-private fun currentLocale(): Locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()

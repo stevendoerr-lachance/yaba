@@ -32,7 +32,6 @@
     <string name="shell_hero_search_again">Relancer la recherche</string>
     <string name="shell_hero_connect">Connecter</string>
     <string name="shell_hero_close_vanmoof">Ferme d’abord l’application VanMoof, s’il te plaît, car le vélo n’accepte qu’un téléphone à la fois.</string>
-    <string name="shell_hero_lock_offline">Le vélo peut être verrouillé et déverrouillé dès qu’il est connecté.</string>
     <string name="shell_hero_lock_parked">Le verrouillage se fait à l’arrêt.</string>
     <string name="shell_hero_pin_entry">Le vélo attend le code de secours.</string>
     <string name="shell_bike_caption_owner">%1$s, appartenant à %2$s</string>
@@ -96,17 +95,12 @@
 
     <!-- Ride controls -->
     <string name="shell_controls_almost">La connexion est en cours d’établissement. Ensuite, tu pourras tout régler ici.</string>
-    <string name="shell_controls_connect_first">Connecte le vélo pour le piloter.</string>
     <string name="shell_section_speed">Limite de vitesse</string>
     <string name="shell_section_assist">Assistance</string>
     <string name="shell_section_light">Éclairage</string>
-    <string name="shell_section_alarm">Alarme</string>
     <string name="shell_speedplus_note">Speed++ est activé. Le compteur du vélo affiche moins, YABA affiche la vitesse réelle.</string>
     <string name="shell_alarm_off">Désactivée</string>
-    <string name="shell_alarm_on">Activée</string>
-    <string name="shell_alarm_running">Alarme en cours\u00A0: %1$s</string>
     <string name="shell_touch_unlock_hint">Le déverrouillage par bouton est activé\u00A0: un appui sur la sonnette ou sur le bouton boost déverrouille le vélo tant que ton téléphone est connecté.</string>
-    <string name="shell_cancel">Annuler</string>
     <string name="shell_sending">Envoi</string>
 
     <!-- Assist ladder -->
@@ -123,9 +117,6 @@
     <string name="shell_slider_locking">Verrouillage…</string>
     <string name="shell_slider_slide_unlock">Glisser pour déverrouiller</string>
     <string name="shell_slider_slide_lock">Glisser pour verrouiller</string>
-    <string name="shell_ride_link_lost_title">Connexion au vélo interrompue</string>
-    <string name="shell_ride_link_lost_text">Le vélo continue de rouler sans changement. Ne regarde ton téléphone qu’à l’arrêt, s’il te plaît.</string>
-    <string name="shell_ride_link_lost_after_text">La connexion Bluetooth a été interrompue à %1$s. Moteur, éclairage et limite de vitesse restent tels qu’ils étaient réglés. YABA se reconnecte dès qu’elle reçoit le vélo.</string>
     <string name="shell_ride_shipping_title">Arrête-toi maintenant.</string>
     <string name="shell_ride_shipping_text">Moteur, éclairage et Bluetooth vont probablement s’éteindre dans environ 10\u00A0secondes.</string>
     <string name="shell_ride_shipping_after_title">Le vélo a signalé le mode expédition</string>
@@ -134,4 +125,12 @@
     <string name="shell_notfound_text">YABA ne reçoit aucune réponse de «\u00A0%1$s\u00A0» depuis plus de 12\u00A0secondes. Ferme l’application VanMoof, s’il te plaît, et réveille le vélo avec le bouton de la sonnette.</string>
     <string name="shell_unlock_done_text">Le vélo a été déverrouillé en %1$s\u00A0secondes, directement par Bluetooth. La batterie est à %2$d\u00A0%%.</string>
     <string name="shell_unlock_first_ride">Bonne route.</string>
+
+    <!-- Sheets, sub pages, rail (1.2) -->
+    <string name="shell_sheet_close">Fermer</string>
+    <string name="shell_sheet_close_cd">Fermer «\u00A0%1$s\u00A0»</string>
+    <string name="shell_subpage_back_cd">Retour à l’onglet «\u00A0%1$s\u00A0»</string>
+    <string name="shell_rail_badge_attention_cd">%1$s, demande ton attention</string>
+    <string name="shell_rail_badge_fault_cd">%1$s, un son est probablement muet</string>
+    <string name="shell_rail_badge_running_cd">%1$s, transfert en cours</string>
 </resources>

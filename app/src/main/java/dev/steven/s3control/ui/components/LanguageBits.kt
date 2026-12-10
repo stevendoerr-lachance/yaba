@@ -119,7 +119,7 @@ class AppLanguageState internal constructor(private val context: Context, initia
 }
 
 @Composable
-fun rememberAppLanguage(): AppLanguageState {
+private fun rememberAppLanguage(): AppLanguageState {
     val context = LocalContext.current.applicationContext
     return remember(context) { AppLanguageState(context, I18n.currentLanguage(context)) }
 }
@@ -130,7 +130,7 @@ fun rememberAppLanguage(): AppLanguageState {
  * hairline between them, a haptic tick on a change; TalkBack reads a radio group and each name with its language's voice.
  */
 @Composable
-fun LanguageList(selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun LanguageList(selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
     val haptics = rememberHaptics()
     val systemLabel = stringResource(R.string.language_system)
     Column(modifier.fillMaxWidth().selectableGroup()) {
@@ -187,7 +187,7 @@ private const val CHOICE_BEAT_MS = 180L
  * language; the current one closes it as it is.
  */
 @Composable
-fun LanguageSheet(onDismiss: () -> Unit) {
+private fun LanguageSheet(onDismiss: () -> Unit) {
     val language = rememberAppLanguage()
     val scope = rememberCoroutineScope()
     val dismiss by rememberUpdatedState(onDismiss)

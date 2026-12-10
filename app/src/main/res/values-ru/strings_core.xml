@@ -124,15 +124,12 @@
     <string name="core_sound_find_my">Звук поиска</string>
     <string name="core_sound_alarm_one">Тревога, уровень\u00A01</string>
     <string name="core_sound_alarm_two">Тревога, уровень\u00A02</string>
-    <string name="core_sound_noise">Шум</string>
     <string name="core_sound_startup">Звук включения</string>
     <string name="core_sound_shutdown">Звук выключения</string>
     <string name="core_sound_charging">Звук зарядки</string>
     <string name="core_sound_diagnostics">Звук диагностики</string>
     <string name="core_sound_reset_countdown">Обратный отсчёт до перезапуска</string>
     <string name="core_sound_firmware_loading">Загрузка прошивки</string>
-    <string name="core_sound_firmware_failed">Ошибка прошивки</string>
-    <string name="core_sound_unpair">Отмена сопряжения</string>
 
     <!-- Fault table: name and what to do -->
     <string name="core_fault_0_name">Батарея: защита от короткого замыкания</string>
@@ -435,7 +432,6 @@
     <string name="core_bell_no_audio">В файле нет звуковой дорожки.</string>
     <string name="core_bell_unsupported">Этот телефон не может декодировать этот формат.</string>
     <string name="core_bell_no_data">В файле нет читаемых аудиоданных.</string>
-    <string name="core_bell_convert_failed">Конвертация не удалась.</string>
     <string name="core_bell_upload_aborted">Передача прервана. Пожалуйста, держи телефон рядом с велосипедом и отправь снова.</string>
 
     <!-- Ride logger -->
@@ -454,21 +450,6 @@
     <string name="core_ride_notif_searching">Поиск велосипеда</string>
     <string name="core_ride_notif_stop">Остановить</string>
 
-    <!-- Debug builds only: demo data and component gallery -->
-    <string name="core_demo_kicklock_contact">Контакт Kick Lock: активен</string>
-    <string name="core_gallery_connected">Подключено</string>
-    <string name="core_gallery_battery">Батарея</string>
-    <string name="core_gallery_percent">%1$d\u00A0%%</string>
-    <string name="core_gallery_distance">Километры</string>
-    <string name="core_gallery_level">Уровень</string>
-    <string name="core_gallery_limit">Лимит</string>
-    <string name="core_gallery_speed_limit">Лимит скорости</string>
-    <string name="core_gallery_assist">Поддержка</string>
-    <string name="core_gallery_light">Свет</string>
-    <string name="core_gallery_soundboard">Звуковая панель</string>
-    <string name="core_gallery_send_bell">Отправить звук звонка</string>
-    <string name="core_gallery_search_again">Искать снова</string>
-    <string name="core_notif_link_lost_riding">Подключение к велосипеду прервано. Велосипед едет без изменений, а YABA подключается заново.</string>
     <string name="core_server_error_title">Ошибка сервера VanMoof</string>
     <string name="core_server_error_text">Сервер VanMoof в %1$s ответил ошибкой\u00A0%2$d. Твоего велосипеда это не касается: разблокировка, свет, звонок и диагностика работают напрямую по Bluetooth. Только вход в аккаунт и предоставление доступа ждут сервера. Нажми «Повторить», чтобы повторить запрос.</string>
     <string name="core_server_timeout_title">Нет ответа от сервера VanMoof</string>

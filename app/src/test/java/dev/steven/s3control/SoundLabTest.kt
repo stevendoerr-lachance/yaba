@@ -143,64 +143,44 @@ class SoundLabTest {
         sentAt = at,
     )
 
-    @Test fun bellSlotRecordRoundTrips() {
+    /** A record as YABA up to 1.1.5 wrote it to `bellslot/bikes/<mac>.properties`. */
+    private fun props(r: BellSlotRecord) = java.util.Properties().apply {
+        setProperty("name", r.name)
+        r.bundledId?.let { setProperty("bundled", it) }
+        setProperty("seconds", r.seconds.toString())
+        r.wave?.let { w -> setProperty("wave", w.joinToString(",")) }
+        setProperty("sentAt", r.sentAt.toString())
+        r.keptId?.let { setProperty("kept", it) }
+    }
+
+    @Test fun bellSlotRecordIsReadFromItsProperties() {
         val r = record()
-        assertEquals(r, BellSlotRecord.fromProperties(r.toProperties()))
-        val picked = BellSlotRecord("my bell", null, 4.2f, null, 1L)
-        assertEquals(picked, BellSlotRecord.fromProperties(picked.toProperties()))
+        assertEquals(r, BellSlotRecord.fromProperties(props(r)))
+        val picked = BellSlotRecord("my bell", null, 4.2f, null, 1L, keptId = "0a0b0c0d")
+        assertEquals(picked, BellSlotRecord.fromProperties(props(picked)))
     }
 
     @Test fun bellSlotRecordNeedsNameAndDate() {
         assertNull(BellSlotRecord.fromProperties(java.util.Properties()))
-        val noDate = record().toProperties().apply { remove("sentAt") }
+        val noDate = props(record()).apply { remove("sentAt") }
         assertNull(BellSlotRecord.fromProperties(noDate))
     }
 
-    @Test fun bellSlotStoreKeepsOneRecordPerBikeAndTheFile() {
+    @Test fun bellSlotStoreReadsARecordPerBikeAndDropsIt() {
         val dir = java.nio.file.Files.createTempDirectory("bellslot").toFile()
         try {
+            val bikes = java.io.File(dir, "bikes").apply { mkdirs() }
+            java.io.File(bikes, "f88a5e010203.properties").outputStream().use { props(record()).store(it, null) }
             val store = BellSlotStore(dir)
-            val file = ByteArray(64) { it.toByte() }
-            val saved = store.save("F8:8A:5E:01:02:03", record(), file)
-            assertNotNull(saved.keptId)
             // The MAC is a key, whatever its spelling.
-            assertEquals(saved, store.load("f8:8a:5e:01:02:03"))
+            assertEquals(record(), store.load("F8:8A:5E:01:02:03"))
+            assertEquals(record(), store.load("f8:8a:5e:01:02:03"))
             assertNull(store.load("00:00:00:00:00:01"))
-            assertEquals(listOf(saved.keptId), store.kept().map { it.id })
-            assertArrayEquals(file, store.kept().single().file.readBytes())
-
-            // A later upload replaces the record; a broken one after the erase leaves none.
-            val later = store.save("F8:8A:5E:01:02:03", record("Tram", at = 1_792_000_100_000L), ByteArray(64) { 7 })
-            assertEquals("Tram", store.load("F8:8A:5E:01:02:03")?.name)
-            assertEquals(later.keptId, store.kept().first().id)
+            // A broken transfer after the erase leaves none.
             store.clear("F8:8A:5E:01:02:03")
             assertNull(store.load("F8:8A:5E:01:02:03"))
-            assertEquals(2, store.kept().size)
         } finally {
             dir.deleteRecursively()
         }
-    }
-
-    @Test fun bellSlotStoreKeepsOnlyTheNewestFiles() {
-        val dir = java.nio.file.Files.createTempDirectory("bellslot").toFile()
-        try {
-            val store = BellSlotStore(dir)
-            repeat(BellSlotStore.MAX_KEPT + 3) { i ->
-                store.save("aa:bb:cc:dd:ee:ff", record("bell $i", at = 1_000L + i), ByteArray(32) { i.toByte() })
-            }
-            val kept = store.kept()
-            assertEquals(BellSlotStore.MAX_KEPT, kept.size)
-            assertEquals("bell ${BellSlotStore.MAX_KEPT + 2}", kept.first().name)
-        } finally {
-            dir.deleteRecursively()
-        }
-    }
-
-    @Test fun bellSampleRateComesFromTheWavHeader() {
-        val file = ByteArray(80)
-        // 22 050 Hz little-endian at byte 52 (VM_SOUND header 28 bytes + WAV offset 24).
-        file[52] = 0x22; file[53] = 0x56
-        assertEquals(22_050, BellSlotStore.sampleRate(file))
-        assertEquals(0, BellSlotStore.sampleRate(ByteArray(10)))
     }
 }

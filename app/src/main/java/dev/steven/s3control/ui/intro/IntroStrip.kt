@@ -45,6 +45,7 @@ import androidx.window.layout.WindowInfoTracker
 import androidx.window.layout.WindowLayoutInfo
 import dev.steven.s3control.R
 import dev.steven.s3control.ui.components.QuietButton
+import dev.steven.s3control.ui.findActivity
 import dev.steven.s3control.ui.paneSplit
 import dev.steven.s3control.ui.theme.S3
 import kotlinx.coroutines.delay

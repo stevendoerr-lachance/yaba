@@ -808,6 +808,14 @@ class OutburstCue(val moment: Moment, val outburst: Outburst, val token: Any = 0
     val key: String get() = "${moment.key}#$token"
 }
 
+/** Counts up each time [active] ends, so that the next time it starts it is a new occurrence with a new key. */
+@Composable
+internal fun rememberEpisode(active: Boolean): Int {
+    var episode by rememberSaveable { mutableStateOf(0) }
+    LaunchedEffect(active) { if (!active) episode++ }
+    return episode
+}
+
 /**
  * The state of one tube that may call out. A screen reads [frame], [sweepMillis], [sweepEasing] and [look] (or
  * simply uses [OutburstTube]), covers its explanatory paragraph with [coverUntilSentence], and gives the tube

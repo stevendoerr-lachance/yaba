@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Log viewer: one ride log (CSV) and the bike's own log (text), ui/screens/RideLogViewer.kt. English is the default. -->
 <resources>
-    <string name="logview_open">View</string>
     <string name="logview_close">Close</string>
     <string name="logview_share">Share</string>
     <string name="logview_loading">Reading the file …</string>
@@ -37,14 +36,10 @@
     <string name="logview_tube_fault_note">Last on the top tube %1$s.</string>
     <string name="logview_tube_top_note">The top speed of this ride.</string>
     <string name="logview_tube_none_note">The bike reported no speed in this recording.</string>
-    <string name="logview_fact_start">Start</string>
     <string name="logview_fact_duration">Duration</string>
     <string name="logview_fact_distance">Distance</string>
     <string name="logview_fact_top">Top speed</string>
     <string name="logview_fact_avg">Average rolling</string>
-    <string name="logview_fact_battery_start">Battery at start</string>
-    <string name="logview_fact_battery_end">Battery at end</string>
-    <string name="logview_fact_events">Events</string>
     <string name="logview_fact_marks">Marks</string>
     <string name="logview_distance_note">YABA works out distance and average from the speed it read every 2 seconds; the average counts only the time the bike was rolling.</string>
 
@@ -81,7 +76,6 @@
     <string name="logview_signal_supply">Supply below 20 V</string>
     <string name="logview_short_locked">Kick Lock locked</string>
     <string name="logview_short_shipping">Shipping mode</string>
-    <string name="logview_signal_not_seen">not seen</string>
     <plurals name="logview_signal_seen">
         <item quantity="one">once, %2$s</item>
         <item quantity="other">%1$s times, first %2$s</item>
@@ -96,7 +90,6 @@
     <!-- Events -->
     <string name="logview_events_title">Events</string>
     <string name="logview_events_all">All</string>
-    <string name="logview_events_incidents">Incidents</string>
     <plurals name="logview_events_incidents_count">
         <item quantity="one">%1$s incident</item>
         <item quantity="other">%1$s incidents</item>
@@ -139,11 +132,8 @@
     <string name="logview_never_connected_note">Speed, battery and signals are therefore unknown.</string>
     <string name="logview_legend_link_down">No connection</string>
     <string name="logview_zoom_in">Zoom in</string>
-    <string name="logview_zoom_out">Zoom out</string>
-    <string name="logview_zoom_all">Whole recording</string>
     <string name="logview_zoom_window">Section: %1$s</string>
     <string name="logview_signal_fault_8">Fault 8: battery switches its output off</string>
-    <string name="logview_signal_unknown">unknown</string>
     <string name="logview_signal_parked_only">locked only while standing</string>
     <string name="logview_signals_none_riding">Apart from the Kick Lock while standing, YABA saw none of these signals.</string>
     <string name="logview_event_incident">Incident</string>

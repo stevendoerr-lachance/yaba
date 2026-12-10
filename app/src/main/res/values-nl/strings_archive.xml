@@ -1,28 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Geluidsarchief, flashdump- en S6-import, microfoonopname, geluidssets en geluidslogboek. -->
 <resources>
-    <string name="archive_title">Archief</string>
-    <string name="archive_hint">Elk geluid dat YABA verzendt, opneemt of importeert blijft op deze telefoon bewaard zonder automatisch opruimen, klaar om te beluisteren, als ZIP te delen of naar een plek te sturen.</string>
     <string name="archive_empty">Er staan nog geen geluiden in het archief op deze telefoon. Neem de geluiden van je fiets op of importeer een VM_SOUND-, WAV-, S6-audiopakket of flashdump.</string>
-    <plurals name="archive_summary_count">
-        <item quantity="one">%1$d\u00A0geluid · %2$s</item>
-        <item quantity="other">%1$d\u00A0geluiden · %2$s</item>
-    </plurals>
     <string name="archive_size_kb">%1$d\u00A0kB</string>
     <string name="archive_size_mb">%1$s\u00A0MB</string>
 
-    <string name="archive_kind_recorded">Microfoonopname</string>
-    <string name="archive_kind_dump">Origineel uit flashdump</string>
-    <string name="archive_kind_s6">VanMoof\u00A0S6</string>
-    <string name="archive_kind_cc0">Geluidsset</string>
     <string name="archive_kind_sent">Verzonden</string>
-    <string name="archive_kind_imported">Geïmporteerd</string>
-    <string name="archive_row_meta">%1$s · %2$s</string>
-    <string name="archive_send_action">Verzenden</string>
-    <string name="archive_delete_action">Verwijderen</string>
-    <string name="archive_send_sheet_title">Doel op de fiets voor “%1$s”</string>
-    <string name="archive_send_bell_slot">Beltoon (vervangt “%1$s”)</string>
-    <string name="archive_more">Meer geluiden tonen</string>
 
     <!-- Import & ZIP-back-up -->
     <string name="archive_import_button">Bestand of flashdump importeren</string>
@@ -46,16 +29,12 @@
     <string name="archive_saved_zip_ok">Archief opgeslagen als ZIP.</string>
 
     <!-- Microfoonopname -->
-    <string name="archive_run_title">Geluiden van de fiets opnemen</string>
-    <string name="archive_run_hint">Bij stilstand speelt YABA de dagelijkse signalen één voor één af en neemt ze op met de microfoon van je telefoon. Alarmen en Apple Find\u00A0My-tonen worden nooit automatisch afgespeeld.</string>
-    <string name="archive_run_include_loud">Ook de 6 luide bellen en claxons opnemen</string>
     <plurals name="archive_run_start">
         <item quantity="one">%1$d\u00A0geluid opnemen</item>
         <item quantity="other">%1$d\u00A0geluiden opnemen</item>
     </plurals>
     <string name="archive_run_stop">Opname stoppen</string>
     <string name="archive_run_progress">Neemt “%1$s” op (%2$d van %3$d)</string>
-    <string name="archive_run_single_progress">Neemt “%1$s” op…</string>
     <string name="archive_run_keep_quiet">Houd je telefoon dicht bij de bovenbuis. Bij stoppen eindigt de reeks; het geluid dat al speelt klinkt op de fiets nog uit.</string>
     <plurals name="archive_run_done">
         <item quantity="one">%1$d\u00A0opname bewaard.</item>
@@ -64,41 +43,11 @@
     <string name="archive_run_done_notes">%1$d\u00A0zonder hoorbaar signaal, %2$d\u00A0gedempt overgeslagen.</string>
     <string name="archive_run_disturbed">Opname gestopt omdat de fiets bewoog of een knop werd ingedrukt. Voltooide opnamen zijn bewaard.</string>
     <string name="archive_run_tube_cd">Geluidsopname %1$d van %2$d</string>
-    <string name="archive_mic_perm_allow">Microfoon toestaan</string>
-    <string name="archive_mic_perm_settings">Microfoon toestaan in app-instellingen</string>
     <string name="archive_mic_perm_hint">YABA heeft toegang tot de microfoon nodig om de luidspreker van je fiets op te nemen. Er wordt alleen geluisterd terwijl je een opname start.</string>
 
     <!-- Overschrijfbeveiliging, Find My bij stilstand & zelfherstel -->
-    <string name="archive_record_first_action">Eerst opnemen</string>
-    <string name="archive_bell_confirm_title">Huidige beltoon overschrijven</string>
-    <string name="archive_bell_confirm_text">YABA heeft nog geen opname van het geluid dat nu op “%1$s” staat. Je kunt het nu eerst met de microfoon opnemen voordat het nieuwe bestand wordt verzonden.</string>
     <string name="archive_findmy_standstill">De zoektoon zet de fiets vijf seconden in de Find\u00A0My-status en kan alleen bij stilstand worden afgespeeld.</string>
     <string name="archive_fmn_tiers_note">Op een S3 met Apple Find\u00A0My gebruikt de firmware de Find\u00A0My-tonen ook voor koppelen, in- en uitschakelen (2× aan-uitknop terwijl ontgrendeld) en ontkoppelen (5× aan-uitknop).</string>
-    <string name="archive_heal_bell_title">Eigen beltoon onvolledig</string>
-    <string name="archive_heal_bell_text">De laatste overdracht van “%1$s” werd afgebroken. YABA heeft je stuurbel tijdelijk op Ding-Dong gezet zodat hij hoorbaar blijft.</string>
-    <string name="archive_heal_bell_action">“%1$s” opnieuw verzenden</string>
-
-    <!-- Geluidssets -->
-    <string name="archive_sets_title">Geluidssets</string>
-    <string name="archive_sets_hint">Vijf op elkaar afgestemde tonen voor bel, sluiten, openen, starten en uitschakelen in één reeks. Elk bestand wordt eerst in het archief bewaard.</string>
-    <string name="archive_set_crystal_name">Kristal</string>
-    <string name="archive_set_crystal_desc">Heldere harmonische belklanken</string>
-    <string name="archive_set_analog_name">Analoog</string>
-    <string name="archive_set_analog_desc">Warme studio-impulsen</string>
-    <string name="archive_set_gracht_name">Gracht</string>
-    <string name="archive_set_gracht_desc">Klassieke messing fietsbel met boventonen</string>
-    <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
-    <string name="archive_set_s6_desc">Samengesteld uit je geïmporteerde S6-geluiden</string>
-    <string name="archive_set_s6_builtin_desc">Ping, sluiten, openen, starten en uitschakelen van de S6</string>
-    <string name="archive_s6_chooser_hint">Originele S6-tonen, klaargemaakt voor de S3. Tik op een regel om op deze telefoon te luisteren.</string>
-    <string name="archive_s6_show_all">Alle %1$d\u00A0S6-tonen tonen</string>
-    <string name="archive_s6_catalog_summary">%1$d\u00A0tonen ingebouwd</string>
-    <string name="archive_set_send">Set verzenden</string>
-    <string name="archive_set_sending">Verzendt %1$s: “%2$s” (%3$d/%4$d, %5$d%%)</string>
-    <string name="archive_set_done">Geluidsset “%1$s” (%2$d\u00A0geluiden) overgedragen.</string>
-    <string name="archive_set_failed">Geluidsset “%1$s” stopte na %2$d van %3$d\u00A0geluiden.</string>
-    <string name="archive_set_confirm_title">%1$d\u00A0geluiden op de fiets overschrijven</string>
-    <string name="archive_set_confirm_text">YABA heeft nog geen opname van: %1$s. Je kunt deze tonen eerst met de microfoon opnemen voordat “%2$s” wordt verzonden.</string>
 
     <!-- Geluids- en Find My-geschiedenis in logboek -->
     <string name="archive_log_title">Geluiden &amp; Find\u00A0My in logboek</string>
@@ -125,4 +74,81 @@
         <item quantity="one">%1$d\u00A0Find\u00A0My-signaal</item>
         <item quantity="other">%1$d\u00A0Find\u00A0My-signalen</item>
     </plurals>
+    <!-- klang 1.2 (generated block, UX 1.2 section 6): begin -->
+    <string name="sets_s6_name">VanMoof\u00A0S6</string>
+    <string name="sets_s6_tag">uit de VanMoof S6</string>
+    <string name="sets_s6_origin">Zes tonen uit de VanMoof S6, omgerekend voor de S3.</string>
+    <string name="sets_factory_name">Fabriekstonen</string>
+    <string name="sets_factory_tag">bewaard: %1$d van 6</string>
+    <string name="sets_factory_origin">De klank af fabriek, uit je kopieën en de S3-originelen.</string>
+    <string name="sets_factory_primary">Fabriekstonen terughalen</string>
+    <string name="sets_crystal_name">Kristal</string>
+    <string name="sets_analog_name">Analoog</string>
+    <string name="sets_brass_name">Messing</string>
+    <string name="sets_selfmade_tag">zelf gemaakt</string>
+    <string name="sets_crystal_origin">Heldere klokkentonen, door YABA zelf gemaakt en vrij te gebruiken (CC0). De laadtoon blijft.</string>
+    <string name="sets_analog_origin">Warme, korte tonen als van een oude synthesizer, door YABA zelf gemaakt en vrij te gebruiken (CC0). De laadtoon blijft.</string>
+    <string name="sets_brass_origin">Heldere messing bellen met boventonen, door YABA zelf gemaakt en vrij te gebruiken (CC0). De laadtoon blijft.</string>
+    <string name="sets_send">Naar de fiets sturen</string>
+    <string name="s6cat_bells">Bellen</string>
+    <string name="s6cat_controls">Bediening</string>
+    <string name="s6cat_assist">Ondersteuning</string>
+    <string name="s6cat_system">Systeem</string>
+    <string name="s6cat_find_my">Find My</string>
+    <string name="s6cat_navigation">Navigatie</string>
+    <string name="s6cat_alarm">Alarm</string>
+    <string name="s6name_bell_ping">Ping</string>
+    <string name="s6name_bell_classic">Klassiek</string>
+    <string name="s6name_bell_dingdong">Dingdong</string>
+    <string name="s6name_bell_bramm">Bramm</string>
+    <string name="s6name_bell_laser">Laser</string>
+    <string name="s6name_bell_flash">Flits</string>
+    <string name="s6name_bell_cat">Kat</string>
+    <string name="s6name_bell_quack">Kwak</string>
+    <string name="s6name_positive">Bevestiging</string>
+    <string name="s6name_negative">Afwijzing</string>
+    <string name="s6name_setting">Instelling</string>
+    <string name="s6name_error">Fout</string>
+    <string name="s6name_code">Code</string>
+    <string name="s6name_lock">Vergrendelen</string>
+    <string name="s6name_unlock_fail">Ontgrendelen mislukt</string>
+    <string name="s6name_locate">Lokaliseren</string>
+    <string name="s6name_power0">Ondersteuning 0</string>
+    <string name="s6name_power1">Ondersteuning 1</string>
+    <string name="s6name_power2">Ondersteuning 2</string>
+    <string name="s6name_power3">Ondersteuning 3</string>
+    <string name="s6name_power4">Ondersteuning 4</string>
+    <string name="s6name_boost">Boost</string>
+    <string name="s6name_boot">Opstarten</string>
+    <string name="s6name_startup">Start</string>
+    <string name="s6name_welcome">Welkom</string>
+    <string name="s6name_shutdown">Uitschakelen</string>
+    <string name="s6name_sleep">Slapen</string>
+    <string name="s6name_charging">Laden</string>
+    <string name="s6name_reset">Resetten</string>
+    <string name="s6name_update">Update</string>
+    <string name="s6name_update_success">Update klaar</string>
+    <string name="s6name_update_fail">Update mislukt</string>
+    <string name="s6name_findmy_pair">Find My koppelen</string>
+    <string name="s6name_findmy_success">Find My klaar</string>
+    <string name="s6name_findmy_fail">Find My mislukt</string>
+    <string name="s6name_findmy_enabled">Find My aan</string>
+    <string name="s6name_findmy_disabled">Find My uit</string>
+    <string name="s6name_alarm">Alarm</string>
+    <string name="s6name_alarm_warning1">Alarmwaarschuwing 1</string>
+    <string name="s6name_alarm_warning2">Alarmwaarschuwing 2</string>
+    <string name="s6name_nav_start">Route begint</string>
+    <string name="s6name_nav_straight">Rechtdoor</string>
+    <string name="s6name_nav_left">Linksaf</string>
+    <string name="s6name_nav_right">Rechtsaf</string>
+    <string name="s6name_nav_wrong">Verkeerd afgeslagen</string>
+    <string name="s6name_nav_finish">Bestemming bereikt</string>
+    <string name="s6name_indicator">Richtingaanwijzer</string>
+    <string name="s6name_crash">Val</string>
+    <string name="s6name_crash_success">Val gemeld</string>
+    <string name="s6name_s3_nebelhorn">Misthoorn</string>
+    <string name="s6name_s3_ping">Ping</string>
+    <string name="s6name_s3_positive">Bevestiging</string>
+    <string name="s6name_s3_code">Code</string>
+    <string name="sets_brass_formerly">Heette vroeger “Gracht”.</string>
 </resources>

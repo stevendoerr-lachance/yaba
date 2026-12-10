@@ -81,8 +81,6 @@ data class CockpitPlan(
     val dropped: List<CockpitDrop>,
 ) {
     val matrixW: Float get() = pitch * CockpitFrames.COLUMNS
-    val matrixH: Float get() = pitch * MatrixFont.ROWS
-    val recentH: Float get() = if (recentRows > 0) recentHeadH + recentRows * recentRowH else 0f
 }
 
 object CockpitSizes {

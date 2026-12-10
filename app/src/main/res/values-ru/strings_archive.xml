@@ -1,30 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Архив звуков, импорт SPI-дампа и S6, запись микрофоном, звуковые наборы и журнал звуков. -->
 <resources>
-    <string name="archive_title">Архив</string>
-    <string name="archive_hint">Каждый звук, который YABA отправляет, записывает или импортирует, остаётся на этом телефоне без автоочистки — его можно прослушать, отправить в ZIP или загрузить в любой слот.</string>
     <string name="archive_empty">В архиве на этом телефоне пока нет звуков. Запиши звуки велосипеда или импортируй файл VM_SOUND, WAV, аудиопакет S6 либо дамп SPI-памяти.</string>
-    <plurals name="archive_summary_count">
-        <item quantity="one">%1$d\u00A0звук · %2$s</item>
-        <item quantity="few">%1$d\u00A0звука · %2$s</item>
-        <item quantity="many">%1$d\u00A0звуков · %2$s</item>
-        <item quantity="other">%1$d\u00A0звука · %2$s</item>
-    </plurals>
     <string name="archive_size_kb">%1$d\u00A0КБ</string>
     <string name="archive_size_mb">%1$s\u00A0МБ</string>
 
-    <string name="archive_kind_recorded">Запись с микрофона</string>
-    <string name="archive_kind_dump">Оригинал из дампа памяти</string>
-    <string name="archive_kind_s6">VanMoof\u00A0S6</string>
-    <string name="archive_kind_cc0">Звуковой набор</string>
     <string name="archive_kind_sent">Отправлено</string>
-    <string name="archive_kind_imported">Импортировано</string>
-    <string name="archive_row_meta">%1$s · %2$s</string>
-    <string name="archive_send_action">Отправить</string>
-    <string name="archive_delete_action">Удалить</string>
-    <string name="archive_send_sheet_title">Слот на велосипеде для «%1$s»</string>
-    <string name="archive_send_bell_slot">Звонок (заменяет «%1$s»)</string>
-    <string name="archive_more">Показать ещё звуки</string>
 
     <!-- Импорт и резервная копия ZIP -->
     <string name="archive_import_button">Импортировать файл или дамп памяти</string>
@@ -54,9 +35,6 @@
     <string name="archive_saved_zip_ok">Архив сохранён в ZIP.</string>
 
     <!-- Запись с микрофона -->
-    <string name="archive_run_title">Записать звуки с велосипеда</string>
-    <string name="archive_run_hint">Когда велосипед стоит на месте, YABA по очереди воспроизводит обычные сигналы и записывает каждый на микрофон телефона. Сирены и сигналы Apple Find\u00A0My автоматически не запускаются.</string>
-    <string name="archive_run_include_loud">Записать также 6 громких звонков и гудков</string>
     <plurals name="archive_run_start">
         <item quantity="one">Записать %1$d\u00A0звук</item>
         <item quantity="few">Записать %1$d\u00A0звука</item>
@@ -65,7 +43,6 @@
     </plurals>
     <string name="archive_run_stop">Остановить запись</string>
     <string name="archive_run_progress">Запись «%1$s» (%2$d из %3$d)</string>
-    <string name="archive_run_single_progress">Запись «%1$s»…</string>
     <string name="archive_run_keep_quiet">Держи телефон рядом с верхней трубой рамы. Остановка завершает серию; уже запущенный звук доиграет на велосипеде.</string>
     <plurals name="archive_run_done">
         <item quantity="one">Сохранена %1$d\u00A0запись.</item>
@@ -76,41 +53,11 @@
     <string name="archive_run_done_notes">%1$d\u00A0без слышимого сигнала, %2$d\u00A0отключённых пропущено.</string>
     <string name="archive_run_disturbed">Запись остановлена, так как велосипед сдвинулся или была нажата кнопка. Завершённые записи сохранены.</string>
     <string name="archive_run_tube_cd">Запись звука %1$d из %2$d</string>
-    <string name="archive_mic_perm_allow">Разрешить микрофон</string>
-    <string name="archive_mic_perm_settings">Разрешить микрофон в настройках</string>
     <string name="archive_mic_perm_hint">YABA нужен доступ к микрофону для записи динамика велосипеда. Запись идёт только тогда, когда ты сам её запускаешь.</string>
 
     <!-- Защита перед перезаписью, Find My на месте и самовосстановление -->
-    <string name="archive_record_first_action">Сначала записать</string>
-    <string name="archive_bell_confirm_title">Перезаписать текущий звонок</string>
-    <string name="archive_bell_confirm_text">У YABA ещё нет записи звука, который сейчас хранится в «%1$s». Ты можешь записать его на микрофон перед отправкой нового файла.</string>
     <string name="archive_findmy_standstill">Поисковый сигнал переводит велосипед в режим Find\u00A0My на пять секунд и доступен только на месте.</string>
     <string name="archive_fmn_tiers_note">На S3 с Apple Find\u00A0My прошивка также использует звуки Find\u00A0My для привязки, включения или отключения (2× кнопка питания на разблокированном велосипеде) и сброса привязки (5× кнопка питания).</string>
-    <string name="archive_heal_bell_title">Передача своего звонка не завершена</string>
-    <string name="archive_heal_bell_text">Прошлая передача «%1$s» прервалась. YABA временно переключила звонок на руле на Дин-Дон, чтобы он не оставался беззвучным.</string>
-    <string name="archive_heal_bell_action">Отправить «%1$s» повторно</string>
-
-    <!-- Звуковые наборы -->
-    <string name="archive_sets_title">Звуковые наборы</string>
-    <string name="archive_sets_hint">Пять согласованных звуков для звонка, блокировки, разблокировки, включения и выключения за одну передачу. Все файлы сначала сохраняются в архив.</string>
-    <string name="archive_set_crystal_name">Кристалл</string>
-    <string name="archive_set_crystal_desc">Чистые гармонические перезвоны</string>
-    <string name="archive_set_analog_name">Аналог</string>
-    <string name="archive_set_analog_desc">Тёплые студийные импульсы</string>
-    <string name="archive_set_gracht_name">Канал</string>
-    <string name="archive_set_gracht_desc">Классический латунный звонок с обертонами</string>
-    <string name="archive_set_s6_name">VanMoof\u00A0S6</string>
-    <string name="archive_set_s6_desc">Собрано из импортированных звуков S6</string>
-    <string name="archive_set_s6_builtin_desc">Пинг, блокировка, разблокировка, запуск и выключение от S6</string>
-    <string name="archive_s6_chooser_hint">Оригинальные звуки S6, подготовленные для S3. Нажми на строку, чтобы прослушать на телефоне.</string>
-    <string name="archive_s6_show_all">Показать все звуки S6 (%1$d)</string>
-    <string name="archive_s6_catalog_summary">Встроено звуков: %1$d</string>
-    <string name="archive_set_send">Отправить набор</string>
-    <string name="archive_set_sending">Отправка %1$s: «%2$s» (%3$d/%4$d, %5$d\u00A0%%)</string>
-    <string name="archive_set_done">Звуковой набор «%1$s» (%2$d\u00A0звуков) передан.</string>
-    <string name="archive_set_failed">Набор «%1$s» остановился после %2$d из %3$d\u00A0звуков.</string>
-    <string name="archive_set_confirm_title">Перезаписать звуки на велосипеде (%1$d)</string>
-    <string name="archive_set_confirm_text">У YABA ещё нет записи для: %1$s. Их можно сначала записать через микрофон перед отправкой «%2$s».</string>
 
     <!-- Звуки и Apple Find My в журнале -->
     <string name="archive_log_title">Звуки и Find\u00A0My в журнале</string>
@@ -143,4 +90,81 @@
         <item quantity="many">%1$d\u00A0сигналов Find\u00A0My</item>
         <item quantity="other">%1$d\u00A0сигнала Find\u00A0My</item>
     </plurals>
+    <!-- klang 1.2 (generated block, UX 1.2 section 6): begin -->
+    <string name="sets_s6_name">VanMoof\u00A0S6</string>
+    <string name="sets_s6_tag">из VanMoof S6</string>
+    <string name="sets_s6_origin">Шесть звуков из VanMoof S6, пересчитаны для S3.</string>
+    <string name="sets_factory_name">Заводские звуки</string>
+    <string name="sets_factory_tag">сохранено: %1$d из 6</string>
+    <string name="sets_factory_origin">Звук с завода, из твоих копий и оригиналов S3.</string>
+    <string name="sets_factory_primary">Вернуть заводские звуки</string>
+    <string name="sets_crystal_name">Кристалл</string>
+    <string name="sets_analog_name">Аналог</string>
+    <string name="sets_brass_name">Латунь</string>
+    <string name="sets_selfmade_tag">собственный</string>
+    <string name="sets_crystal_origin">Чистые звуки колокольчика, созданы самой YABA и свободны для использования (CC0). Звук зарядки остаётся.</string>
+    <string name="sets_analog_origin">Тёплые короткие звуки, как у старого синтезатора, созданы самой YABA и свободны для использования (CC0). Звук зарядки остаётся.</string>
+    <string name="sets_brass_origin">Яркие латунные колокольчики с обертонами, созданы самой YABA и свободны для использования (CC0). Звук зарядки остаётся.</string>
+    <string name="sets_send">Отправить на велосипед</string>
+    <string name="s6cat_bells">Звонки</string>
+    <string name="s6cat_controls">Управление</string>
+    <string name="s6cat_assist">Поддержка</string>
+    <string name="s6cat_system">Система</string>
+    <string name="s6cat_find_my">Find My</string>
+    <string name="s6cat_navigation">Навигация</string>
+    <string name="s6cat_alarm">Сигнализация</string>
+    <string name="s6name_bell_ping">Пинг</string>
+    <string name="s6name_bell_classic">Классика</string>
+    <string name="s6name_bell_dingdong">Динь-дон</string>
+    <string name="s6name_bell_bramm">Брамм</string>
+    <string name="s6name_bell_laser">Лазер</string>
+    <string name="s6name_bell_flash">Вспышка</string>
+    <string name="s6name_bell_cat">Кошка</string>
+    <string name="s6name_bell_quack">Кря</string>
+    <string name="s6name_positive">Подтверждение</string>
+    <string name="s6name_negative">Отказ</string>
+    <string name="s6name_setting">Настройка</string>
+    <string name="s6name_error">Ошибка</string>
+    <string name="s6name_code">Код</string>
+    <string name="s6name_lock">Блокировка</string>
+    <string name="s6name_unlock_fail">Разблокировка не удалась</string>
+    <string name="s6name_locate">Поиск</string>
+    <string name="s6name_power0">Поддержка 0</string>
+    <string name="s6name_power1">Поддержка 1</string>
+    <string name="s6name_power2">Поддержка 2</string>
+    <string name="s6name_power3">Поддержка 3</string>
+    <string name="s6name_power4">Поддержка 4</string>
+    <string name="s6name_boost">Буст</string>
+    <string name="s6name_boot">Загрузка</string>
+    <string name="s6name_startup">Старт</string>
+    <string name="s6name_welcome">Приветствие</string>
+    <string name="s6name_shutdown">Выключение</string>
+    <string name="s6name_sleep">Сон</string>
+    <string name="s6name_charging">Зарядка</string>
+    <string name="s6name_reset">Сброс</string>
+    <string name="s6name_update">Обновление</string>
+    <string name="s6name_update_success">Обновление готово</string>
+    <string name="s6name_update_fail">Обновление не удалось</string>
+    <string name="s6name_findmy_pair">Сопряжение Find My</string>
+    <string name="s6name_findmy_success">Find My готов</string>
+    <string name="s6name_findmy_fail">Find My не удался</string>
+    <string name="s6name_findmy_enabled">Find My вкл.</string>
+    <string name="s6name_findmy_disabled">Find My выкл.</string>
+    <string name="s6name_alarm">Сигнализация</string>
+    <string name="s6name_alarm_warning1">Предупреждение 1</string>
+    <string name="s6name_alarm_warning2">Предупреждение 2</string>
+    <string name="s6name_nav_start">Начало маршрута</string>
+    <string name="s6name_nav_straight">Прямо</string>
+    <string name="s6name_nav_left">Налево</string>
+    <string name="s6name_nav_right">Направо</string>
+    <string name="s6name_nav_wrong">Неверный поворот</string>
+    <string name="s6name_nav_finish">Прибытие</string>
+    <string name="s6name_indicator">Поворотник</string>
+    <string name="s6name_crash">Падение</string>
+    <string name="s6name_crash_success">Падение передано</string>
+    <string name="s6name_s3_nebelhorn">Туманный горн</string>
+    <string name="s6name_s3_ping">Пинг</string>
+    <string name="s6name_s3_positive">Подтверждение</string>
+    <string name="s6name_s3_code">Код</string>
+    <string name="sets_brass_formerly">Раньше назывался «Канал».</string>
 </resources>

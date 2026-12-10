@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fahren (UX 1.2, section 5): the parking bar, the Wache's hidden riding settings, the tube. -->
+<resources>
+    <string name="ride_parking_title">Bij het parkeren</string>
+    <string name="ride_parking_off">Uit</string>
+    <string name="ride_parking_alarm">Alarm</string>
+    <string name="ride_parking_guard">Bewaking</string>
+    <string name="ride_parking_off_caption">De fiets reageert niet als iemand hem beweegt.</string>
+    <string name="ride_parking_alarm_caption">Vergrendeld slaat de fiets bij schokken zelf alarm, en je telefoon hoort daar niets van.</string>
+    <string name="ride_parking_guard_teaser">Met de bewaking meldt je telefoon elke beweging bij de vergrendelde fiets.</string>
+    <string name="ride_parking_alarm_running">Alarm klinkt bij de fiets</string>
+    <string name="ride_guard_hidden">Rij-instellingen verschijnen weer zodra de bewaking is beëindigd.</string>
+    <string name="ride_tube_to_ride_cd">Naar Rijden</string>
+</resources>

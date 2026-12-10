@@ -6,8 +6,6 @@
     <string name="bike_add_bike">Dodaj bicikl</string>
     <string name="bike_delete">Obriši</string>
     <string name="bike_keep">Zadrži</string>
-    <string name="bike_cancel">Odustani</string>
-    <string name="bike_share">Podijeli</string>
     <string name="bike_yes">Da</string>
     <string name="bike_no">Ne</string>
     <string name="bike_value_percent">%1$d\u00A0%%</string>
@@ -46,15 +44,12 @@
     <string name="bike_manage_bikes">Upravljaj biciklima</string>
     <string name="bike_no_bike_text">Dodaj svoj S3 pa ćeš ovdje vidjeti kilometražu, bateriju i firmver.</string>
     <string name="bike_fact_distance">Kilometraža</string>
-    <string name="bike_fact_battery">Baterija</string>
-    <string name="bike_fact_battery_charging">Baterija se puni</string>
     <string name="bike_fact_firmware">Firmver</string>
     <string name="bike_fact_frame">Broj okvira</string>
     <string name="bike_fact_mac">MAC</string>
     <string name="bike_fact_model">Model</string>
 
     <!-- Bike screen: connection -->
-    <string name="bike_connection_title">Veza</string>
     <string name="bike_connection_wake">Probudi</string>
     <string name="bike_connection_waking">Buđenje…</string>
     <string name="bike_connection_refresh">Osvježi vrijednosti</string>
@@ -91,8 +86,6 @@
     <string name="bike_code_field_hint">Znamenke od 1 do 9</string>
     <string name="bike_code_set">Postavi kod</string>
     <string name="bike_code_setting">Postavljanje koda…</string>
-    <string name="bike_code_set_done">Rezervni kod je postavljen. Isprobaj ga, molim te, odmah na biciklu.</string>
-    <string name="bike_code_clear">Obriši kod</string>
     <string name="bike_code_clearing">Brisanje…</string>
     <string name="bike_code_clear_done">Rezervni kod je izbrisan. Alarm je sada isključen.</string>
     <string name="bike_code_clear_title">Izbrisati rezervni kod?</string>
@@ -120,22 +113,15 @@
     <string name="bike_exp_setting">Postavljanje…</string>
 
     <!-- Bike screen: about -->
-    <string name="bike_about_title">O aplikaciji</string>
-    <!-- matrix: ASCII A-Z 0-9 only, max 7 chars -->
-    <string name="bike_about_matrix">YABA</string>
-    <string name="bike_about_name">YABA</string>
     <string name="bike_about_version">Yet Another Bike App, verzija\u00A0%1$s</string>
-    <string name="bike_about_slogan">Vozi dalje. Što god bilo.</string>
     <string name="bike_about_disclaimer">Za VanMoof S3, X3, S2 i X2. Neovisno o tvrtki VanMoof i nije službena aplikacija VanMoof.</string>
     <string name="bike_about_credits">YABA se temelji na otvorenom radu projekata mooovy (mjarkk), VanMoofKit (SvenTiigi) i pymoof (quantsini) te na dekompilaciji firmvera S3 koju je izradio Knight1. Hvala na tome. Hvala i svima koji su osmislili i izgradili S3.</string>
 
     <!-- Diagnose screen -->
     <string name="bike_diag_title">Dijagnoza</string>
-    <string name="bike_diag_intro">YABA bilježi što bicikl javlja. Ako se bicikl isključi tijekom vožnje, zapisi ostaju ovdje.</string>
 
     <!-- Diagnose: live check -->
     <string name="bike_live_title">Provjera u mirovanju</string>
-    <string name="bike_live_connect_reason">Ove vrijednosti dolaze izravno s bicikla. Čim se povežeš, popis se puni.</string>
     <string name="bike_live_status">Radno stanje bicikla</string>
     <string name="bike_live_status_shipping_hint">Bicikl prelazi u transportni način. Da ga probudiš, priključi punjač ili kratko pritisni tipku ispod gornje cijevi.</string>
     <plurals name="bike_live_shipping_count">
@@ -151,7 +137,6 @@
     </plurals>
     <string name="bike_live_kicklock_switch">Prekidač Kick Locka</string>
     <string name="bike_live_kicklock_reports_locked">Javlja zaključano</string>
-    <string name="bike_live_kicklock_normal">Normalno</string>
     <string name="bike_live_kicklock_switch_hint">Ako brava tijekom vožnje javlja „zaključano“, uzrok je vjerojatno prekidač Kick Locka ili njegov kabel.</string>
     <plurals name="bike_live_kicklock_riding">
         <item quantity="one">%1$d× tijekom vožnje</item>
@@ -162,16 +147,12 @@
     <string name="bike_live_kicklock_coil_missing">Nije prepoznata (42)</string>
     <string name="bike_live_kicklock_coil_ok">Prepoznata</string>
     <string name="bike_live_kicklock_coil_hint">Greška\u00A042: povratni vod zavojnice je prekinut. Ako istodobno otkaže i prepoznavanje baterije, bicikl će vjerojatno prijeći u transportni način.</string>
-    <string name="bike_live_wheel">Kotač se okreće</string>
-    <string name="bike_live_lock">Brava</string>
-    <string name="bike_live_charger">Punjač</string>
     <string name="bike_live_buttons">Pritisnute tipke</string>
     <string name="bike_live_button_bell">Zvono</string>
     <string name="bike_live_button_boost">Boost</string>
     <string name="bike_live_button_power">Uključivanje/ponovno pokretanje</string>
     <string name="bike_live_buttons_none">Nijedna</string>
     <string name="bike_live_buttons_hint">Ako prikaz ostane bez pritiska prsta, tipka je zaglavljena (greška\u00A040 ili 41). Pritisak na tipku za uključivanje/ponovno pokretanje tijekom vožnje ponovno pokreće bicikl.</string>
-    <string name="bike_live_connected_for">Trajanje veze</string>
     <string name="bike_live_reconnects">Ponovna povezivanja</string>
     <string name="bike_live_reconnects_hint">Koliko je puta veza prekinuta i ponovno uspostavljena.</string>
 
@@ -183,7 +164,6 @@
         <item quantity="other">%1$d aktivnih</item>
     </plurals>
     <string name="bike_faults_offline">YABA čita aktivne greške izravno s bicikla. Čim je bicikl povezan, prikazuju se ovdje.</string>
-    <string name="bike_faults_none">Nema aktivnih grešaka.</string>
     <string name="bike_fault_spoken">Greška\u00A0%1$d: %2$s. %3$s</string>
     <string name="bike_lookup_title">Potraži kod</string>
     <string name="bike_lookup_hint">Unesi broj koji bicikl prikazuje na zaslonu, na primjer 42.</string>
@@ -204,10 +184,8 @@
     <string name="bike_logger_start_failed">Zapisnik vožnje nije se mogao pokrenuti: %1$s</string>
     <string name="bike_logger_battery_settings">Otvori optimizaciju baterije</string>
     <string name="bike_logger_coloros_path">Na ColorOS-u otvori „Postavke“, „Baterija“, „Potrošnja baterije po aplikaciji“ i „YABA“, pa dopusti aktivnost u pozadini.</string>
-    <string name="bike_logger_unrestricted">Optimizacija baterije isključena je za YABA-u, zato zapisnik vožnje nastavlja raditi u pozadini.</string>
     <string name="bike_logger_recordings">Snimke</string>
     <string name="bike_logger_empty">Još nije zabilježena nijedna vožnja. Pokreni zapisnik vožnje, molim te, prije sljedeće vožnje.</string>
-    <string name="bike_logger_share_title">Podijeli zapisnik vožnje</string>
     <string name="bike_logger_delete_title">Obrisati snimku?</string>
     <string name="bike_logger_delete_text">Vožnja od %1$s bit će izbrisana.</string>
     <string name="bike_logger_running_since">Radi od %1$s</string>
@@ -221,7 +199,6 @@
     <!-- Diagnose: events -->
     <string name="bike_events_title">Događaji</string>
     <string name="bike_events_all">Svi</string>
-    <string name="bike_events_incidents">Incidenti</string>
     <plurals name="bike_events_incidents_count">
         <item quantity="one">%1$d incident</item>
         <item quantity="few">%1$d incidenta</item>
@@ -248,16 +225,6 @@
         <item quantity="other">redaka</item>
     </plurals>
     <string name="bike_log_read_at">Pročitano u %1$s.</string>
-    <plurals name="bike_log_tail">
-        <item quantity="one">Zadnji %1$d redak:</item>
-        <item quantity="few">Zadnja %1$d retka:</item>
-        <item quantity="other">Zadnjih %1$d redaka:</item>
-    </plurals>
-    <string name="bike_log_all">Cijeli dnevnik:</string>
-    <string name="bike_log_share">Podijeli dnevnik</string>
-    <string name="bike_log_share_failed">Datoteka se nije mogla zapisati. Možda je memorija puna.</string>
-    <string name="bike_log_share_subject">Dnevnik bicikla S3 %1$s</string>
-    <string name="bike_log_share_title">Podijeli dnevnik bicikla</string>
 
     <!-- Diagnose: raw data -->
     <string name="bike_raw_title">Sirovi podaci</string>
@@ -314,4 +281,38 @@
         <item quantity="few">%1$d karakteristike bez vrijednosti</item>
         <item quantity="other">%1$d karakteristika bez vrijednosti</item>
     </plurals>
+    <!-- the stage (ui/components/BikeStage3D.kt) -->
+    <string name="bike_stage_hint">Povuci ustranu za okretanje. Dvostruki dodir rastavlja bicikl.</string>
+    <string name="bike_stage_explode">Rastavljeni prikaz</string>
+    <string name="bike_stage_assemble">Sastavi</string>
+    <string name="bike_stage_cd">3D prikaz za „%1$s“: %2$s</string>
+    <string name="bike_stage_turn_left">Okreni ulijevo</string>
+    <string name="bike_stage_turn_right">Okreni udesno</string>
+    <string name="bike_stage_part_bell">Tipka zvona</string>
+    <string name="bike_stage_part_display">Zaslon</string>
+    <string name="bike_stage_part_battery">Baterija</string>
+    <string name="bike_stage_part_motor">Motor</string>
+    <string name="bike_stage_part_kick_lock">Kick Lock</string>
+    <string name="bike_stage_part_light_front">Prednje svjetlo</string>
+    <string name="bike_stage_part_light_rear">Stražnje svjetlo</string>
+    <string name="bike_stage_part_wheel">Kotač</string>
+    <string name="bike_stage_part_shifter">Mijenjanje</string>
+    <string name="bike_stage_callout_battery">Baterija %1$d\u00A0%%</string>
+    <string name="bike_stage_callout_locked">Kick Lock: zaključan</string>
+    <string name="bike_stage_callout_unlocked">Kick Lock: otključan</string>
+    <string name="bike_stage_callout_fault">Greška\u00A0%1$d</string>
+    <string name="bike_stage_callout_light">Svjetlo: %1$s</string>
+    <string name="bike_stage_callout_motor">Motor: razina\u00A0%1$d</string>
+    <string name="bike_stage_callout_shift">Mijenjanje: %1$s</string>
+    <string name="bike_stage_callout_wheel">Kotač: %1$s″</string>
+    <string name="bike_stage_callout_bell">Tipka zvona: %1$s</string>
+    <!-- the doors of the Bike tab (ui/screens/BikeScreen.kt) -->
+    <string name="bike_entry_cockpit">Kokpit</string>
+    <string name="bike_entry_code">Rezervni kod</string>
+    <string name="bike_entry_share">Podijeli</string>
+    <string name="bike_entry_experiments">Eksperimenti</string>
+    <string name="bike_entry_speedplus_on">Speed++ uključen</string>
+    <string name="bike_entry_speedplus_off">Speed++ isključen</string>
+    <string name="bike_entry_about">O aplikaciji YABA</string>
+    <string name="bike_entry_about_version">Verzija\u00A0%1$s</string>
 </resources>

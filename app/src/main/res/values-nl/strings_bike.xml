@@ -6,8 +6,6 @@
     <string name="bike_add_bike">Fiets toevoegen</string>
     <string name="bike_delete">Verwijderen</string>
     <string name="bike_keep">Bewaren</string>
-    <string name="bike_cancel">Annuleren</string>
-    <string name="bike_share">Delen</string>
     <string name="bike_yes">Ja</string>
     <string name="bike_no">Nee</string>
     <string name="bike_value_percent">%1$d%%</string>
@@ -46,15 +44,12 @@
     <string name="bike_manage_bikes">Fietsen beheren</string>
     <string name="bike_no_bike_text">Voeg je S3 toe, dan zie je hier kilometerstand, accu en firmware.</string>
     <string name="bike_fact_distance">Kilometerstand</string>
-    <string name="bike_fact_battery">Accu</string>
-    <string name="bike_fact_battery_charging">Accu laadt op</string>
     <string name="bike_fact_firmware">Firmware</string>
     <string name="bike_fact_frame">Framenummer</string>
     <string name="bike_fact_mac">MAC</string>
     <string name="bike_fact_model">Model</string>
 
     <!-- Bike screen: connection -->
-    <string name="bike_connection_title">Verbinding</string>
     <string name="bike_connection_wake">Wekken</string>
     <string name="bike_connection_waking">Wekken…</string>
     <string name="bike_connection_refresh">Waarden opnieuw laden</string>
@@ -91,8 +86,6 @@
     <string name="bike_code_field_hint">Cijfers 1 t/m 9</string>
     <string name="bike_code_set">Code instellen</string>
     <string name="bike_code_setting">Code instellen…</string>
-    <string name="bike_code_set_done">De back-upcode is ingesteld. Probeer hem alsjeblieft meteen uit op de fiets.</string>
-    <string name="bike_code_clear">Code verwijderen</string>
     <string name="bike_code_clearing">Verwijderen…</string>
     <string name="bike_code_clear_done">De back-upcode is verwijderd. Het alarm is nu uitgeschakeld.</string>
     <string name="bike_code_clear_title">Back-upcode verwijderen?</string>
@@ -120,22 +113,15 @@
     <string name="bike_exp_setting">Instellen…</string>
 
     <!-- Bike screen: about -->
-    <string name="bike_about_title">Over</string>
-    <!-- matrix: ASCII A-Z 0-9 only, max 7 chars -->
-    <string name="bike_about_matrix">YABA</string>
-    <string name="bike_about_name">YABA</string>
     <string name="bike_about_version">Yet Another Bike App, versie\u00A0%1$s</string>
-    <string name="bike_about_slogan">Rijdt door. Wat er ook gebeurt.</string>
     <string name="bike_about_disclaimer">Voor VanMoof S3, X3, S2 en X2. Niet gelieerd aan VanMoof en geen officiële VanMoof-app.</string>
     <string name="bike_about_credits">YABA bouwt voort op het open werk van mooovy (mjarkk), VanMoofKit (SvenTiigi), pymoof (quantsini) en op de decompilatie van de S3-firmware door Knight1. Hartelijk dank daarvoor. Dank ook aan iedereen die de S3 heeft ontworpen en gebouwd.</string>
 
     <!-- Diagnose screen -->
     <string name="bike_diag_title">Diagnose</string>
-    <string name="bike_diag_intro">YABA legt vast wat de fiets meldt. Schakelt de fiets onderweg uit, dan blijven de gegevens hier bewaard.</string>
 
     <!-- Diagnose: live check -->
     <string name="bike_live_title">Controle bij stilstand</string>
-    <string name="bike_live_connect_reason">Deze waarden komen rechtstreeks van de fiets. Zodra je verbinding maakt, vult de lijst zich.</string>
     <string name="bike_live_status">Bedrijfstoestand van de fiets</string>
     <string name="bike_live_status_shipping_hint">De fiets gaat over naar de transportmodus. Sluit om hem te wekken de oplader aan of druk kort op de knop onder de bovenbuis.</string>
     <plurals name="bike_live_shipping_count">
@@ -149,7 +135,6 @@
     </plurals>
     <string name="bike_live_kicklock_switch">Kick Lock-schakelaar</string>
     <string name="bike_live_kicklock_reports_locked">Meldt vergrendeld</string>
-    <string name="bike_live_kicklock_normal">Normaal</string>
     <string name="bike_live_kicklock_switch_hint">Meldt het slot tijdens het rijden “vergrendeld”, dan ligt de oorzaak waarschijnlijk bij de Kick Lock-schakelaar of de kabel ervan.</string>
     <plurals name="bike_live_kicklock_riding">
         <item quantity="one">%1$d× tijdens het rijden</item>
@@ -159,16 +144,12 @@
     <string name="bike_live_kicklock_coil_missing">Niet gedetecteerd (42)</string>
     <string name="bike_live_kicklock_coil_ok">Gedetecteerd</string>
     <string name="bike_live_kicklock_coil_hint">Storing\u00A042: de terugmeldlijn van de spoel is open. Valt tegelijk de accudetectie weg, dan gaat de fiets waarschijnlijk over naar de transportmodus.</string>
-    <string name="bike_live_wheel">Wiel draait</string>
-    <string name="bike_live_lock">Slot</string>
-    <string name="bike_live_charger">Oplader</string>
     <string name="bike_live_buttons">Knoppen ingedrukt</string>
     <string name="bike_live_button_bell">Bel</string>
     <string name="bike_live_button_boost">Boost</string>
     <string name="bike_live_button_power">Aan/herstart</string>
     <string name="bike_live_buttons_none">Geen</string>
     <string name="bike_live_buttons_hint">Blijft de weergave zonder vingerdruk bestaan, dan klemt de knop (storing\u00A040 of 41). Een druk op de aan/herstart-knop tijdens het rijden start de fiets opnieuw op.</string>
-    <string name="bike_live_connected_for">Verbindingsduur</string>
     <string name="bike_live_reconnects">Herverbindingen</string>
     <string name="bike_live_reconnects_hint">Hoe vaak de verbinding is onderbroken en hersteld.</string>
 
@@ -179,7 +160,6 @@
         <item quantity="other">%1$d actief</item>
     </plurals>
     <string name="bike_faults_offline">YABA leest actieve storingen rechtstreeks van de fiets. Zodra de fiets verbonden is, worden ze hier getoond.</string>
-    <string name="bike_faults_none">Geen actieve storingen.</string>
     <string name="bike_fault_spoken">Storing\u00A0%1$d: %2$s. %3$s</string>
     <string name="bike_lookup_title">Foutcode opzoeken</string>
     <string name="bike_lookup_hint">Voer het getal in dat de fiets op het display toont, bijvoorbeeld 42.</string>
@@ -200,10 +180,8 @@
     <string name="bike_logger_start_failed">De ritregistratie kon niet worden gestart: %1$s</string>
     <string name="bike_logger_battery_settings">Batterijoptimalisatie openen</string>
     <string name="bike_logger_coloros_path">Open op ColorOS “Instellingen”, “Batterij”, “Batterijgebruik van apps” en “YABA”, en sta activiteit op de achtergrond toe.</string>
-    <string name="bike_logger_unrestricted">Batterijoptimalisatie staat uit voor YABA, daarom blijft de ritregistratie op de achtergrond doorlopen.</string>
     <string name="bike_logger_recordings">Opnames</string>
     <string name="bike_logger_empty">Nog geen rit opgenomen. Start de ritregistratie alsjeblieft vóór je volgende rit.</string>
-    <string name="bike_logger_share_title">Ritregistratie delen</string>
     <string name="bike_logger_delete_title">Opname verwijderen?</string>
     <string name="bike_logger_delete_text">De rit van %1$s wordt verwijderd.</string>
     <string name="bike_logger_running_since">Loopt sinds %1$s</string>
@@ -217,7 +195,6 @@
     <!-- Diagnose: events -->
     <string name="bike_events_title">Gebeurtenissen</string>
     <string name="bike_events_all">Alle</string>
-    <string name="bike_events_incidents">Incidenten</string>
     <plurals name="bike_events_incidents_count">
         <item quantity="one">%1$d incident</item>
         <item quantity="other">%1$d incidenten</item>
@@ -242,15 +219,6 @@
         <item quantity="other">regels</item>
     </plurals>
     <string name="bike_log_read_at">Uitgelezen om %1$s\u00A0uur.</string>
-    <plurals name="bike_log_tail">
-        <item quantity="one">De laatste regel:</item>
-        <item quantity="other">De laatste %1$d regels:</item>
-    </plurals>
-    <string name="bike_log_all">Het volledige logboek:</string>
-    <string name="bike_log_share">Logboek delen</string>
-    <string name="bike_log_share_failed">Het bestand kon niet worden geschreven. Mogelijk is de opslag vol.</string>
-    <string name="bike_log_share_subject">S3-logboek %1$s</string>
-    <string name="bike_log_share_title">Logboek van de fiets delen</string>
 
     <!-- Diagnose: raw data -->
     <string name="bike_raw_title">Ruwe data</string>
@@ -304,4 +272,38 @@
         <item quantity="one">%1$d kenmerk zonder waarde</item>
         <item quantity="other">%1$d kenmerken zonder waarde</item>
     </plurals>
+    <!-- the stage (ui/components/BikeStage3D.kt) -->
+    <string name="bike_stage_hint">Sleep opzij om te draaien. Dubbeltikken haalt de fiets uit elkaar.</string>
+    <string name="bike_stage_explode">Explosietekening</string>
+    <string name="bike_stage_assemble">In elkaar zetten</string>
+    <string name="bike_stage_cd">3D-weergave van “%1$s”: %2$s</string>
+    <string name="bike_stage_turn_left">Naar links draaien</string>
+    <string name="bike_stage_turn_right">Naar rechts draaien</string>
+    <string name="bike_stage_part_bell">Belknop</string>
+    <string name="bike_stage_part_display">Display</string>
+    <string name="bike_stage_part_battery">Accu</string>
+    <string name="bike_stage_part_motor">Motor</string>
+    <string name="bike_stage_part_kick_lock">Kick Lock</string>
+    <string name="bike_stage_part_light_front">Voorlicht</string>
+    <string name="bike_stage_part_light_rear">Achterlicht</string>
+    <string name="bike_stage_part_wheel">Wiel</string>
+    <string name="bike_stage_part_shifter">Schakelen</string>
+    <string name="bike_stage_callout_battery">Accu %1$d\u00A0%%</string>
+    <string name="bike_stage_callout_locked">Kick Lock: vergrendeld</string>
+    <string name="bike_stage_callout_unlocked">Kick Lock: ontgrendeld</string>
+    <string name="bike_stage_callout_fault">Storing\u00A0%1$d</string>
+    <string name="bike_stage_callout_light">Licht: %1$s</string>
+    <string name="bike_stage_callout_motor">Motor: stand\u00A0%1$d</string>
+    <string name="bike_stage_callout_shift">Schakelen: %1$s</string>
+    <string name="bike_stage_callout_wheel">Wiel: %1$s″</string>
+    <string name="bike_stage_callout_bell">Belknop: %1$s</string>
+    <!-- the doors of the Bike tab (ui/screens/BikeScreen.kt) -->
+    <string name="bike_entry_cockpit">Cockpit</string>
+    <string name="bike_entry_code">Back-upcode</string>
+    <string name="bike_entry_share">Delen</string>
+    <string name="bike_entry_experiments">Experimenten</string>
+    <string name="bike_entry_speedplus_on">Speed++ aan</string>
+    <string name="bike_entry_speedplus_off">Speed++ uit</string>
+    <string name="bike_entry_about">Over YABA</string>
+    <string name="bike_entry_about_version">Versie\u00A0%1$s</string>
 </resources>

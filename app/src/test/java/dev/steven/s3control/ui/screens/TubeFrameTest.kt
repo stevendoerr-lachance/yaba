@@ -101,6 +101,24 @@ class TubeFrameTest {
         assertEquals(35, MatrixFrame.text("ALARME").width)
     }
 
+    /**
+     * The lost Wache (UX 1.2, 5.6): the Bluetooth glyph names the cause instead of the lock, two columns of air and the
+     * Wache's word, within the hero's 40 columns in every language (36 for WACHE), never a marquee.
+     */
+    @Test
+    fun theLostFrameFitsTheHeroInEveryLanguage() {
+        val ble = MatrixFrame.text(MatrixFont.BLE.toString()) + MatrixFrame.gap(2)
+        for ((locale, word) in guardArmed) {
+            val frame = guardLostFrame(word)
+            assertTrue("$locale lost $word is ${frame.width} columns", frame.width <= HeroTubeColumns)
+            assertArrayEquals("$locale $word", ble.columns, frame.columns.copyOfRange(0, ble.width))
+            assertArrayEquals("$locale $word", MatrixFrame.text(word).columns, frame.columns.copyOfRange(ble.width, frame.width))
+        }
+        assertEquals(5 + 2 + 29, guardLostFrame("WACHE").width)
+        // The armed and the lost frame differ in the glyph only.
+        assertEquals(guardArmedFrame("WACHE").width - 2, guardLostFrame("WACHE").width)
+    }
+
     @Test
     fun widths() {
         val expected = mapOf(

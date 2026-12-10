@@ -1,9 +1,7 @@
 package dev.steven.s3control.ui.cockpit
 
 import android.Manifest
-import android.app.Activity
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.media.AudioAttributes
 import android.os.Build
@@ -39,6 +37,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.steven.s3control.AppViewModel
 import dev.steven.s3control.ui.BlePermissions
+import dev.steven.s3control.ui.findActivity
 import kotlinx.coroutines.delay
 
 /*
@@ -46,12 +45,6 @@ import kotlinx.coroutines.delay
  * stays on, the orientation holds still while riding, the status bar icons match the field behind
  * them, the volume keys set marks, and alerts vibrate as alarms.
  */
-
-internal tailrec fun Context.cockpitActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.cockpitActivity()
-    else -> null
-}
 
 /** Keeps the display on while the cockpit is composed (save, set, restore). */
 @Composable
@@ -72,7 +65,7 @@ internal fun CockpitKeepScreenOn() {
  */
 @Composable
 internal fun CockpitOrientationLock(moving: Boolean) {
-    val activity = LocalContext.current.cockpitActivity() ?: return
+    val activity = LocalContext.current.findActivity() ?: return
     // After a fold the recreated activity may still carry our own lock; that is never the one to restore.
     val saved = remember(activity) {
         activity.requestedOrientation.let { if (it == ActivityInfo.SCREEN_ORIENTATION_LOCKED) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else it }
@@ -147,7 +140,7 @@ internal fun rememberCockpitSafeArea(): PaddingValues {
  */
 @Composable
 internal fun CockpitSystemBars(lightField: Boolean, appDark: Boolean) {
-    val activity = LocalContext.current.cockpitActivity() ?: return
+    val activity = LocalContext.current.findActivity() ?: return
     val view = LocalView.current
     val latestAppDark by rememberUpdatedState(appDark)
     LaunchedEffect(activity, view, lightField) {
@@ -171,7 +164,7 @@ internal fun CockpitSystemBars(lightField: Boolean, appDark: Boolean) {
  */
 @Composable
 internal fun CockpitVolumeKeys(onMark: () -> Unit) {
-    val activity = LocalContext.current.cockpitActivity() ?: return
+    val activity = LocalContext.current.findActivity() ?: return
     val mark by rememberUpdatedState(onMark)
     DisposableEffect(activity) {
         val window = activity.window
@@ -293,18 +286,6 @@ fun rememberRideLoggerStarter(vm: AppViewModel): RideLoggerStarter {
                 latestVm.startRideLoggerReporting()
                 then()
             }
-        }
-    }
-}
-
-/** Ticks [onTick] once a second while [active]; the caller decides what moves. */
-@Composable
-internal fun CockpitSecondTicker(active: Boolean, onTick: () -> Unit) {
-    val tick by rememberUpdatedState(onTick)
-    LaunchedEffect(active) {
-        while (active) {
-            delay(1_000 - System.currentTimeMillis() % 1_000)
-            tick()
         }
     }
 }

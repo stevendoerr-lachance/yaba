@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fahren (UX 1.2, section 5): the parking bar, the Wache's hidden riding settings, the tube. -->
+<resources>
+    <string name="ride_parking_title">Une fois garé</string>
+    <string name="ride_parking_off">Arrêt</string>
+    <string name="ride_parking_alarm">Alarme</string>
+    <string name="ride_parking_guard">Garde</string>
+    <string name="ride_parking_off_caption">Le vélo ne réagit pas si quelqu’un le déplace.</string>
+    <string name="ride_parking_alarm_caption">Verrouillé, le vélo déclenche lui-même l’alarme en cas de secousses, et ton téléphone n’en sait rien.</string>
+    <string name="ride_parking_guard_teaser">Avec la garde, ton téléphone signale chaque mouvement du vélo verrouillé.</string>
+    <string name="ride_parking_alarm_running">Alarme en cours sur le vélo</string>
+    <string name="ride_guard_hidden">Les réglages de conduite reviennent dès que la garde est terminée.</string>
+    <string name="ride_tube_to_ride_cd">Aller à Rouler</string>
+</resources>

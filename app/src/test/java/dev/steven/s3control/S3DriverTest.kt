@@ -626,6 +626,8 @@ class S3DriverTest {
 
         // Pushed OAD_STATUS 0x16 (bad checksum) fails the upload instead of reporting success.
         var badDone: Boolean? = null
+        // The reason must be in the state when onDone(false) fires: BikeLab.uploadClip reads it right there.
+        var errorAtDone: String? = null
         try {
             lateinit var cBad: S3Driver.Connection
             val badFake = object : GattPort by r.fake {
@@ -639,10 +641,11 @@ class S3DriverTest {
             val rBad = rig(fake = r.fake)
             val dBad = S3Driver(badFake, rBad.host, rBad.shiftJournal, rBad.speedStore, texts, S3Driver.Timing.ZERO)
             cBad = dBad.authenticate(s3Bike)
-            cBad.uploadClip(clipMeta, payload, onProgress = {}, onDone = { badDone = it })
+            cBad.uploadClip(clipMeta, payload, onProgress = {}, onDone = { badDone = it; errorAtDone = rBad.host.state.lastCommandError })
             fail("expected pushed OAD error 0x16 to fail uploadClip")
         } catch (e: GattException) {
             assertEquals(false, badDone)
+            assertEquals(msg(R.string.core_oad_bad_checksum), errorAtDone)
             assertEquals(msg(R.string.core_oad_bad_checksum), e.message)
         }
     }

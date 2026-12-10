@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Guard (the guard design section 7): the section on Ride, the hero while it is active, the locked links. -->
-    <string name="guard_section_title">Guard</string>
-    <string name="guard_intro">Guard locks your bike and turns on its motion watch. YABA stays connected and notifies you on this phone as soon as it detects movement.</string>
     <string name="guard_arm">Arm guard</string>
     <string name="guard_siren_now">Siren right away</string>
-    <string name="guard_siren_now_caption">At the first movement YABA detects, it turns on the bike’s siren. Without this setting YABA only notifies you; the bike then sounds its siren itself only after several shakes.</string>
 
     <!-- Why arming is not offered (GuardRules.armBlocker) -->
     <string name="guard_blocker_not_connected">Connect YABA to the bike first.</string>
@@ -15,34 +12,17 @@
 
     <!-- Phases -->
     <string name="guard_arming">Arming …</string>
-    <string name="guard_arming_text">YABA locks the bike and waits until it confirms its motion watch. This takes up to %1$d seconds.</string>
-    <string name="guard_active_since">Guard on since %1$s</string>
-    <string name="guard_watch_bike">The bike watches for movement itself, and YABA stays connected.</string>
-    <string name="guard_watch_unconfirmed">The bike did not confirm its motion watch (alarm state %1$d). So YABA only detects a turning wheel, pressed buttons, the lock and the battery.</string>
-    <string name="guard_watch_unconfirmed_unknown">The bike did not confirm its motion watch. So YABA only detects a turning wheel, pressed buttons, the lock and the battery.</string>
     <string name="guard_watch_retry">Try again</string>
     <string name="guard_end">End guard</string>
     <string name="guard_silence">Siren off</string>
-    <string name="guard_lever_hint">Sliding ends the guard and unlocks the bike.</string>
-    <string name="guard_lever_hint_offline">Without a connection, YABA waits up to %1$d seconds for the bike after you slide. If the connection comes back, the bike is unlocked; otherwise the guard ends in YABA only.</string>
-    <string name="guard_alarm_at">Alarm at %1$s</string>
-    <string name="guard_rearming">Restoring the guard …</string>
+    <string name="guard_lever_hint_offline">Without a connection, YABA waits up to %1$d\u00A0seconds for the bike, otherwise the guard ends in YABA only.</string>
     <string name="guard_disarming">Ending the guard …</string>
-    <string name="guard_disarming_wait">YABA waits up to %1$d seconds for the connection to the bike.</string>
-    <string name="guard_lost_watch">Connection to the bike interrupted. The bike’s motion watch keeps running, and YABA reconnects.</string>
-    <string name="guard_lost">Connection to the bike interrupted. YABA reconnects.</string>
 
-    <!-- Latest lines -->
-    <string name="guard_events_title">Latest</string>
-    <string name="guard_events_all">All events under Diagnostics</string>
     <string name="guard_share_journal">Share guard log</string>
 
     <!-- Hints -->
-    <string name="guard_notifications_off">Notifications are off for YABA. The siren works, but your phone will not tell you about movement.</string>
-    <string name="guard_notifications_allow">Allow notifications</string>
     <string name="guard_battery_hint">Exclude YABA from battery optimization so Android does not end the connection to the bike overnight.</string>
     <string name="guard_battery_open">Open battery settings</string>
-    <string name="guard_alarm_choice_locked">While the guard is on, the alarm stays on.</string>
     <string name="guard_link_locked">While the guard is on, YABA stays connected to the bike. End the guard first.</string>
 
     <!-- Issues (GuardState.issue) -->
@@ -72,4 +52,63 @@
     <string name="guard_issue_ended_partly">The guard has ended. YABA sent commands to the bike but got no answer. “Ride” shows the bike’s state after the next connection.</string>
     <string name="guard_issue_not_locked">The bike is not locked (lock reports %1$s). “Try again” locks it and restores the guard.</string>
     <string name="guard_issue_not_locked_unknown">YABA has no confirmation that the bike is locked. “Try again” locks it and restores the guard.</string>
+    <!-- UX 1.2 (GUARD): arm sheet, board, Wachposten, history, alarm bar, human lines. -->
+    <string name="guard_arm_sheet_title">Guard</string>
+    <string name="guard_arm_sheet_lead">YABA locks the bike and arms its alarm. If someone moves the bike, your phone reports it.</string>
+    <string name="guard_arm_sheet_end">To end it, you slide the lever in YABA. A backup code entered at the bike raises the alarm instead.</string>
+    <string name="guard_board_bike">Bike</string>
+    <string name="guard_board_phone">Phone</string>
+    <string name="guard_board_siren">Siren</string>
+    <string name="guard_board_siren_switch">Right away</string>
+    <string name="guard_board_row_cd">%1$s: %2$s</string>
+    <string name="guard_board_bike_preview">Gets locked and watches for movement itself.</string>
+    <string name="guard_board_bike_arming">Being locked. YABA waits up to %1$d\u00A0seconds for its confirmation.</string>
+    <string name="guard_board_bike_watching">Locked, its alarm is armed.</string>
+    <string name="guard_board_bike_unconfirmed">Did not confirm its alarm. YABA then watches the wheel, the buttons, the lock and the battery.</string>
+    <string name="guard_board_bike_alarm">Reports movement.</string>
+    <string name="guard_board_bike_rearming">Being locked and armed again.</string>
+    <string name="guard_board_bike_lost_watch">Probably keeps watching for movement itself and raises the alarm when shaken.</string>
+    <string name="guard_board_bike_lost">Had not confirmed its alarm. Without a connection, YABA detects no movement.</string>
+    <string name="guard_board_bike_disarming">Being unlocked, the guard ends.</string>
+    <string name="guard_board_phone_ok">Reports every movement, even with the screen locked.</string>
+    <string name="guard_board_phone_notifications_off">Reports nothing, because notifications are off for YABA.</string>
+    <string name="guard_board_phone_allow">Allow</string>
+    <string name="guard_board_phone_battery">Android may close YABA in the background.</string>
+    <string name="guard_board_phone_alarm">Notified you at %1$s.</string>
+    <string name="guard_board_phone_lost">Learns of a movement only once the connection is back.</string>
+    <string name="guard_board_siren_now">Starts at the first movement, at most four times in a row.</string>
+    <string name="guard_board_siren_later">Starts only when the bike is shaken several times.</string>
+    <string name="guard_board_siren_yaba">Sounding, round %1$d of %2$d.</string>
+    <string name="guard_board_siren_bike">The bike’s siren is sounding.</string>
+    <string name="guard_board_siren_snoozed">Stays off until %1$s. After that it starts again at the next movement.</string>
+    <string name="guard_board_siren_lost">Without a connection, it starts only when the bike is shaken several times.</string>
+    <string name="guard_status_arming">Arming the guard</string>
+    <string name="guard_status_active">Guard on since %1$s</string>
+    <string name="guard_status_alarm">Alarm at %1$s</string>
+    <string name="guard_status_lost">Connection interrupted since %1$s</string>
+    <string name="guard_status_disarming">Ending the guard</string>
+    <string name="guard_status_disarming_offline">YABA waits up to %1$d\u00A0seconds for the bike.</string>
+    <string name="guard_rearming_sending">Arming again …</string>
+    <string name="guard_silence_caption">Stops the siren for two minutes. The bike stays locked, and the guard keeps running.</string>
+    <string name="guard_lever_track">Slide to end</string>
+    <string name="guard_lever_hint_end">Ends the guard and unlocks the bike.</string>
+    <string name="guard_last_line">Latest: %1$s, %2$s.</string>
+    <string name="guard_last_line_sentence">Latest at %1$s: %2$s</string>
+    <string name="guard_history_link">History (%1$d)</string>
+    <string name="guard_history_title">Guard history</string>
+    <string name="guard_history_all">All readings under Diagnostics</string>
+    <string name="guard_history_empty">The guard has not reported anything yet.</string>
+    <string name="guard_alarm_bar">Alarm at the bike at %1$s</string>
+    <string name="guard_event_armed">Guard on, confirmed by the bike</string>
+    <string name="guard_event_armed_unconfirmed">Guard on, without the bike’s confirmation</string>
+    <string name="guard_event_arm_failed">Arming failed</string>
+    <string name="guard_event_siren">Siren on</string>
+    <string name="guard_event_silence">Siren off</string>
+    <string name="guard_event_rearmed">Armed again</string>
+    <string name="guard_event_relocked">Bike locked again</string>
+    <string name="guard_event_lost">Connection interrupted</string>
+    <string name="guard_event_back">Connected again</string>
+    <string name="guard_event_ended">Guard ended</string>
+    <!-- /UX 1.2 -->
+    <string name="guard_board_battery_fix">Change</string>
 </resources>

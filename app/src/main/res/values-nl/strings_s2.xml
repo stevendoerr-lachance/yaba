@@ -10,7 +10,7 @@
     <string name="core_fault_s2_3_name">Onderspanning</string>
     <string name="core_fault_s2_3_hint">Accuspanning te laag. Accu opladen.</string>
     <string name="core_fault_s2_motor_fast_alt_name">Motor te snel (onbevestigd)</string>
-    <string name="core_fault_s2_motor_fast_alt_hint">De bronnen zijn het over deze code oneens; één leest hem als ‘motor te snel’. Noteren wanneer hij verschijnt.</string>
+    <string name="core_fault_s2_motor_fast_alt_hint">De bronnen zijn het over deze code oneens; één leest hem als “motor te snel”. Noteren wanneer hij verschijnt.</string>
     <string name="core_fault_s2_motor_fast_name">Motor te snel</string>
     <string name="core_fault_s2_motor_fast_hint">De motor draaide sneller dan toegestaan, bijvoorbeeld bergaf. Verdwijnt meestal vanzelf.</string>
     <string name="core_fault_s2_6_name">Overstroom</string>

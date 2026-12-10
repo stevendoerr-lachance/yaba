@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.steven.s3control.R
 import dev.steven.s3control.ui.theme.S3
 
 /**
@@ -47,6 +49,7 @@ fun SpeedSign(
     enabled: Boolean = true,
 ) {
     val c = S3.colors
+    val unit = stringResource(R.string.bike_unit_metric)
     val haptics = rememberHaptics()
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -77,7 +80,7 @@ fun SpeedSign(
                 indication = null,
                 onClick = { haptics.confirm(); onClick() },
             )
-            .semantics(mergeDescendants = true) { contentDescription = "$kmh km/h, $region" },
+            .semantics(mergeDescendants = true) { contentDescription = "$kmh $unit, $region" },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(S3.s),
     ) {

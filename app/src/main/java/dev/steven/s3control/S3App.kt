@@ -2,8 +2,10 @@ package dev.steven.s3control
 
 import android.app.Application
 import dev.steven.s3control.audio.AndroidSoundMic
+import dev.steven.s3control.audio.AppSoundQueueOps
 import dev.steven.s3control.audio.FlashDump
 import dev.steven.s3control.audio.SoundArchive
+import dev.steven.s3control.audio.SoundQueue
 import dev.steven.s3control.ble.BellTone
 import dev.steven.s3control.ble.BikeController
 import dev.steven.s3control.ble.BikeFamily
@@ -108,6 +110,11 @@ class AppGraph(app: Application) {
         defaultMic = AndroidSoundMic(app),
         scope = scope,
     )
+    /**
+     * The one send engine of Klang (UX 1.2 section 6.13): every sound for the bike goes through it, process-wide, so
+     * a transfer outlives a closed sheet, a tab switch or a fold. [SoundQueue.demo] is the debug hook.
+     */
+    val soundQueue = SoundQueue(AppSoundQueueOps(app, bike, lab, guard, soundRunner, soundArchive), scope)
 
     init {
         scope.launch(Dispatchers.IO) {
@@ -116,6 +123,12 @@ class AppGraph(app: Application) {
                 f == BikeFamily.S3 || f == BikeFamily.UNKNOWN
             }
             soundArchive.adoptLegacyIfNeeded(app.filesDir, singleS3Mac = s3Bikes.singleOrNull()?.normalizedMac)
+            // Names stored broken by 1.1 ("S6 Â· Power2") are repaired once on disk, so a ZIP export carries clean ones.
+            runCatching { soundArchive.migrateNamesIfNeeded() }
+            // Klangbilder sent by 1.1.5 carry no set id: named after their family, they get it once (UX 1.2, Stand nach der Prüfung).
+            runCatching { soundArchive.migrateSetIdsIfNeeded() }
+            // A private build may carry the owner's own files (assets/own_sounds): they join the archive once.
+            runCatching { dev.steven.s3control.audio.OwnSounds.adoptIfNeeded(app, soundArchive) }
         }
         scope.launch { settings.state.collect { bike.touchUnlock = it.touchUnlock } }
         // Login, refresh, import and rename change credentials; the live link must use the new ones.

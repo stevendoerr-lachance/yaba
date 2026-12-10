@@ -54,6 +54,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.steven.s3control.AppViewModel
@@ -74,9 +75,12 @@ import dev.steven.s3control.ride.BikeLogArchive
 import dev.steven.s3control.ride.EventLog
 import dev.steven.s3control.ride.RideLogReader
 import dev.steven.s3control.ride.RideRecorder
+import dev.steven.s3control.ui.ConsumeShellLink
+import dev.steven.s3control.ui.Destination
 import dev.steven.s3control.ui.FamilyGate
-import dev.steven.s3control.ui.cockpit.CockpitEntry
-import dev.steven.s3control.ui.cockpit.rememberHeroCockpitOffer
+import dev.steven.s3control.ui.LinkPaths
+import dev.steven.s3control.ui.components.EntryRow
+import dev.steven.s3control.ui.components.SubPage
 import dev.steven.s3control.ui.cockpit.rememberRideLoggerStarter
 import dev.steven.s3control.ui.components.BigButton
 import dev.steven.s3control.ui.components.BikeFeedback
@@ -86,7 +90,6 @@ import dev.steven.s3control.ui.components.CheckRow
 import dev.steven.s3control.ui.components.ChoiceBar
 import dev.steven.s3control.ui.components.ConnectPrompt
 import dev.steven.s3control.ui.components.DASH
-import dev.steven.s3control.ui.components.GuardJump
 import dev.steven.s3control.ui.components.Hairline
 import dev.steven.s3control.ui.components.Health
 import dev.steven.s3control.ui.components.Hint
@@ -102,6 +105,8 @@ import dev.steven.s3control.ui.components.WorkingQuietButton
 import dev.steven.s3control.ui.components.appLocale
 import dev.steven.s3control.ui.components.bikeFieldColors
 import dev.steven.s3control.ui.components.formatClock
+import dev.steven.s3control.ui.components.openBatterySettings
+import dev.steven.s3control.ui.components.rememberBatteryUnrestricted
 import dev.steven.s3control.ui.components.rememberBikeFeedback
 import dev.steven.s3control.ui.components.rememberNow
 import dev.steven.s3control.ui.components.rememberReducedMotion
@@ -123,10 +128,15 @@ import kotlinx.coroutines.withContext
  * narrow, equality-comparable views instead of the whole state, so a poll that changes nothing they
  * show lets them skip recomposition.
  *
- * The order follows what the owner reaches for: an active fault first, then the cockpit for the ride, the
- * ride log with its recordings, the checks while parked, the code lookup, the events, the bike's own log and
- * the raw values last.
+ * The page (docs/UX_1.2.md 7.6): the active fault first, with its whole paragraph (it stands here and nowhere else), the
+ * checks while parked, then the doors to what is opened rarely: Fahrtprotokoll, Ereignisse, Code nachschlagen, Protokoll des
+ * Bikes, Rohdaten. Each door opens a sub page in place. "Cockpit öffnen" is on Fahren, its settings under Bike › Cockpit.
+ * Inner screen: the checks stand in the left pane (DiagnosisPaneBase), the fault and the doors in the right one; while
+ * the Wache is active the left pane is the Wachposten's alone and the checks stand in the right pane too.
  */
+
+/** The sub pages of Diagnose. */
+private enum class DiagPage { LOGGER, EVENTS, LOOKUP, BIKE_LOG, RAW }
 
 @Composable
 fun DiagnosisScreen(vm: AppViewModel, wide: Boolean, modifier: Modifier = Modifier) {
@@ -141,25 +151,92 @@ fun DiagnosisScreen(vm: AppViewModel, wide: Boolean, modifier: Modifier = Modifi
     val s2TestMode by vm.bike.s2Prefs.testMode.collectAsStateWithLifecycle()
     val preferred = remember(vault) { vm.preferredBike() }
     val gate = FamilyGate.beforeConnect(state, preferred, s2TestMode)
-    val s3Checks = FamilyGate.s3LiveChecks(gate)
-    val s2Block = !s3Checks && gate.family == BikeFamily.S2
     // The stored bike's family before the first connect too, so an S2's code lookup reads its own table (0 to 31).
     val faults = FaultView(ready, if (ready) state.faults else emptyList(), gate.family)
-    // On the inner screen the hero beside offers the cockpit while riding: this entry steps back then.
-    val heroOffer = rememberHeroCockpitOffer(vm)
-    // An active fault is the first thing to read, right under the link (at the top of the right pane).
-    val faultsFirst = faults.ready && faults.faults.isNotEmpty()
-    // While the Wache owns the bike, the cockpit (a ride) and the bike-log read (it pauses polling for minutes) are off.
+    // While the Wache owns the bike, the bike-log read (it pauses polling for minutes) is off.
     val guardState by vm.guardState.collectAsStateWithLifecycle()
     val guardOn = guardState.active
-    // "Alle Ereignisse unter Diagnose" (Wache) lands on the events, not at the top of the page.
+
+    var page by rememberSaveable { mutableStateOf<DiagPage?>(null) }
     val scroll = rememberScrollState()
-    var eventsTop by remember { mutableIntStateOf(-1) }
-    LaunchedEffect(GuardJump.toEvents, eventsTop) {
-        if (GuardJump.toEvents && eventsTop >= 0) {
-            scroll.animateScrollTo(eventsTop)
-            GuardJump.toEvents = false
+    var liveTop by remember { mutableIntStateOf(-1) }
+    var jumpToLive by remember { mutableStateOf(false) }
+    var jumpToTop by remember { mutableStateOf(false) }
+    // Inner screen: the checks stand in the left pane, but not while the Wache is active (then the Wachposten is all the
+    // left pane says, AppRoot's InnerPaneBase): then they stand here, as on the cover.
+    val checksInPane = wide && !(guardOn && FamilyGate.guard(gate))
+    ConsumeShellLink(Destination.DIAGNOSIS) { link ->
+        when (link.route) {
+            LinkPaths.DIAG_ROOT -> page = null
+            // the fault stands at the top of the page, wherever the page was last scrolled to
+            LinkPaths.DIAG_FAULT -> {
+                page = null
+                jumpToTop = true
+            }
+            LinkPaths.DIAG_LIVE -> {
+                page = null
+                jumpToLive = true
+            }
+            LinkPaths.DIAG_EVENTS -> page = DiagPage.EVENTS
+            LinkPaths.DIAG_LOGGER -> page = DiagPage.LOGGER
+            LinkPaths.DIAG_LOOKUP -> page = DiagPage.LOOKUP
+            LinkPaths.DIAG_BIKE_LOG -> page = DiagPage.BIKE_LOG
+            LinkPaths.DIAG_RAW -> page = DiagPage.RAW
         }
+    }
+    LaunchedEffect(jumpToLive, liveTop, page) {
+        if (jumpToLive && page == null && liveTop >= 0) {
+            scroll.animateScrollTo(liveTop)
+            jumpToLive = false
+        } else if (jumpToLive && checksInPane) {
+            jumpToLive = false
+        }
+    }
+    LaunchedEffect(jumpToTop, page) {
+        if (jumpToTop && page == null) {
+            scroll.animateScrollTo(0)
+            jumpToTop = false
+        }
+    }
+
+    val shown = page?.takeIf { it != DiagPage.BIKE_LOG || FamilyGate.bikeLog(gate) }
+    if (shown != null) {
+        SubPage(
+            title = stringResource(diagTitle(shown)),
+            backLabel = stringResource(R.string.bike_diag_title),
+            onBack = { page = null },
+            wide = wide,
+            modifier = modifier,
+        ) {
+            item(key = shown.name) {
+                Column(Modifier.fillMaxWidth()) {
+                    when (shown) {
+                        DiagPage.LOGGER -> RideLoggerSection(vm, ready, recorder, withTitle = false)
+                        DiagPage.EVENTS -> {
+                            // An active fault's paragraph stands once, under "Fehler": its event row keeps to the name.
+                            val faultHints = remember(faults) {
+                                val table = BikeState(family = faults.family)
+                                faults.faults.mapTo(HashSet()) { table.describeFault(it).hint }
+                            }
+                            EventSection(vm, events, faultHints, withTitle = false)
+                        }
+                        DiagPage.LOOKUP -> CodeLookup(activeFaults = faults.faults, family = faults.family, title = false)
+                        DiagPage.BIKE_LOG -> BikeLogSection(
+                            vm,
+                            LogView(ready, state.logProgress, reading = state.logProgress != null || Op.BIKE_LOG in state.busy),
+                            feedback,
+                            guardOn = guardOn,
+                            withTitle = false,
+                        )
+                        DiagPage.RAW -> RawDataSection(
+                            vm, ready, state.raw, feedback, s2 = gate.family == BikeFamily.S2, withTitle = false,
+                            reconnects = state.reconnects.takeIf { ready },
+                        )
+                    }
+                }
+            }
+        }
+        return
     }
 
     Column(
@@ -167,83 +244,125 @@ fun DiagnosisScreen(vm: AppViewModel, wide: Boolean, modifier: Modifier = Modifi
             .fillMaxSize()
             .verticalScroll(scroll)
             .padding(horizontal = gutter)
-            .padding(top = S3.l, bottom = S3.xl),
+            .padding(top = S3.l, bottom = S3.l),
     ) {
         // On the inner screen the tab row names the page and the left pane shows the link.
         if (!wide) {
             ScreenTitle(stringResource(R.string.bike_diag_title))
             Spacer(Modifier.height(S3.s))
-            Text(stringResource(R.string.bike_diag_intro), style = S3.type.body, color = S3.colors.fog)
-            Spacer(Modifier.height(S3.m))
             LinkLine(state)
-            Spacer(Modifier.height(S3.xl))
+            Spacer(Modifier.height(S3.m))
         }
 
-        if (faultsFirst) {
-            FaultSection(faults)
-            Spacer(Modifier.height(S3.xl))
-        }
+        // The fault first, its paragraph in full: it stands here and nowhere else.
+        FaultSection(faults)
 
-        // Riding is the cockpit's job (handlebar view, ui/cockpit), so it is the page's one big button. Without a
-        // bike it steps back: then connecting comes first. An S2 has the cockpit inside its own block.
-        if (s3Checks) {
-            if (guardOn) {
-                Hint(stringResource(R.string.guard_core_error_active))
-            } else {
-                CockpitEntry(vm, quiet = !ready || (wide && heroOffer))
-            }
-            Spacer(Modifier.height(S3.xl))
-        }
-
-        RideLoggerSection(vm, ready, recorder)
-
-        if (s3Checks) {
-            // The short list for tests while parked, the wiggle test at the kick-lock cable for one.
-            Spacer(Modifier.height(S3.xl))
-            BikeSectionTitle(stringResource(R.string.bike_live_title))
-            Spacer(Modifier.height(S3.s))
-            Hint(stringResource(R.string.cockpit_check_hint))
-            if (!ready) {
-                Spacer(Modifier.height(S3.m))
-                ConnectPrompt(vm, state)
-            }
-            Spacer(Modifier.height(S3.s))
-            LiveCheck(LiveView.from(state), events)
-        } else if (s2Block) {
-            // S2/X2: none of the S3 live signals exist; its own diagnosis (speed dropouts, error code) instead.
-            Spacer(Modifier.height(S3.xl))
-            S2DiagnosisEntry(vm)
-        }
-
-        Spacer(Modifier.height(S3.xl))
-        if (!faultsFirst) {
-            FaultSection(faults)
+        // Cover: the checks while parked follow; inner: they stand in the left pane (while the Wache is active: here).
+        if (!checksInPane) {
             Spacer(Modifier.height(S3.l))
+            Spacer(Modifier.onGloballyPositioned { liveTop = it.positionInParent().y.toInt() })
+            LiveChecksBlock(vm, state, events, gate, faultAbove = true)
         }
-        CodeLookup(activeFaults = faults.faults, family = faults.family, standalone = faultsFirst)
 
+        Spacer(Modifier.height(S3.m))
+        DiagnosisDoors(vm, events, recorder, gate) { page = it }
+    }
+}
+
+@androidx.annotation.StringRes
+private fun diagTitle(page: DiagPage): Int = when (page) {
+    DiagPage.LOGGER -> R.string.diag_entry_logger
+    DiagPage.EVENTS -> R.string.diag_entry_events
+    DiagPage.LOOKUP -> R.string.diag_entry_lookup
+    DiagPage.BIKE_LOG -> R.string.diag_entry_bike_log
+    DiagPage.RAW -> R.string.diag_entry_raw
+}
+
+/** The five doors, each with what is behind it in one short line. */
+@Composable
+private fun DiagnosisDoors(
+    vm: AppViewModel,
+    events: List<EventLog.Event>,
+    rec: RideRecorder.Status,
+    gate: BikeState,
+    open: (DiagPage) -> Unit,
+) {
+    val c = S3.colors
+    val started = rec.startedAtMillis
+    EntryRow(
+        stringResource(R.string.diag_entry_logger),
+        { open(DiagPage.LOGGER) },
+        summary = if (rec.active && started != null) {
+            stringResource(R.string.diag_entry_logger_running, CLOCK.format(Instant.ofEpochMilli(started)))
+        } else {
+            stringResource(R.string.diag_entry_logger_idle)
+        },
+        summaryColor = if (rec.active) c.signal else c.fog,
+    )
+    val incidents = remember(events) { events.count { it.isIncident } }
+    EntryRow(
+        stringResource(R.string.diag_entry_events),
+        { open(DiagPage.EVENTS) },
+        summary = if (incidents > 0) {
+            pluralStringResource(R.plurals.diag_entry_events_count, incidents, incidents)
+        } else {
+            stringResource(R.string.diag_entry_events_none)
+        },
+        summaryColor = if (incidents > 0) c.signal else c.fog,
+    )
+    EntryRow(stringResource(R.string.diag_entry_lookup), { open(DiagPage.LOOKUP) })
+    // The bike's own log: S3 only (an S2 has no log service).
+    if (FamilyGate.bikeLog(gate)) {
+        val log by vm.bikeLog.collectAsStateWithLifecycle()
+        val read = log?.takeIf { !it.failed && it.text != null }
+        EntryRow(
+            stringResource(R.string.diag_entry_bike_log),
+            { open(DiagPage.BIKE_LOG) },
+            summary = if (read != null) {
+                stringResource(R.string.diag_entry_bike_log_read, CLOCK.format(Instant.ofEpochMilli(read.atMillis)))
+            } else {
+                stringResource(R.string.diag_entry_bike_log_unread)
+            },
+        )
+    }
+    EntryRow(stringResource(R.string.diag_entry_raw), { open(DiagPage.RAW) })
+}
+
+/**
+ * The inner screen's left pane on Diagnose, under the hero: „Im Stand prüfen“, the live checks (an S2: its drive
+ * diagnosis instead).
+ */
+@Composable
+fun DiagnosisPaneBase(vm: AppViewModel, modifier: Modifier = Modifier) {
+    val state by vm.bikeState.collectAsStateWithLifecycle()
+    val events by vm.events.collectAsStateWithLifecycle()
+    val vault by vm.vault.collectAsStateWithLifecycle()
+    val s2TestMode by vm.bike.s2Prefs.testMode.collectAsStateWithLifecycle()
+    val preferred = remember(vault) { vm.preferredBike() }
+    val gate = FamilyGate.beforeConnect(state, preferred, s2TestMode)
+    Column(modifier.fillMaxWidth()) {
         Spacer(Modifier.height(S3.xl))
-        // An active fault's paragraph stands once, under "Fehler": its event row keeps to the name.
-        val faultHints = remember(faults) {
-            val table = BikeState(family = faults.family)
-            faults.faults.mapTo(HashSet()) { table.describeFault(it).hint }
-        }
-        Spacer(Modifier.onGloballyPositioned { eventsTop = it.positionInParent().y.toInt() })
-        EventSection(vm, events, faultHints)
+        LiveChecksBlock(vm, state, events, gate)
+    }
+}
 
-        // The bike's own log and the Fahrtenschreiber built on it: S3 only (an S2 has no log service).
-        if (FamilyGate.bikeLog(gate)) {
-            Spacer(Modifier.height(S3.xl))
-            BikeLogSection(
-                vm,
-                LogView(ready, state.logProgress, reading = state.logProgress != null || Op.BIKE_LOG in state.busy),
-                feedback,
-                guardOn = guardOn,
-            )
+/** „Im Stand prüfen“: the short list for tests while parked (the wiggle test at the Kick-Lock cable for one). */
+@Composable
+private fun LiveChecksBlock(vm: AppViewModel, state: BikeState, events: List<EventLog.Event>, gate: BikeState, faultAbove: Boolean = false) {
+    val s3Checks = FamilyGate.s3LiveChecks(gate)
+    if (s3Checks) {
+        BikeSectionTitle(stringResource(R.string.bike_live_title))
+        Spacer(Modifier.height(S3.s))
+        Hint(stringResource(R.string.cockpit_check_hint))
+        if (!state.isReady) {
+            Spacer(Modifier.height(S3.m))
+            ConnectPrompt(vm, state)
         }
-
-        Spacer(Modifier.height(S3.xl))
-        RawDataSection(vm, ready, state.raw, feedback, s2 = gate.family == BikeFamily.S2)
+        Spacer(Modifier.height(S3.s))
+        LiveCheck(LiveView.from(state), events, faultAbove)
+    } else if (gate.family == BikeFamily.S2) {
+        // S2/X2: none of the S3 live signals exist; its own diagnosis (speed dropouts, error code) instead.
+        S2DiagnosisEntry(vm)
     }
 }
 
@@ -307,7 +426,7 @@ private class DiagHistory(val shipping: Int, val kickLockWhileRiding: Int, val s
  * explanation of a healthy row goes to TalkBack alone, and the fault text itself stands once, under "Fehler".
  */
 @Composable
-private fun LiveCheck(v: LiveView, events: List<EventLog.Event>) {
+private fun LiveCheck(v: LiveView, events: List<EventLog.Event>, faultAbove: Boolean = false) {
     val c = S3.colors
     val ready = v.ready
     val history = remember(events) { DiagHistory.from(events) }
@@ -342,7 +461,7 @@ private fun LiveCheck(v: LiveView, events: List<EventLog.Event>) {
         },
         health = coilHealth,
         // Fault 42 is explained under "Fehler"; a healthy coil carries its explanation for TalkBack only.
-        hint = if (coilHealth == Health.PROBLEM) stringResource(R.string.bike_live_coil_see_fault) else null,
+        hint = if (coilHealth == Health.PROBLEM && !faultAbove) stringResource(R.string.bike_live_coil_see_fault) else null,
         spoken = if (coilHealth == Health.OK) {
             "${coilHealth.spoken}. ${stringResource(R.string.bike_live_kicklock_coil_hint)}"
         } else {
@@ -413,14 +532,8 @@ private fun LiveCheck(v: LiveView, events: List<EventLog.Event>) {
         } else null,
     )
 
-    if (ready && v.reconnects > 0) {
-        CheckRow(
-            label = stringResource(R.string.bike_live_reconnects),
-            value = v.reconnects.toString(),
-            health = Health.ATTENTION,
-            hint = stringResource(R.string.bike_live_reconnects_hint),
-        )
-    }
+    // The reconnects of this session are a link fact, not a check of the bike: they stand in Rohdaten, so the five
+    // checks keep screen 1 (UX 1.2, 7.6).
 }
 
 @Composable
@@ -451,7 +564,7 @@ private fun FaultSection(v: FaultView) {
         faults.isEmpty() -> Row(verticalAlignment = Alignment.CenterVertically) {
             LedDot(c.led)
             Spacer(Modifier.width(10.dp))
-            Text(stringResource(R.string.bike_faults_none), style = S3.type.body, color = c.paint)
+            Text(stringResource(R.string.diag_no_fault), style = S3.type.body, color = c.paint)
         }
         // The family's own table ([BikeState.describeFault]): an S2's code means something else than the S3 bit.
         else -> {
@@ -461,45 +574,46 @@ private fun FaultSection(v: FaultView) {
     }
 }
 
-/** One active fault: the code in signal, its name, and the explanation in the reading face (the one place it stands). */
+/**
+ * One active fault: the code in signal and its name on one line, the explanation under them in the reading face, the
+ * page's full width (the one place it stands).
+ */
 @Composable
 private fun FaultRow(f: Faults.Fault) {
     val c = S3.colors
     val spoken = stringResource(R.string.bike_fault_spoken, f.code, f.name, f.hint)
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
             .padding(vertical = 12.dp)
             .semantics(mergeDescendants = true) { contentDescription = spoken },
-        verticalAlignment = Alignment.Top,
     ) {
-        Text(f.code.toString(), style = S3.type.dataLarge, color = c.signal, modifier = Modifier.widthIn(min = 56.dp))
-        Spacer(Modifier.width(S3.m))
-        Column(Modifier.weight(1f).padding(top = 4.dp)) {
-            Text(f.name, style = S3.type.bodyStrong, color = c.paint)
-            Text(f.hint, style = S3.type.body, color = c.paint)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(f.code.toString(), style = S3.type.dataLarge, color = c.signal)
+            Spacer(Modifier.width(S3.m))
+            Text(f.name, style = S3.type.bodyStrong, color = c.paint, modifier = Modifier.weight(1f))
         }
+        Spacer(Modifier.height(S3.xs))
+        Text(f.hint, style = S3.type.body, color = c.paint)
     }
     Hairline()
 }
 
 /**
- * Type the number the top tube shows; see it the way the bike draws it, plus what it means. [standalone]: the
- * active faults stand at the top of the page, so the lookup carries its own section title down here.
+ * Type the number the top tube shows; see it the way the bike draws it, plus what it means. [title]: the
+ * lookup carries its own section title (not on its sub page, whose title names it already).
  */
 @Composable
-private fun CodeLookup(activeFaults: List<Int>, family: BikeFamily, standalone: Boolean) {
+private fun CodeLookup(activeFaults: List<Int>, family: BikeFamily, title: Boolean = true) {
     val c = S3.colors
     var input by rememberSaveable { mutableStateOf("") }
     val code = input.toIntOrNull()
     // The S2 has a 5-bit error code of its own; the S3 a 64-bit fault pair with the wheel bit at 48.
     val table = remember(family) { BikeState(family = family) }
 
-    if (standalone) {
+    if (title) {
         BikeSectionTitle(stringResource(R.string.bike_lookup_title))
         Spacer(Modifier.height(S3.s))
-    } else {
-        Text(stringResource(R.string.bike_lookup_title), style = S3.type.bodyStrong, color = c.paint)
     }
     Hint(stringResource(if (family == BikeFamily.S2) R.string.s2ui_lookup_hint else R.string.bike_lookup_hint))
     Spacer(Modifier.height(S3.m))
@@ -554,17 +668,13 @@ private fun CodeLookup(activeFaults: List<Int>, family: BikeFamily, standalone: 
 /** One recording: its file, the start as a heading, and the file's state ([LogViewNav.fileKey]) read off the main thread. */
 private class DiagLogEntry(val file: File, val title: String, val key: String)
 
-private val FILE_STAMP = Regex("""(\d{8})-(\d{6})""")
-private val FILE_STAMP_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
 private val CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault())
 
 /** Recordings shown before "Alle zeigen". */
 private const val RECORDINGS_SHOWN = 3
 
 private fun describeLog(f: File, dateFormat: DateTimeFormatter): DiagLogEntry {
-    val started = FILE_STAMP.find(f.name)?.let { m ->
-        runCatching { LocalDateTime.parse(m.groupValues[1] + m.groupValues[2], FILE_STAMP_FORMAT) }.getOrNull()
-    } ?: LocalDateTime.ofInstant(Instant.ofEpochMilli(f.lastModified()), ZoneId.systemDefault())
+    val started = LocalDateTime.ofInstant(Instant.ofEpochMilli(logFileStamp(f.name) ?: f.lastModified()), ZoneId.systemDefault())
     return DiagLogEntry(f, dateFormat.format(started), LogViewNav.fileKey(f))
 }
 
@@ -602,7 +712,7 @@ private object RecordingSummaries {
 }
 
 @Composable
-private fun RideLoggerSection(vm: AppViewModel, ready: Boolean, rec: RideRecorder.Status) {
+private fun RideLoggerSection(vm: AppViewModel, ready: Boolean, rec: RideRecorder.Status, withTitle: Boolean = true) {
     val c = S3.colors
     val context = LocalContext.current
     var filesVersion by remember { mutableIntStateOf(0) }
@@ -623,8 +733,10 @@ private fun RideLoggerSection(vm: AppViewModel, ready: Boolean, rec: RideRecorde
         value = withContext(Dispatchers.IO) { vm.rideLogs().map { describeLog(it, dateFormat) } }
     }
 
-    BikeSectionTitle(stringResource(R.string.bike_logger_title))
-    Spacer(Modifier.height(S3.s))
+    if (withTitle) {
+        BikeSectionTitle(stringResource(R.string.bike_logger_title))
+        Spacer(Modifier.height(S3.s))
+    }
     val unrestricted = rememberBatteryUnrestricted()
     if (unrestricted) {
         // Nothing stands in its way: one sentence is enough.
@@ -636,8 +748,7 @@ private fun RideLoggerSection(vm: AppViewModel, ready: Boolean, rec: RideRecorde
     }
     Spacer(Modifier.height(S3.l))
 
-    // Outlined: the page's one big button is the cockpit's (S3) or "Antrieb prüfen" (S2), and the cockpit can start
-    // the logger itself. Stopping is outlined in signal, the colour of a recording that runs.
+    // Outlined: the cockpit can start the logger itself. Stopping is outlined in signal, the colour of a recording that runs.
     if (rec.active) {
         LoggerRunning(rec)
         Spacer(Modifier.height(S3.l))
@@ -802,31 +913,6 @@ private fun RecordingRow(entry: DiagLogEntry, live: Boolean, onOpen: () -> Unit)
     }
 }
 
-/** Whether Android exempts YABA from battery optimisation; checked again each time the screen resumes. */
-@Composable
-private fun rememberBatteryUnrestricted(): Boolean {
-    val context = LocalContext.current
-    fun check() = context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
-    var unrestricted by remember { mutableStateOf(check()) }
-    LifecycleResumeEffect(Unit) {
-        unrestricted = check()
-        onPauseOrDispose { }
-    }
-    return unrestricted
-}
-
-private fun openBatterySettings(context: Context) {
-    try {
-        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-    } catch (_: ActivityNotFoundException) {
-        runCatching {
-            context.startActivity(
-                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
-            )
-        }
-    }
-}
-
 // --- Ereignisse ----------------------------------------------------------------------------------
 
 private const val PAGE = 80
@@ -869,7 +955,7 @@ private fun eventsSince(): String {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EventSection(vm: AppViewModel, events: List<EventLog.Event>, faultHints: Set<String>) {
+private fun EventSection(vm: AppViewModel, events: List<EventLog.Event>, faultHints: Set<String>, withTitle: Boolean = true) {
     val c = S3.colors
     var filter by rememberSaveable { mutableStateOf(EventFilter.ALL) }
     var limit by remember(filter) { mutableIntStateOf(PAGE) }
@@ -885,7 +971,7 @@ private fun EventSection(vm: AppViewModel, events: List<EventLog.Event>, faultHi
         }
     }
 
-    BikeSectionTitle(stringResource(R.string.bike_events_title))
+    if (withTitle) BikeSectionTitle(stringResource(R.string.bike_events_title))
     Hint(eventsSince(), Modifier.padding(top = S3.xs))
     Spacer(Modifier.height(S3.m))
     ChoiceBar(
@@ -943,6 +1029,13 @@ private fun EventSection(vm: AppViewModel, events: List<EventLog.Event>, faultHi
     }
 }
 
+/** A raw characteristic value in a line: "(5532) = 04 00". */
+private val RawValueLine = Regex("""\(\w{4}\) = """)
+
+/** BRAND's measure: the data face's condensed cut at 13/16 sp, tabular figures, slashed zero. */
+private val MeasureStyle: androidx.compose.ui.text.TextStyle
+    @Composable get() = S3.type.data.copy(fontSize = 13.sp, lineHeight = 16.sp, fontFeatureSettings = "tnum, zero")
+
 /** The colour of an event by its meaning (RideLogReader.toneOf, the same rule as in the ride log viewer). */
 @Composable
 private fun EventLog.Event.toneColor(): Color {
@@ -979,11 +1072,21 @@ private fun EventRow(e: EventLog.Event, showDetail: Boolean = true) {
         Text(e.time, style = S3.type.data, color = c.fog, modifier = Modifier.widthIn(min = 76.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(e.message, style = if (mark) S3.type.bodyStrong else S3.type.body, color = color)
+            // The Wache's raw value lines ("Wache: Tempo (5532) = 04 00, …") are measurements: the measure face.
+            val raw = e.code == EventLog.Code.GUARD && RawValueLine.containsMatchIn(e.message)
+            Text(
+                e.message,
+                style = when {
+                    mark -> S3.type.bodyStrong
+                    raw -> MeasureStyle
+                    else -> S3.type.body
+                },
+                color = color,
+            )
             if (detail != null) {
                 Text(
                     detail,
-                    style = S3.type.caption,
+                    style = MeasureStyle,
                     color = c.fog,
                     maxLines = if (open) Int.MAX_VALUE else 1,
                     overflow = TextOverflow.Ellipsis,
@@ -1005,7 +1108,7 @@ private data class LogView(val ready: Boolean, val progress: Float?, val reading
  * section's main button; after that the Fahrtenschreiber is ([LogInsightsEntry]).
  */
 @Composable
-private fun BikeLogSection(vm: AppViewModel, v: LogView, fb: BikeFeedback, guardOn: Boolean = false) {
+private fun BikeLogSection(vm: AppViewModel, v: LogView, fb: BikeFeedback, guardOn: Boolean = false, withTitle: Boolean = true) {
     val c = S3.colors
     val context = LocalContext.current
     // Lives in the view model: survives tab switches, fold/unfold and a download that ends while away.
@@ -1016,8 +1119,10 @@ private fun BikeLogSection(vm: AppViewModel, v: LogView, fb: BikeFeedback, guard
     val read: () -> Unit = { fb.run("bikelog", Op.BIKE_LOG) { vm.readBikeLog() } }
     val archive = rememberLogArchiveView(vm)
 
-    BikeSectionTitle(stringResource(R.string.bike_log_title))
-    Spacer(Modifier.height(S3.s))
+    if (withTitle) {
+        BikeSectionTitle(stringResource(R.string.bike_log_title))
+        Spacer(Modifier.height(S3.s))
+    }
     Text(stringResource(R.string.bike_log_intro), style = S3.type.body, color = c.paint)
     Spacer(Modifier.height(S3.l))
 
@@ -1116,12 +1221,31 @@ private fun BikeLogSection(vm: AppViewModel, v: LogView, fb: BikeFeedback, guard
  * before a read. Then only the characteristics that have a value, and one line for the rest.
  */
 @Composable
-private fun RawDataSection(vm: AppViewModel, ready: Boolean, raw: Map<String, ByteArray>, fb: BikeFeedback, s2: Boolean) {
+private fun RawDataSection(
+    vm: AppViewModel,
+    ready: Boolean,
+    raw: Map<String, ByteArray>,
+    fb: BikeFeedback,
+    s2: Boolean,
+    withTitle: Boolean = true,
+    reconnects: Int? = null,
+) {
     // Asked for here once: the list shows from the end of that read on (whatever its outcome) until the page goes.
     var asked by rememberSaveable { mutableStateOf(false) }
     val busy = fb.isBusy("raw")
-    BikeSectionTitle(stringResource(R.string.bike_raw_title))
-    Spacer(Modifier.height(S3.m))
+    if (withTitle) {
+        BikeSectionTitle(stringResource(R.string.bike_raw_title))
+        Spacer(Modifier.height(S3.m))
+    }
+    if (reconnects != null && reconnects > 0) {
+        CheckRow(
+            label = stringResource(R.string.bike_live_reconnects),
+            value = reconnects.toString(),
+            health = Health.ATTENTION,
+            hint = stringResource(R.string.bike_live_reconnects_hint),
+        )
+        Spacer(Modifier.height(S3.m))
+    }
     WorkingQuietButton(
         text = stringResource(R.string.bike_raw_read),
         busyText = stringResource(R.string.bike_raw_reading),

@@ -8,48 +8,25 @@
     <!-- Beltoon -->
     <string name="sound_bell_title">Beltoon</string>
     <string name="sound_bell_hint">Het geluid dat de belknop afspeelt.</string>
-    <string name="sound_listen">Beluisteren</string>
     <string name="sound_bell_switching">Overschakelen naar %1$s…</string>
     <string name="sound_bell_unknown">De fiets heeft zijn beltoon nog niet doorgegeven.</string>
     <string name="sound_bell_plays">Speelt %1$s af op de fiets.</string>
-    <string name="sound_tone_custom">Je eigen geluid</string>
     <string name="sound_tone_custom_option">Of je eigen geluid</string>
     <string name="sound_tile_busy">Wisselen</string>
 
     <!-- Eigen beltoon -->
-    <plurals name="sound_custom_intro">
-        <item quantity="one">Het geluid vervangt “Misthoorn” en mag maximaal %1$d\u00A0seconde duren. Het verzenden duurt ongeveer een minuut.</item>
-        <item quantity="other">Het geluid vervangt “Misthoorn” en mag maximaal %1$d\u00A0seconden duren. Het verzenden duurt ongeveer een minuut.</item>
-    </plurals>
-    <string name="sound_custom_sending_named">%1$s wordt verzonden</string>
     <string name="sound_custom_keep_close" formatted="false">Houd je telefoon alsjeblieft dicht bij de fiets tot de overdracht 100% heeft bereikt.</string>
-    <string name="sound_custom_pick">Eigen bestand kiezen</string>
     <string name="sound_custom_converting">Omzetten…</string>
-    <string name="sound_custom_done">Beltoon overgedragen. De fiets speelt hem vanaf nu af, ook als YABA niet draait. Druk ter controle alsjeblieft op de belknop aan het stuur.</string>
-    <string name="sound_custom_sound_name">Eigen geluid</string>
-    <string name="sound_custom_waveform">Golfvorm van %1$s</string>
-    <string name="sound_custom_trimmed">Ingekort tot %1$d\u00A0s</string>
-    <string name="sound_fact_length">Lengte</string>
-    <string name="sound_fact_sample_rate">Samplefrequentie</string>
-    <string name="sound_fact_size">Grootte</string>
     <string name="sound_value_seconds">%1$s\u00A0s</string>
     <string name="sound_value_khz">%1$s\u00A0kHz</string>
     <string name="sound_value_kb">%1$d\u00A0kB</string>
-    <string name="sound_custom_send">Naar de fiets verzenden</string>
     <string name="sound_custom_connect_first">Maak alsjeblieft eerst verbinding met de fiets.</string>
-    <string name="sound_custom_other_file">Ander bestand kiezen</string>
     <string name="sound_audio_file">Audiobestand</string>
 
     <!-- Soundboard -->
-    <string name="sound_board_title">Alle geluiden op de fiets</string>
     <string name="sound_board_quiet">Tijdens het verzenden blijft de fiets stil.</string>
     <string name="sound_board_hint">Een tik speelt het geluid af op de fiets.</string>
     <string name="sound_board_alarm_warning">Zeer luid. Test dit alsjeblieft niet in de buurt van andere mensen.</string>
-
-    <!-- Verzendmeter (TalkBack + getal) -->
-    <string name="sound_upload_done_state">Verzenden voltooid</string>
-    <string name="sound_upload_progress_state">Verzonden: %1$d procent</string>
-    <string name="sound_upload_percent">%1$d%%</string>
 
     <!-- Verbindingsmelding -->
     <string name="sound_connect_ble_denied">Bluetooth niet toegestaan</string>
@@ -111,14 +88,277 @@
         <item quantity="one">%1$d\u00A0week</item>
         <item quantity="other">%1$d\u00A0weken</item>
     </plurals>
-    <string name="sound_custom_row_none">Vervangt “%1$s”</string>
     <string name="sound_tone_custom_record">Eigen geluid in plaats van %1$s</string>
-    <string name="sound_custom_failed_at">De overdracht brak af bij %1$d%%. “%2$s” blijft stil tot er een bestand volledig aankomt.</string>
     <string name="sound_custom_failed_before">De overdracht kwam niet tot stand. “%1$s” houdt zijn vorige geluid.</string>
     <string name="sound_custom_resend">Opnieuw versturen</string>
     <string name="sound_send_standstill">Het verzenden start als de fiets stilstaat. Tijdens de overdracht leest YABA ongeveer een minuut lang geen waarden.</string>
     <string name="sound_custom_wait_transfer">Het verzenden wacht tot de lopende overdracht klaar is.</string>
-    <string name="sound_custom_sending_percent">Verstuurt “%1$s”, %2$d%%</string>
-    <string name="sound_lab_title">Geluidslab</string>
     <string name="sound_custom_replace_cd">Eigen geluid kiezen in plaats van “%1$s”</string>
+    <!-- klang 1.2 (generated block, UX 1.2 section 6): begin -->
+    <string name="klang_rail_bell">Bel</string>
+    <string name="klang_rail_tones">Tonen</string>
+    <string name="klang_rail_sets">Klankbeelden</string>
+    <string name="klang_rail_archive">Archief</string>
+    <string name="klang_matrix_new">NIEUW</string>
+    <string name="klang_place_bell">Eigen beltoon</string>
+    <string name="klang_rohr_cd_idle">Beltoon: %1$s</string>
+    <string name="klang_rohr_cd_preview">Speelt op de telefoon: %1$s</string>
+    <string name="klang_rohr_cd_set">Klankbeeld “%1$s”, speelt %2$s</string>
+    <string name="klang_rohr_cd_recording">Neemt %1$s op</string>
+    <string name="klang_rohr_cd_queue">Overdracht %1$d van %2$d, %3$s, %4$d procent</string>
+    <string name="klang_rohr_cd_done">Alle tonen staan op de fiets</string>
+    <string name="klang_rohr_cd_failed">Overdracht %1$d van %2$d kwam niet aan</string>
+    <string name="klang_pane_queue">Overdracht %1$d van %2$d: %3$s, %4$d\u00A0%%</string>
+    <string name="klang_moment_bell">Speelt als “Misthoorn” gekozen is en je op de belknop drukt. Hooguit 12\u00A0seconden.</string>
+    <string name="klang_moment_lock">Speelt als de fiets vergrendelt.</string>
+    <string name="klang_moment_unlock">Speelt als de fiets ontgrendelt.</string>
+    <string name="klang_moment_startup">Speelt als de fiets aangaat.</string>
+    <string name="klang_moment_shutdown">Speelt als de fiets uitgaat.</string>
+    <string name="klang_moment_charging">Speelt als de fiets begint te laden.</string>
+    <string name="klang_now_factory_dump">Fabriekstoon, bewaard uit de flashdump</string>
+    <string name="klang_now_factory_pack">Fabriekstoon, bewaard als S3-origineel</string>
+    <string name="klang_now_factory_recorded">Fabriekstoon, bewaard als opname van %1$s</string>
+    <string name="klang_now_factory_none">Fabriekstoon, niet bewaard</string>
+    <string name="klang_now_missing">Toon van YABA, niet meer in het archief</string>
+    <string name="klang_now_silent">Waarschijnlijk stil</string>
+    <string name="klang_now_label">Nu: %1$s</string>
+    <string name="klang_step_waiting">Wacht</string>
+    <string name="klang_step_recording">Neemt op …</string>
+    <string name="klang_step_sending">Wordt verzonden, %1$d\u00A0%%</string>
+    <string name="klang_status_secured">bewaard</string>
+    <string name="klang_status_unsecured">niet bewaard</string>
+    <string name="klang_status_gone">niet meer aanwezig</string>
+    <string name="klang_place_cd">%1$s: %2$s. Fabriekstoon %3$s.</string>
+    <string name="klang_play_on_bike_cd">%1$s op de fiets afspelen</string>
+    <string name="klang_play_bike_blocked">Afspelen op de fiets kan alleen verbonden en stilstaand.</string>
+    <string name="klang_bell_silent_title">“%1$s” kwam niet helemaal aan</string>
+    <string name="klang_bell_silent_text">De eigen beltoon is waarschijnlijk stil.</string>
+    <string name="klang_bell_silent_fallback">Tot de volgende volledige overdracht speelt de belknop %1$s.</string>
+    <string name="klang_bell_silent_resend">“%1$s” opnieuw verzenden</string>
+    <string name="klang_bell_silent_other">Ander geluid kiezen</string>
+    <string name="klang_tones_status_factory">Op de fiets: alleen fabriekstonen.</string>
+    <string name="klang_tones_status_set">Op de fiets: klankbeeld “%1$s”, %2$d van %3$d tonen.</string>
+    <string name="klang_tones_status_mixed">Op de fiets: %1$s en %2$s.</string>
+    <string name="klang_tones_status_silent">Een toon op de fiets is waarschijnlijk stil.</string>
+    <string name="klang_s6_all">Alles naar S6 omzetten</string>
+    <string name="klang_tones_title">Vervangbare tonen</string>
+    <string name="klang_entry_secure">Fabriekstonen bewaren</string>
+    <string name="klang_entry_secure_all">alle bewaard</string>
+    <string name="klang_entry_all">Alle tonen afspelen</string>
+    <string name="klang_entry_all_summary">Ook het volume</string>
+    <string name="klang_all_title">Alle tonen afspelen</string>
+    <string name="klang_all_mode_play">Afspelen</string>
+    <string name="klang_all_mode_volume">Volume</string>
+    <string name="klang_pad_yaba_cd">heeft een toon van YABA</string>
+    <string name="klang_pick_on_phone">Op de telefoon</string>
+    <string name="klang_pick_on_bike">Op de fiets</string>
+    <string name="klang_pick_no_copy">Geen kopie op deze telefoon</string>
+    <string name="klang_pick_bike_blocked">Alleen verbonden en stilstaand</string>
+    <string name="klang_pick_unsecured">YABA heeft geen kopie van de fabriekstoon.</string>
+    <string name="klang_pick_record_now">Nu opnemen</string>
+    <string name="klang_pick_caption">Een tik kiest de toon en speelt hem op de telefoon.</string>
+    <string name="klang_group_suggest">Suggesties</string>
+    <string name="klang_group_s6">S6-tonen</string>
+    <string name="klang_group_s6_hint">Uit de VanMoof S6, omgerekend voor de S3.</string>
+    <string name="klang_group_yaba">Van YABA</string>
+    <string name="klang_group_yaba_hint">Door YABA zelf gemaakt, vrij te gebruiken (CC0).</string>
+    <string name="klang_group_archive">Uit het archief</string>
+    <string name="klang_group_archive_hint">Wat YABA verzond, opnam of inlas.</string>
+    <string name="klang_group_file">Eigen bestand</string>
+    <string name="klang_group_file_hint">Audiobestand of VM_SOUND-bestand van deze telefoon. YABA rekent het om voor de fiets.</string>
+    <string name="klang_file_choose">Bestand kiezen</string>
+    <string name="klang_tag_s6">S6</string>
+    <string name="klang_tag_s3">S3-origineel</string>
+    <string name="klang_tag_yaba">YABA</string>
+    <string name="klang_tag_recorded">Opname</string>
+    <string name="klang_tag_dump">Flashdump</string>
+    <string name="klang_tag_sent">Verzonden</string>
+    <string name="klang_tag_imported">Ingelezen</string>
+    <string name="klang_tag_file">Bestand</string>
+    <string name="klang_unfit_long">Te lang voor deze plek: hooguit 12\u00A0seconden.</string>
+    <string name="klang_unfit_big">Te groot voor deze plek: hooguit 508\u00A0kB.</string>
+    <string name="klang_cand_selected">gekozen</string>
+    <string name="klang_send_hint">Tik op een toon. Hij speelt op de telefoon en is dan gekozen.</string>
+    <string name="klang_send_new">Nieuw: “%1$s”, %2$s</string>
+    <string name="klang_send_facts">%1$s, %2$s, %3$s</string>
+    <string name="klang_send">Naar de fiets sturen</string>
+    <string name="klang_send_same">Al op de fiets</string>
+    <string name="klang_send_recording">Neemt “%1$s” op … Wees even stil, alsjeblieft.</string>
+    <string name="klang_send_sending">Wordt verzonden, %1$d\u00A0%%</string>
+    <string name="klang_send_close_note">Sluiten stopt de overdracht niet.</string>
+    <string name="klang_send_listen">Op de fiets beluisteren</string>
+    <string name="klang_send_failed_at">De overdracht brak af bij %1$d\u00A0%%. “%2$s” is waarschijnlijk stil tot er een toon volledig aankomt.</string>
+    <string name="klang_safe_copy">De fabriekstoon blijft als kopie in het archief.</string>
+    <string name="klang_safe_yaba">“%1$s” blijft in het archief.</string>
+    <string name="klang_done_bell">“%1$s” vervangt nu “Misthoorn” en de belknop speelt hem. Druk ter proef op de belknop.</string>
+    <string name="klang_done_lock">“%1$s” is nu de vergrendeltoon. Je hoort hem bij het volgende vergrendelen.</string>
+    <string name="klang_done_unlock">“%1$s” is nu de ontgrendeltoon. Je hoort hem bij het volgende ontgrendelen.</string>
+    <string name="klang_done_startup">“%1$s” is nu de opstarttoon. Je hoort hem bij het volgende aanzetten.</string>
+    <string name="klang_done_shutdown">“%1$s” is nu de uitschakeltoon. Je hoort hem bij het volgende uitzetten.</string>
+    <string name="klang_done_charging">“%1$s” is nu de laadtoon. Je hoort hem zodra de lader erin zit.</string>
+    <string name="klang_over_title">Fabriekstoon vervangen</string>
+    <string name="klang_over_body_none">De fiets geeft de fabriekstoon “%1$s” niet via Bluetooth vrij, en YABA heeft geen kopie. Neem hem eerst op, dan blijft hij in het archief.</string>
+    <string name="klang_over_record">Eerst opnemen, dan verzenden</string>
+    <string name="klang_over_without">Vervangen zonder kopie</string>
+    <string name="klang_over_back">Terug naar de keuze</string>
+    <string name="klang_over_cannot_record">Opnemen kan alleen zolang de fiets verbonden is en stilstaat.</string>
+    <string name="klang_over_body_recorded">YABA heeft de fabriekstoon als opname van %1$s. Een opname komt er dicht bij, maar is niet hetzelfde bestand.</string>
+    <string name="klang_over_listen">Opname op de telefoon beluisteren</string>
+    <string name="klang_over_replace">Vervangen en verzenden</string>
+    <string name="klang_record_blocked">Opnemen kan alleen verbonden en stilstaand.</string>
+    <string name="klang_record_silent">De opname bleef stil. Leg de telefoon dichter bij het stuur, alsjeblieft.</string>
+    <string name="klang_record_muted">Deze toon staat op de fiets op stil. Zet hem onder “Alle tonen afspelen” harder, dan kan YABA hem opnemen.</string>
+    <string name="klang_sets_intro">Een klankbeeld vervangt meerdere tonen op de fiets in één keer.</string>
+    <string name="klang_sets_keeps">blijft</string>
+    <string name="klang_sets_listen_all">Alles beluisteren</string>
+    <string name="klang_sets_playing">Speelt op de telefoon: %1$s</string>
+    <string name="klang_set_badge_all">Op de fiets</string>
+    <string name="klang_set_badge_part">Op de fiets: %1$d van %2$d</string>
+    <string name="klang_plan_now">Nu</string>
+    <string name="klang_plan_new">Nieuw</string>
+    <string name="klang_plan_keeps">“%1$s”, blijft in het archief</string>
+    <string name="klang_plan_same">Staat al op de fiets, wordt overgeslagen.</string>
+    <string name="klang_plan_listen_all">Alles beluisteren</string>
+    <string name="klang_plan_warn_one">Van de fabriekstoon “%1$s” heeft YABA geen kopie. Na het verzenden is hij niet meer terug te halen.</string>
+    <string name="klang_plan_warn_many">Van %1$d fabriekstonen heeft YABA geen kopie: %2$s. Na het verzenden zijn ze niet meer terug te halen.</string>
+    <string name="klang_plan_and">en</string>
+    <string name="klang_plan_record_caption">De fiets speelt elke toon één keer, de telefoon neemt hem op via de microfoon.</string>
+    <string name="klang_plan_without">Zonder kopie verzenden</string>
+    <string name="klang_plan_stay">Blijf met de telefoon bij de fiets, alsjeblieft.</string>
+    <string name="klang_plan_step_waiting">wacht</string>
+    <string name="klang_plan_step_recording">neemt op</string>
+    <string name="klang_plan_step_sending">verzendt %1$d\u00A0%%</string>
+    <string name="klang_plan_step_done">klaar</string>
+    <string name="klang_plan_step_skipped">overgeslagen</string>
+    <string name="klang_plan_step_failed">niet aangekomen</string>
+    <string name="klang_plan_step_silent">waarschijnlijk stil</string>
+    <string name="klang_plan_done_bell">Druk ter proef op de belknop.</string>
+    <string name="klang_plan_listen_bike">Alles op de fiets beluisteren</string>
+    <string name="klang_plan_resume">Rest verzenden</string>
+    <string name="klang_plan_later">Later</string>
+    <string name="klang_plan_set_title">Klankbeeld “%1$s” verzenden</string>
+    <string name="klang_plan_set_lead">YABA vervangt de eigen beltoon en vier tonen van je fiets door “%1$s”. De laadtoon blijft.</string>
+    <string name="klang_plan_factory_title">Fabriekstonen terughalen</string>
+    <string name="klang_plan_factory_lead">YABA zet de fabriekstonen uit je kopieën en de S3-originelen terug in de fiets.</string>
+    <string name="klang_plan_secure_title">Fabriekstonen bewaren</string>
+    <string name="klang_plan_secure_lead">De fiets speelt elke toon één keer en YABA neemt hem op via de microfoon. Leg de telefoon dicht bij het stuur, alsjeblieft.</string>
+    <string name="klang_plan_src_recorded">Uit je opname van %1$s, niet bitexact</string>
+    <string name="klang_plan_src_dump">Uit de flashdump</string>
+    <string name="klang_plan_src_pack">Uit het S3-origineel in het pakket</string>
+    <string name="klang_plan_src_none">Geen kopie beschikbaar. De toon blijft zoals hij is.</string>
+    <string name="klang_plan_already_factory">Al de fabriekstoon</string>
+    <string name="klang_plan_secure_overwritten">Al vervangen. De fabriekstoon kan niet meer worden opgenomen.</string>
+    <string name="klang_plan_secure_more">Ook de overige alledaagse tonen opnemen (%1$d)</string>
+    <string name="klang_plan_secure_more_hint">Alarm- en Find My-tonen speelt YABA nooit af.</string>
+    <string name="klang_plan_play_now_phone_cd">Huidige toon op de telefoon afspelen</string>
+    <string name="klang_plan_play_now_bike_cd">Huidige toon op de fiets afspelen</string>
+    <string name="klang_plan_play_new_cd">Nieuwe toon op de telefoon afspelen</string>
+    <string name="klang_archive_backup">Bewaren en inlezen</string>
+    <string name="klang_archive_group_bike">Op de fiets</string>
+    <string name="klang_archive_group_recorded">Opnames</string>
+    <string name="klang_archive_group_sent">Verzonden</string>
+    <string name="klang_archive_group_unsent">Niet aangekomen</string>
+    <string name="klang_archive_group_imported">Ingelezen</string>
+    <string name="klang_origin_recorded">Microfoonopname</string>
+    <string name="klang_origin_dump">Flashdump</string>
+    <string name="klang_origin_sent">Verzonden naar “%1$s”</string>
+    <string name="klang_origin_unsent">Niet aangekomen</string>
+    <string name="klang_origin_imported">Ingelezen</string>
+    <string name="klang_origin_s6">VanMoof\u00A0S6</string>
+    <string name="klang_origin_yaba">Door YABA gemaakt</string>
+    <string name="klang_row_caption">%1$s, %2$s</string>
+    <string name="klang_archive_to_place">Naar een plek sturen</string>
+    <string name="klang_archive_share">Delen</string>
+    <string name="klang_archive_delete">Verwijderen</string>
+    <string name="klang_delete_title">Toon verwijderen</string>
+    <string name="klang_delete_text">“%1$s” verdwijnt uit het archief op deze telefoon. Op de fiets blijft hij tot je hem vervangt.</string>
+    <string name="klang_delete_only_copy" formatted="false">Dit is de enige kopie van de fabriekstoon “%2$s”. Zonder deze is hij niet meer terug te halen.</string>
+    <string name="klang_delete_confirm">Verwijderen</string>
+    <string name="klang_delete_cancel">Annuleren</string>
+    <string name="klang_picker_title">Naar een plek sturen</string>
+    <string name="klang_picker_bell_long">Te lang voor de eigen beltoon: %1$s\u00A0seconden, hooguit 12.</string>
+    <string name="klang_archive_s6_entry">S6-tonen</string>
+    <plurals name="klang_tones_own">
+        <item quantity="one">%1$d eigen toon</item>
+        <item quantity="other">%1$d eigen tonen</item>
+    </plurals>
+    <plurals name="klang_tones_factory_n">
+        <item quantity="one">%1$d fabriekstoon</item>
+        <item quantity="other">%1$d fabriekstonen</item>
+    </plurals>
+    <plurals name="klang_entry_secure_summary">
+        <item quantity="one">%1$d zonder kopie</item>
+        <item quantity="other">%1$d zonder kopie</item>
+    </plurals>
+    <plurals name="klang_over_caption">
+        <item quantity="one">Leg de telefoon dicht bij het stuur, alsjeblieft. De fiets speelt de toon één keer, YABA neemt ongeveer %1$d\u00A0seconde op.</item>
+        <item quantity="other">Leg de telefoon dicht bij het stuur, alsjeblieft. De fiets speelt de toon één keer, YABA neemt ongeveer %1$d\u00A0seconden op.</item>
+    </plurals>
+    <plurals name="klang_plan_send">
+        <item quantity="one">%1$d toon verzenden</item>
+        <item quantity="other">%1$d tonen verzenden</item>
+    </plurals>
+    <plurals name="klang_plan_time">
+        <item quantity="one">Duurt naar verwachting %1$d\u00A0minuut. Blijf met de telefoon bij de fiets, alsjeblieft.</item>
+        <item quantity="other">Duurt naar verwachting %1$d\u00A0minuten. Blijf met de telefoon bij de fiets, alsjeblieft.</item>
+    </plurals>
+    <plurals name="klang_plan_done">
+        <item quantity="one">De toon staat op de fiets.</item>
+        <item quantity="other">Alle %1$d tonen staan op de fiets.</item>
+    </plurals>
+    <plurals name="klang_archive_summary">
+        <item quantity="one">%1$d toon op deze telefoon, %2$s</item>
+        <item quantity="other">%1$d tonen op deze telefoon, %2$s</item>
+    </plurals>
+    <plurals name="klang_archive_s6_summary">
+        <item quantity="one">%1$d toon</item>
+        <item quantity="other">%1$d tonen</item>
+    </plurals>
+    <plurals name="klang_s6_lead">
+        <item quantity="one">%1$d toon uit de VanMoof S6, omgerekend voor de S3.</item>
+        <item quantity="other">%1$d tonen uit de VanMoof S6, omgerekend voor de S3.</item>
+    </plurals>
+    <plurals name="klang_plan_s6_lead">
+        <item quantity="one">YABA vervangt %d toon van je fiets door zijn tegenhanger uit de VanMoof S6.</item>
+        <item quantity="other">YABA vervangt %d tonen van je fiets door hun tegenhangers uit de VanMoof S6.</item>
+    </plurals>
+    <plurals name="klang_s6_lead_originals">
+        <item quantity="one">Plus %1$d originele toon van de S3.</item>
+        <item quantity="other">Plus %1$d originele tonen van de S3.</item>
+    </plurals>
+    <string name="klang_s6_lead_tap">Een tik speelt de toon op de telefoon.</string>
+    <string name="klang_plan_failed_head">Toon %1$d van %2$d kwam niet aan: %3$s.</string>
+    <string name="klang_plan_failed_none">Er staat nog geen toon op de fiets.</string>
+    <plurals name="klang_plan_failed_arrived">
+        <item quantity="one">De eerste staat op de fiets.</item>
+        <item quantity="other">De eerste %1$d staan op de fiets.</item>
+    </plurals>
+    <string name="klang_plan_failed_keeps">“%1$s” houdt zijn vorige toon.</string>
+    <string name="klang_plan_failed_silent">“%1$s” is waarschijnlijk stil.</string>
+    <string name="klang_fail_link">De verbinding viel weg. Ga dichter bij de fiets staan en probeer het opnieuw.</string>
+    <plurals name="klang_plan_warn_bar">
+        <item quantity="one">%1$d fabriekstoon zonder kopie</item>
+        <item quantity="other">%1$d fabriekstonen zonder kopie</item>
+    </plurals>
+    <string name="klang_plan_now_factory_none">Fabriekstoon, zonder kopie</string>
+    <string name="klang_plan_now_factory_secured">Fabriekstoon, bewaard</string>
+    <string name="klang_now_yaba_secured">“%1$s”, sinds %2$s. Fabriekstoon bewaard</string>
+    <string name="klang_now_yaba_gone">“%1$s”, sinds %2$s. Fabriekstoon niet meer aanwezig</string>
+    <string name="klang_safe_pack">De fabriekstoon ligt als S3-origineel klaar in YABA.</string>
+    <string name="klang_play_bike_hint">speelt de toon op de fiets.</string>
+    <string name="klang_counts_label">Fabriekstonen</string>
+    <plurals name="klang_count_secured">
+        <item quantity="one">%1$d bewaard</item>
+        <item quantity="other">%1$d bewaard</item>
+    </plurals>
+    <plurals name="klang_count_unsecured">
+        <item quantity="one">%1$d niet bewaard</item>
+        <item quantity="other">%1$d niet bewaard</item>
+    </plurals>
+    <plurals name="klang_count_gone">
+        <item quantity="one">%1$d niet meer aanwezig</item>
+        <item quantity="other">%1$d niet meer aanwezig</item>
+    </plurals>
+    <string name="klang_over_new">Nieuw: “%1$s”</string>
+    <string name="klang_plan_listen_all_short">Alle</string>
 </resources>

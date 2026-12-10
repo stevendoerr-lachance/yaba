@@ -32,7 +32,6 @@
     <string name="shell_hero_search_again">Traži ponovno odmah</string>
     <string name="shell_hero_connect">Poveži</string>
     <string name="shell_hero_close_vanmoof">Molim te, prvo zatvori aplikaciju VanMoof jer bicikl prihvaća samo jedan telefon istodobno.</string>
-    <string name="shell_hero_lock_offline">Bicikl se može zaključati i otključati čim je povezan.</string>
     <string name="shell_hero_lock_parked">Zaključavanje radi samo kad bicikl stoji.</string>
     <string name="shell_hero_pin_entry">Bicikl čeka rezervni kod.</string>
     <string name="shell_bike_caption_owner">%1$s, vlasnik: %2$s</string>
@@ -96,17 +95,12 @@
 
     <!-- Ride controls -->
     <string name="shell_controls_almost">Veza se uspostavlja. Zatim ovdje možeš namjestiti sve.</string>
-    <string name="shell_controls_connect_first">Poveži bicikl da njime upravljaš.</string>
     <string name="shell_section_speed">Ograničenje brzine</string>
     <string name="shell_section_assist">Potpora</string>
     <string name="shell_section_light">Svjetlo</string>
-    <string name="shell_section_alarm">Alarm</string>
     <string name="shell_speedplus_note">Speed++ je uključen. Brzinomjer na biciklu pokazuje manje, YABA pokazuje stvarnu brzinu.</string>
     <string name="shell_alarm_off">Isključen</string>
-    <string name="shell_alarm_on">Uključen</string>
-    <string name="shell_alarm_running">Alarm zvoni: %1$s</string>
     <string name="shell_touch_unlock_hint">Otključavanje tipkom je uključeno: pritisak na tipku zvona ili boost otključava bicikl dok je tvoj telefon povezan.</string>
-    <string name="shell_cancel">Odustani</string>
     <string name="shell_sending">Slanje</string>
 
     <!-- Assist ladder -->
@@ -123,9 +117,6 @@
     <string name="shell_slider_locking">Zaključavanje…</string>
     <string name="shell_slider_slide_unlock">Povuci za otključavanje</string>
     <string name="shell_slider_slide_lock">Povuci za zaključavanje</string>
-    <string name="shell_ride_link_lost_title">Veza s biciklom prekinuta</string>
-    <string name="shell_ride_link_lost_text">Bicikl se vozi dalje nepromijenjen. Pogledaj telefon, molim te, tek kad staneš.</string>
-    <string name="shell_ride_link_lost_after_text">Bluetooth veza je prekinuta u %1$s. Motor, svjetlo i ograničenje brzine ostaju kako su bili postavljeni. YABA se ponovno povezuje čim primi bicikl.</string>
     <string name="shell_ride_shipping_title">Molim te, stani odmah.</string>
     <string name="shell_ride_shipping_text">Motor, svjetlo i Bluetooth vjerojatno će se isključiti za otprilike 10\u00A0sekundi.</string>
     <string name="shell_ride_shipping_after_title">Bicikl je javio transportni način</string>
@@ -134,4 +125,12 @@
     <string name="shell_notfound_text">YABA već više od 12\u00A0sekundi ne prima odgovor od „%1$s“. Zatvori, molim te, aplikaciju VanMoof i probudi bicikl tipkom zvona.</string>
     <string name="shell_unlock_done_text">Bicikl je otključan za %1$s\u00A0sekundi, izravno preko Bluetootha. Razina baterije je %2$d\u00A0%%.</string>
     <string name="shell_unlock_first_ride">Sretan put.</string>
+
+    <!-- Sheets, sub pages, rail (1.2) -->
+    <string name="shell_sheet_close">Zatvori</string>
+    <string name="shell_sheet_close_cd">Zatvori „%1$s“</string>
+    <string name="shell_subpage_back_cd">Natrag na karticu „%1$s“</string>
+    <string name="shell_rail_badge_attention_cd">%1$s, traži pažnju</string>
+    <string name="shell_rail_badge_fault_cd">%1$s, jedan zvuk vjerojatno je nijem</string>
+    <string name="shell_rail_badge_running_cd">%1$s, prijenos je u tijeku</string>
 </resources>

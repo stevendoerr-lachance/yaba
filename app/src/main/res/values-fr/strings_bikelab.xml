@@ -28,7 +28,6 @@
     <string name="bikelab_clock_ahead">avance de %1$d\u00A0secondes</string>
     <string name="bikelab_clock_behind">retarde de %1$d\u00A0secondes</string>
     <string name="bikelab_clock_unknown">inconnu</string>
-    <string name="bikelab_parked_only">Seulement à l’arrêt et hors du mode conduite\u00A0; sinon cela coupe l’assistance.</string>
 
     <string name="bikelab_lamps_title">Canaux des lampes</string>
     <string name="bikelab_lamp_on">Canal\u00A0%1$d activé</string>
@@ -42,16 +41,13 @@
     <string name="bikelab_actions_title">À l’arrêt</string>
     <string name="bikelab_sleep">Mettre en veille</string>
     <string name="bikelab_alarm_stop">Arrêter l’alarme</string>
-    <string name="bikelab_alarm_stop_note">Arrête une alarme en cours sans le code de secours. La commande efface aussi le verrou logiciel\u00A0; le vélo peut ensuite être considéré comme déverrouillé.</string>
     <string name="bikelab_selftest">Lancer l’autotest</string>
     <string name="bikelab_selftest_hint">Le vélo joue sa tonalité de diagnostic, écrit son état dans le journal, puis passe en veille. Le journal est enregistré d’abord.</string>
     <string name="bikelab_selftest_archiving">Enregistrement du journal …</string>
     <string name="bikelab_selftest_dialog_title">Lancer l’autotest</string>
-    <string name="bikelab_selftest_dialog_text">Le vélo enregistre d’abord son journal, exécute ensuite le diagnostic et passe en veille. Le rapport évince les lignes les plus anciennes du journal\u00A0; c’est pourquoi l’enregistrement se fait d’abord.</string>
     <string name="bikelab_selftest_dialog_confirm">Lancer</string>
     <string name="bikelab_cancel">Annuler</string>
 
-    <string name="bikelab_exp_title">Expériences</string>
     <string name="bikelab_siren_title">Sirène</string>
     <string name="bikelab_siren_stage">Niveau\u00A0%1$d</string>
     <string name="bikelab_siren_stop">Alarme désactivée</string>

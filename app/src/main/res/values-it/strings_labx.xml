@@ -27,7 +27,6 @@
 
     <string name="labx_selftest_dialog_text">YABA scarica prima il registro della bici e lo salva sul telefono; poi parte la diagnosi e la bici va in standby. Il rapporto spinge fuori le righe più vecchie del registro, perciò viene salvato prima.</string>
 
-
     <!-- lamp channel accessibility -->
     <string name="labx_lamp_channel">Canale\u00A0%1$d</string>
     <string name="labx_lamp_state_on">acceso</string>
@@ -36,9 +35,6 @@
     <!-- Fahrtenschreiber: firmware tokens as a secondary line -->
     <string name="labx_firmware_text">Testo del firmware: %1$s</string>
     <string name="labx_derate_bat_temp">Temperatura della batteria %1$s</string>
-
-    <!-- Sound-Lab: factory clip cannot be recovered -->
-    <string name="labx_clip_factory_warning">Il suono di fabbrica non può essere riletto dalla bici. Una volta sostituito è perso per sempre; YABA non può ripristinarlo. Tieni tu una copia se lo vuoi indietro.</string>
 
     <!-- Clock sync fallback, self-test reasons, lamp override across reconnects -->
     <string name="labx_error_clock_restored">La bici non ha preso l’ora in nessun ordine di byte, quindi YABA ha rimesso il suo orologio all’ora di prima.</string>

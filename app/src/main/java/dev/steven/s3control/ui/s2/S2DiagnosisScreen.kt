@@ -96,6 +96,7 @@ import dev.steven.s3control.ui.components.QuietButton
 import dev.steven.s3control.ui.components.ShellFitText
 import dev.steven.s3control.ui.components.SwitchRow
 import dev.steven.s3control.ui.components.appLocale
+import dev.steven.s3control.ui.components.openAppSettings
 import dev.steven.s3control.ui.components.rememberNow
 import dev.steven.s3control.ui.onboarding.TextLink
 import dev.steven.s3control.ui.screens.LogViewNav
@@ -925,16 +926,6 @@ private fun copyText(context: Context, text: String): Boolean = runCatching {
     val cm = context.getSystemService(ClipboardManager::class.java) ?: return false
     cm.setPrimaryClip(ClipData.newPlainText("YABA S2", text))
 }.isSuccess
-
-private fun openAppSettings(context: Context) {
-    try {
-        context.startActivity(
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        )
-    } catch (_: ActivityNotFoundException) {
-    }
-}
 
 private fun openLocationSettings(context: Context) {
     try {

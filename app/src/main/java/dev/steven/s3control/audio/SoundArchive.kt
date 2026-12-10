@@ -3,10 +3,10 @@ package dev.steven.s3control.audio
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.charset.Charset
 import java.util.Locale
 import java.util.Properties
 import java.util.zip.ZipEntry
@@ -73,9 +73,20 @@ data class SlotState(
     val bundledId: String? = null,
     /** True once YABA switched the handlebar bell to Ding-Dong after a broken Foghorn upload. */
     val fallbackBellApplied: Boolean = false,
+    /** The entry whose interrupted upload damaged this slot, when it is still in the archive. */
+    val damaged: ArchiveItem? = null,
+    /**
+     * The entry YABA last sent here in full, also when its file was deleted from the archive since ([current] is null
+     * then). The place is not factory any more either way.
+     */
+    val heldId: String? = null,
+    /** The Klangbild the current sound came with ("s6", "crystal", "analog", "gracht"), null for a single send. */
+    val setId: String? = null,
+    /** When YABA first wrote to this slot (epoch ms); 0 when unknown (records from before 1.2). */
+    val firstTouchedAt: Long = 0L,
 ) {
     /** True when the bike still holds its untouched factory sound (as far as YABA knows). */
-    val isFactory: Boolean get() = currentId == null && !empty
+    val isFactory: Boolean get() = currentId == null && heldId == null && !empty
 }
 
 /**
@@ -121,11 +132,6 @@ class SoundArchive(val root: File) {
         return loadItemFile(f)
     }
 
-    @Synchronized
-    fun totalBytes(): Long =
-        entriesDir.listFiles { f -> f.isFile && (f.name.endsWith(".vms") || f.name.endsWith(".wav")) }
-            ?.sumOf { it.length() } ?: 0L
-
     /**
      * Stores [bytes] (either a `VM_SOUND` container or a canonical `.wav`) in `entries/` by CRC-32.
      * Safe to call BEFORE starting any BLE transfer: touches no slot record and sets no `pending` flag.
@@ -166,7 +172,8 @@ class SoundArchive(val root: File) {
         val existing = readProps(metaFile)
         val firstSeen = existing.getProperty("firstSeenAt")?.toLongOrNull() ?: nowMillis
         val prevSent = existing.getProperty("lastSentAt")?.toLongOrNull() ?: 0L
-        val mergedKind = mergeKind(existing.getProperty("kind")?.let { runCatching { ArchiveKind.valueOf(it) }.getOrNull() }, kind)
+        val existingKind = existing.getProperty("kind")?.let { runCatching { ArchiveKind.valueOf(it) }.getOrNull() }
+        val mergedKind = mergeKind(existingKind, kind)
 
         val w24 = parseWave(existing.getProperty("wave24"), 24) ?: VmSound.waveformColumns(bytes, 24)
         val w36 = parseWave(existing.getProperty("wave36"), 36) ?: VmSound.waveformColumns(bytes, 36)
@@ -182,7 +189,11 @@ class SoundArchive(val root: File) {
             setProperty("firstSeenAt", firstSeen.toString())
             val bestSent = maxOf(prevSent, sentAtMillis)
             if (bestSent > 0L) setProperty("lastSentAt", bestSent.toString())
-            (soundId ?: existing.getProperty("soundId")?.toIntOrNull())?.let { setProperty("soundId", it.toString()) }
+            // A dump clip or a microphone take keeps the sound id it was made for: sending it to another place must
+            // not make it look like that place's factory tone (Places.factoryCopy matches recordings by this id).
+            val knownSoundId = existing.getProperty("soundId")?.toIntOrNull()
+            val keepsSoundId = existingKind == ArchiveKind.DUMP || existingKind == ArchiveKind.RECORDED
+            (if (keepsSoundId) knownSoundId ?: soundId else soundId ?: knownSoundId)?.let { setProperty("soundId", it.toString()) }
             (dumpSlot ?: existing.getProperty("dumpSlot")?.toIntOrNull())?.let { setProperty("dumpSlot", it.toString()) }
             (bundledId ?: existing.getProperty("bundledId"))?.takeIf { it.isNotBlank() }?.let { setProperty("bundledId", it) }
             (mac ?: existing.getProperty("mac"))?.takeIf { it.isNotBlank() }?.let { setProperty("mac", it) }
@@ -216,12 +227,32 @@ class SoundArchive(val root: File) {
      * an honest `empty = true` + `damagedId = entryId` on next launch.
      */
     @Synchronized
-    fun markSlotTouched(mac: String, slotKey: String, entryId: String, bundledId: String? = null) {
+    fun markSlotTouched(
+        mac: String,
+        slotKey: String,
+        entryId: String,
+        bundledId: String? = null,
+        setId: String? = null,
+        nowMillis: Long = System.currentTimeMillis(),
+    ) {
         val f = slotFile(mac)
         if (!slotsDir.isDirectory && !slotsDir.mkdirs()) error("cannot create ${slotsDir.path}")
         val p = readProps(f)
         p.setProperty("$slotKey.pending", entryId)
         if (bundledId != null) p.setProperty("$slotKey.pendingBundled", bundledId) else p.remove("$slotKey.pendingBundled")
+        if (setId != null) p.setProperty("$slotKey.pendingSet", setId) else p.remove("$slotKey.pendingSet")
+        if (p.getProperty("$slotKey.firstTouchedAt") == null) {
+            // A record from before 1.2 has no first-write time. When YABA wrote to the place before, the last send is
+            // the earliest time still known (1 when even that is missing): stamping "now" would let a later recording
+            // of YABA's own sound pass as a copy of the factory tone.
+            val writtenBefore = p.getProperty("$slotKey.current") != null || p.getProperty("$slotKey.damaged") != null ||
+                p.getProperty("$slotKey.empty") == "true"
+            val first = when {
+                !writtenBefore -> nowMillis
+                else -> p.getProperty("$slotKey.sentAt")?.toLongOrNull()?.takeIf { it > 0L } ?: 1L
+            }
+            p.setProperty("$slotKey.firstTouchedAt", first.toString())
+        }
         writeProps(f, p)
         bump()
     }
@@ -235,14 +266,19 @@ class SoundArchive(val root: File) {
         touched: Boolean,
         bundledId: String? = null,
         nowMillis: Long = System.currentTimeMillis(),
+        setId: String? = null,
     ) {
         val f = slotFile(mac)
         if (!slotsDir.isDirectory && !slotsDir.mkdirs()) error("cannot create ${slotsDir.path}")
         val p = readProps(f)
         val pendingBundled = p.getProperty("$slotKey.pendingBundled")
+        val pendingSet = p.getProperty("$slotKey.pendingSet")
         p.remove("$slotKey.pending")
         p.remove("$slotKey.pendingBundled")
+        p.remove("$slotKey.pendingSet")
         if (ok) {
+            val effSet = setId ?: pendingSet
+            if (!effSet.isNullOrBlank()) p.setProperty("$slotKey.set", effSet) else p.remove("$slotKey.set")
             p.setProperty("$slotKey.current", entryId)
             p.setProperty("$slotKey.empty", "false")
             p.setProperty("$slotKey.sentAt", nowMillis.toString())
@@ -264,6 +300,7 @@ class SoundArchive(val root: File) {
         } else if (touched) {
             p.remove("$slotKey.current")
             p.remove("$slotKey.bundled")
+            p.remove("$slotKey.set")
             p.setProperty("$slotKey.empty", "true")
             p.setProperty("$slotKey.damaged", entryId)
             p.remove("$slotKey.fallbackBell")
@@ -290,12 +327,6 @@ class SoundArchive(val root: File) {
         return parseSlotState(p, slotKey)
     }
 
-    @Synchronized
-    fun clipSlots(mac: String?): Map<ClipSlot, SlotState> {
-        val p = if (mac.isNullOrBlank()) Properties() else readProps(slotFile(mac))
-        return ClipSlot.entries.associateWith { slot -> parseSlotState(p, slotKeyOf(slot)) }
-    }
-
     /** Compatibility bridge for `SoundScreen`'s custom bell tile & caption (`0x18` Foghorn). */
     @Synchronized
     fun bellSlotRecord(mac: String?): BellSlotRecord? {
@@ -308,38 +339,86 @@ class SoundArchive(val root: File) {
             wave = item.wave24,
             sentAt = st.sentAt.takeIf { it > 0L } ?: item.lastSentAt.takeIf { it > 0L } ?: item.firstSeenAt,
             keptId = item.id,
+            sourceTag = item.sourceTag,
         )
     }
 
-    /**
-     * True when YABA already holds a copy of the original sound for [soundId] (from a flash dump or a
-     * microphone recording), OR when the slot on [mac] was already overwritten earlier. When false, the UI
-     * offers "Erst aufnehmen" right before replacing the untouched factory slot.
-     */
+    /** The bell place and the five clip places of [mac], keyed by the place's slot key ("bell", "lock", ...). */
     @Synchronized
-    fun hasOriginalBackup(mac: String?, soundId: Int): Boolean {
-        val slotKey = if (soundId == ClipSlot.BELL_SOUND_ID) BELL_SLOT_KEY else ClipSlot.forSoundId(soundId)?.let(::slotKeyOf)
-        if (slotKey != null && !mac.isNullOrBlank()) {
-            val st = slotState(mac, slotKey)
-            if (!st.isFactory) return true
-        }
-        val wantMacKey = mac?.takeIf { it.isNotBlank() }?.let(::macKey)
-        return items().any { it ->
-            val matchesSound = it.soundId == soundId || it.dumpSlot == soundId
-            if (!matchesSound) return@any false
-            when (it.kind) {
-                ArchiveKind.DUMP -> true
-                ArchiveKind.RECORDED -> wantMacKey == null || it.mac == null || macKey(it.mac) == wantMacKey
-                else -> false
-            }
-        }
+    fun slotStates(mac: String?): Map<String, SlotState> {
+        val p = if (mac.isNullOrBlank()) Properties() else readProps(slotFile(mac))
+        return (listOf(BELL_SLOT_KEY) + ClipSlot.entries.map(::slotKeyOf)).associateWith { parseSlotState(p, it) }
     }
 
-    /** Playable WAV bytes for any archived entry (`.wav` verbatim or `.vms` unwrapped via [VmSound.unwrapWav]). */
-    fun readWavBytes(item: ArchiveItem): ByteArray? = runCatching {
-        val raw = item.file.readBytes()
-        if (item.isVmSound) VmSound.unwrapWav(raw) else raw
-    }.getOrNull()
+    /**
+     * One-time repair of names stored broken by earlier versions ("S6 Â· Power2" becomes "S6 · Power2", see
+     * [repairMojibake]) in `entries/<id>.properties`, so a ZIP export carries clean names. Rewrites only entries whose
+     * name changes; marked done by `names.v2`. Safe to call any number of times.
+     */
+    @Synchronized
+    fun migrateNamesIfNeeded(): Int {
+        val marker = File(root, NAMES_MARKER)
+        if (marker.isFile) return 0
+        var repaired = 0
+        entriesDir.listFiles { f -> f.isFile && f.name.endsWith(".properties") }.orEmpty().forEach { meta ->
+            runCatching {
+                val p = readProps(meta)
+                val name = p.getProperty("name") ?: return@runCatching
+                val fixed = repairMojibake(name)
+                if (fixed != name) {
+                    p.setProperty("name", fixed)
+                    writeProps(meta, p)
+                    repaired++
+                }
+            }
+        }
+        if (root.isDirectory || root.mkdirs()) runCatching { writeAtomically(marker, "2".toByteArray(Charsets.US_ASCII)) }
+        if (repaired > 0) bump()
+        return repaired
+    }
+
+    /**
+     * One-time repair for Klangbilder sent by YABA 1.1.5, which stored no set id: a slot whose current clip is named
+     * after a family ("Kristall · Sperrton", any shipped language, see [legacySetFamily]) gets that family's id, and
+     * S6 clips get "s6" when they fill at least three places of the bike (half of the S6 set; a single S6 bell is no
+     * Klangbild). Without it the board shows such a place as a single sound and offers the set again. Only slots without
+     * a set id and with a complete transfer are touched; marked done by `sets.v1`. Safe to call any number of times.
+     */
+    @Synchronized
+    fun migrateSetIdsIfNeeded(): Int {
+        val marker = File(root, SETS_MARKER)
+        if (marker.isFile) return 0
+        var changed = 0
+        val keys = listOf(BELL_SLOT_KEY) + ClipSlot.entries.map(::slotKeyOf)
+        slotsDir.listFiles { f -> f.isFile && f.name.endsWith(".properties") }.orEmpty().forEach { f ->
+            runCatching {
+                val p = readProps(f)
+                val found = LinkedHashMap<String, String>()
+                for (k in keys) {
+                    if (!p.getProperty("$k.set").isNullOrBlank()) continue
+                    if (p.getProperty("$k.empty") == "true" || p.getProperty("$k.pending") != null) continue
+                    val current = p.getProperty("$k.current")?.takeIf { it.isNotBlank() } ?: continue
+                    val meta = readProps(File(entriesDir, "$current.properties"))
+                    val name = meta.getProperty("name") ?: continue
+                    val family = legacySetFamily(name)
+                    when {
+                        family != null -> found[k] = family
+                        nameOrigin(name, meta.getProperty("sourceTag")) == NameOrigin.S6 -> found[k] = S6_SET_ID
+                    }
+                }
+                val s6 = found.values.count { it == S6_SET_ID }
+                val keep = found.filter { (_, id) -> id != S6_SET_ID || s6 >= 3 }
+                if (keep.isNotEmpty()) {
+                    keep.forEach { (k, id) -> p.setProperty("$k.set", id) }
+                    writeProps(f, p)
+                    changed += keep.size
+                }
+            }
+        }
+        if (root.isDirectory || root.mkdirs()) runCatching { writeAtomically(marker, "1".toByteArray(Charsets.US_ASCII)) }
+        if (changed > 0) bump()
+        return changed
+    }
 
     // --- One-time adoption of legacy `bellslot/` & `soundlab/` --------------------------------
 
@@ -496,16 +575,18 @@ class SoundArchive(val root: File) {
 
     /**
      * Restores entries from a YABA archive ZIP (`entries/<id>.vms|.wav` + `.properties`).
-     * Returns the number of restored/merged audio entries, or -1 if [input] is not a YABA archive ZIP.
+     * Returns the number of restored/merged audio entries, or -1 if [input] is not a YABA archive ZIP. Nothing is
+     * stored before the whole ZIP was read. [names]: the charset of the entry names; a name it cannot decode throws
+     * [ZipNameException] (see [readZipWithNameFallback]).
      */
     @Synchronized
-    fun importArchiveZip(input: InputStream): Int {
+    fun importArchiveZip(input: InputStream, names: Charset = Charsets.UTF_8): Int {
         val payloads = LinkedHashMap<String, Pair<String, ByteArray>>()
         val metas = HashMap<String, Properties>()
         var hasManifest = false
 
-        ZipInputStream(input.buffered()).use { zip ->
-            var ze = zip.nextEntry
+        ZipInputStream(input.buffered(), names).use { zip ->
+            var ze = zip.nextEntryOrBadName()
             while (ze != null) {
                 val name = ze.name
                 if (!ze.isDirectory && !name.contains("..")) {
@@ -517,22 +598,19 @@ class SoundArchive(val root: File) {
                             val base = name.substringAfter("entries/")
                             val id = base.substringBeforeLast('.')
                             val ext = base.substringAfterLast('.')
-                            val bytes = readBounded(zip, VmSound.MAX_DUMP_BYTES)
+                            val bytes = readBoundedOrNull(zip, VmSound.MAX_DUMP_BYTES)
                             if (bytes != null) payloads[id] = ext to bytes
                         }
                         name.startsWith("entries/") && name.endsWith(".properties") -> {
                             val id = name.substringAfter("entries/").removeSuffix(".properties")
-                            val propBytes = readBounded(zip, 64 * 1024)
-                            if (propBytes != null) {
-                                val p = Properties()
-                                runCatching { p.load(propBytes.inputStream()) }
-                                metas[id] = p
-                            }
+                            val propBytes = readBoundedOrNull(zip, 64 * 1024)
+                            // Lenient: a ZIP from another tool may carry UTF-8 names, YABA's own are escaped ASCII.
+                            if (propBytes != null) metas[id] = loadPropertiesLenient(propBytes)
                         }
                     }
                 }
                 zip.closeEntry()
-                ze = zip.nextEntry
+                ze = zip.nextEntryOrBadName()
             }
         }
         if (!hasManifest && payloads.isEmpty()) return -1
@@ -544,7 +622,7 @@ class SoundArchive(val root: File) {
             val ok = runCatching {
                 store(
                     bytes = bytes,
-                    name = m.getProperty("name") ?: id,
+                    name = m.getProperty("name")?.let(::repairMojibake) ?: id,
                     kind = m.getProperty("kind")?.let { runCatching { ArchiveKind.valueOf(it) }.getOrNull() } ?: ArchiveKind.IMPORTED,
                     soundId = m.getProperty("soundId")?.toIntOrNull(),
                     dumpSlot = m.getProperty("dumpSlot")?.toIntOrNull(),
@@ -574,15 +652,20 @@ class SoundArchive(val root: File) {
         val sentAt = p.getProperty("$slotKey.sentAt")?.toLongOrNull() ?: 0L
         val bundled = if (pending != null) null else p.getProperty("$slotKey.bundled")?.takeIf { it.isNotBlank() }
         val fallbackApplied = p.getProperty("$slotKey.fallbackBell") == "true"
+        val damagedItem = damaged?.let(::item)
         return SlotState(
             slotKey = slotKey,
             currentId = if (current != null) currentId else null,
             current = current,
             empty = empty,
             sentAt = sentAt,
-            damagedId = damaged?.takeIf { item(it) != null },
+            damagedId = damaged?.takeIf { damagedItem != null },
             bundledId = bundled,
             fallbackBellApplied = fallbackApplied,
+            damaged = damagedItem,
+            heldId = if (empty) null else currentId,
+            setId = if (pending != null || empty) null else p.getProperty("$slotKey.set")?.takeIf { it.isNotBlank() },
+            firstTouchedAt = p.getProperty("$slotKey.firstTouchedAt")?.toLongOrNull() ?: 0L,
         )
     }
 
@@ -618,7 +701,7 @@ class SoundArchive(val root: File) {
         val kind = p.getProperty("kind")?.let { runCatching { ArchiveKind.valueOf(it) }.getOrNull() } ?: ArchiveKind.IMPORTED
         return ArchiveItem(
             id = id,
-            name = p.getProperty("name")?.takeIf { it.isNotBlank() } ?: id,
+            name = p.getProperty("name")?.takeIf { it.isNotBlank() }?.let(::repairMojibake) ?: id,
             kind = kind,
             file = audioFile,
             isVmSound = isVms,
@@ -658,39 +741,8 @@ class SoundArchive(val root: File) {
         raw?.split(',')?.mapNotNull { it.trim().toIntOrNull() }
             ?.takeIf { it.size == expectedCols }?.toIntArray()
 
-    private fun readBounded(s: InputStream, maxBytes: Int): ByteArray? {
-        val out = ByteArrayOutputStream()
-        val buf = ByteArray(16 * 1024)
-        while (true) {
-            val r = s.read(buf)
-            if (r < 0) break
-            if (out.size() + r > maxBytes) return null
-            out.write(buf, 0, r)
-        }
-        return out.toByteArray()
-    }
-
-    private fun readProps(f: File): Properties = Properties().apply {
-        if (f.isFile) runCatching { f.inputStream().use { load(it) } }
-    }
-
-    private fun writeProps(f: File, p: Properties) {
-        val tmp = File(f.parentFile, f.name + ".tmp")
-        tmp.outputStream().use { p.store(it, null) }
-        if (!tmp.renameTo(f)) {
-            f.delete()
-            if (!tmp.renameTo(f)) error("cannot write ${f.path}")
-        }
-    }
-
-    private fun writeAtomically(f: File, bytes: ByteArray) {
-        val tmp = File(f.parentFile, f.name + ".tmp")
-        tmp.writeBytes(bytes)
-        if (!tmp.renameTo(f)) {
-            f.delete()
-            if (!tmp.renameTo(f)) error("cannot write ${f.path}")
-        }
-    }
+    /** YABA writes these with `Properties.store` (escaped ASCII); the lenient reader gives the same result. */
+    private fun readProps(f: File): Properties = loadPropertiesLenient(f)
 
     private fun safeSlug(name: String): String =
         name.lowercase(Locale.ROOT)
@@ -702,9 +754,15 @@ class SoundArchive(val root: File) {
     companion object {
         const val BELL_SLOT_KEY = "bell"
         const val ZIP_MANIFEST = "yaba-soundarchive.properties"
+        const val NAMES_MARKER = "names.v2"
+        const val SETS_MARKER = "sets.v1"
+
+        /** The set id of "Alles auf S6 umstellen" (SoundPlan.S6). */
+        private const val S6_SET_ID = "s6"
 
         fun slotKeyOf(slot: ClipSlot): String = slot.name.lowercase(Locale.ROOT)
 
+        /** "F8:8A:5E:01:02:03" and "f88a5e010203" name the same bike. */
         fun macKey(mac: String): String = BellSlotStore.macKey(mac)
     }
 }

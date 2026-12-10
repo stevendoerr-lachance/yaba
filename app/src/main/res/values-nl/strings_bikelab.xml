@@ -28,7 +28,6 @@
     <string name="bikelab_clock_ahead">loopt %1$d\u00A0seconden voor</string>
     <string name="bikelab_clock_behind">loopt %1$d\u00A0seconden achter</string>
     <string name="bikelab_clock_unknown">onbekend</string>
-    <string name="bikelab_parked_only">Alleen stilstaand en buiten de rijmodus; anders schakelt dit de ondersteuning uit.</string>
 
     <string name="bikelab_lamps_title">Lampkanalen</string>
     <string name="bikelab_lamp_on">Kanaal\u00A0%1$d aan</string>
@@ -42,16 +41,13 @@
     <string name="bikelab_actions_title">Stilstaand</string>
     <string name="bikelab_sleep">Nu slapen</string>
     <string name="bikelab_alarm_stop">Alarm stoppen</string>
-    <string name="bikelab_alarm_stop_note">Stopt een lopend alarm zonder back-upcode. Het commando wist ook de softwarevergrendeling; de fiets geldt daarna mogelijk als ontgrendeld.</string>
     <string name="bikelab_selftest">Zelftest starten</string>
     <string name="bikelab_selftest_hint">De fiets speelt de diagnosetoon, schrijft zijn toestand naar het logboek en gaat daarna in stand-by. Het logboek wordt eerst bewaard.</string>
     <string name="bikelab_selftest_archiving">Bewaart het logboek …</string>
     <string name="bikelab_selftest_dialog_title">Zelftest starten</string>
-    <string name="bikelab_selftest_dialog_text">De fiets bewaart eerst zijn logboek, doorloopt dan de diagnose en gaat in stand-by. Het rapport duwt de oudste logregels eruit; daarom wordt eerst bewaard.</string>
     <string name="bikelab_selftest_dialog_confirm">Starten</string>
     <string name="bikelab_cancel">Annuleren</string>
 
-    <string name="bikelab_exp_title">Experimenten</string>
     <string name="bikelab_siren_title">Sirene</string>
     <string name="bikelab_siren_stage">Niveau\u00A0%1$d</string>
     <string name="bikelab_siren_stop">Alarm uit</string>

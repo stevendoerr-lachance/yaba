@@ -58,7 +58,6 @@
         <item quantity="other">%1$d status blocks with impossible values skipped; that usually comes from a wrong key.</item>
     </plurals>
     <string name="s2diag_catch_none">No error code so far.</string>
-    <string name="s2diag_hit_title">Fault %1$d: %2$s</string>
     <plurals name="s2diag_hit_group">
         <item quantity="one">Fault\u00A0%1$d, %2$d×, at %3$s</item>
         <item quantity="other">Fault\u00A0%1$d, %2$d×, last at %3$s</item>

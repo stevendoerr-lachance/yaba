@@ -31,7 +31,6 @@
     <string name="shell_hero_search_again">Nu opnieuw zoeken</string>
     <string name="shell_hero_connect">Verbinden</string>
     <string name="shell_hero_close_vanmoof">Sluit alsjeblieft eerst de VanMoof-app, want de fiets accepteert maar één telefoon tegelijk.</string>
-    <string name="shell_hero_lock_offline">De fiets kan worden vergrendeld en ontgrendeld zodra hij verbonden is.</string>
     <string name="shell_hero_lock_parked">Vergrendelen kan als de fiets stilstaat.</string>
     <string name="shell_hero_pin_entry">De fiets wacht op de back-upcode.</string>
     <string name="shell_bike_caption_owner">%1$s, eigendom van %2$s</string>
@@ -94,17 +93,12 @@
 
     <!-- Ride controls -->
     <string name="shell_controls_almost">De verbinding wordt opgebouwd. Daarna kun je hier alles instellen.</string>
-    <string name="shell_controls_connect_first">Maak verbinding met de fiets om hem te bedienen.</string>
     <string name="shell_section_speed">Snelheidslimiet</string>
     <string name="shell_section_assist">Ondersteuning</string>
     <string name="shell_section_light">Licht</string>
-    <string name="shell_section_alarm">Alarm</string>
     <string name="shell_speedplus_note">Speed++ staat aan. De snelheidsmeter op de fiets toont minder, YABA toont de echte snelheid.</string>
     <string name="shell_alarm_off">Uit</string>
-    <string name="shell_alarm_on">Aan</string>
-    <string name="shell_alarm_running">Alarm klinkt: %1$s</string>
     <string name="shell_touch_unlock_hint">Ontgrendelen met knop is ingeschakeld: een druk op de bel- of boostknop ontgrendelt de fiets, zolang je telefoon verbonden is.</string>
-    <string name="shell_cancel">Annuleren</string>
     <string name="shell_sending">Verzenden</string>
 
     <!-- Assist ladder -->
@@ -121,9 +115,6 @@
     <string name="shell_slider_locking">Vergrendelen…</string>
     <string name="shell_slider_slide_unlock">Schuif om te ontgrendelen</string>
     <string name="shell_slider_slide_lock">Schuif om te vergrendelen</string>
-    <string name="shell_ride_link_lost_title">Verbinding met de fiets onderbroken</string>
-    <string name="shell_ride_link_lost_text">De fiets rijdt ongewijzigd door. Kijk alsjeblieft pas op je telefoon als je stilstaat.</string>
-    <string name="shell_ride_link_lost_after_text">De Bluetooth-verbinding is om %1$s\u00A0uur onderbroken. Motor, licht en snelheidslimiet blijven zoals ze waren ingesteld. YABA maakt opnieuw verbinding zodra het de fiets ontvangt.</string>
     <string name="shell_ride_shipping_title">Stop nu, alsjeblieft.</string>
     <string name="shell_ride_shipping_text">Motor, licht en Bluetooth schakelen waarschijnlijk over ongeveer 10\u00A0seconden uit.</string>
     <string name="shell_ride_shipping_after_title">De fiets heeft de transportmodus gemeld</string>
@@ -132,4 +123,12 @@
     <string name="shell_notfound_text">YABA ontvangt al meer dan 12\u00A0seconden geen antwoord van “%1$s”. Sluit alsjeblieft de VanMoof-app en wek de fiets met de belknop.</string>
     <string name="shell_unlock_done_text">De fiets is in %1$s\u00A0seconden ontgrendeld, rechtstreeks via Bluetooth. De accu staat op %2$d%%.</string>
     <string name="shell_unlock_first_ride">Goede rit.</string>
+
+    <!-- Sheets, sub pages, rail (1.2) -->
+    <string name="shell_sheet_close">Sluiten</string>
+    <string name="shell_sheet_close_cd">“%1$s” sluiten</string>
+    <string name="shell_subpage_back_cd">Terug naar %1$s</string>
+    <string name="shell_rail_badge_attention_cd">%1$s, vraagt aandacht</string>
+    <string name="shell_rail_badge_fault_cd">%1$s, een geluid is waarschijnlijk stil</string>
+    <string name="shell_rail_badge_running_cd">%1$s, overdracht loopt</string>
 </resources>

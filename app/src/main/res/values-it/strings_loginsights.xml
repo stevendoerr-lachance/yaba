@@ -24,7 +24,6 @@
     <string name="loginsights_unit_min">%d\u00A0min</string>
     <string name="loginsights_unit_h_min">%1$d\u00A0h %2$d\u00A0min</string>
 
-    <string name="loginsights_entry_intro">Il cronotachigrafo mostra tragitti, limitazione di corrente, cambio e risvegli ricavati dal registro della bici.</string>
     <string name="loginsights_entry_empty">Su questo telefono non è ancora salvato alcun registro. Leggi una volta il registro della bici e qui compariranno i tragitti.</string>
     <string name="loginsights_entry_no_rides">Il registro salvato non contiene ancora alcun tragitto.</string>
     <string name="loginsights_entry_open">Apri il cronotachigrafo</string>
@@ -52,11 +51,8 @@
     </plurals>
     <string name="loginsights_archive_empty">Su questo telefono non è ancora salvata alcuna riga di misura.</string>
     <string name="loginsights_archive_hint">Ogni lettura resta sul telefono. YABA le unisce, così restano anche i tragitti che la bici ha già sovrascritto nella sua memoria da 128\u00A0KB.</string>
-    <string name="loginsights_archive_read">Leggi il registro ora</string>
-    <string name="loginsights_archive_read_again">Leggi di nuovo</string>
     <string name="loginsights_archive_reading">Lettura del registro …</string>
     <string name="loginsights_archive_reading_percent">Lettura del registro, %d%%</string>
-    <string name="loginsights_archive_offline">Per la lettura la bici deve essere connessa.</string>
     <string name="loginsights_archive_failed">Il registro non è arrivato. Resta vicino alla bici e leggilo di nuovo.</string>
     <string name="loginsights_archive_partial">L’ultima lettura si è fermata prima della fine del registro. Ciò che è arrivato è salvato.</string>
 

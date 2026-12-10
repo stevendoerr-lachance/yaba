@@ -28,7 +28,7 @@
     <string name="s2diag_wiggle_step1">Heb das Vorderrad an, zum Beispiel mit einer Kiste unter dem Unterrohr, sodass das Bike fest steht und nicht herunterrollen kann. Das Bike ist entsperrt und an.</string>
     <string name="s2diag_wiggle_step2">Tipp oben auf Wackeltest starten. Dann dreh das Vorderrad von Hand, bis die Anzeige mindestens 10\u00A0km/h zeigt.</string>
     <string name="s2diag_wiggle_step3">Macht es zu zweit: Einer dreht, der andere biegt das Motorkabel an der Gabel, am Steuerrohr und dort, wo es in den Rahmen geht. Finger weg von Speichen und Bremsscheibe, und weder treten noch Boost drücken.</string>
-    <string name="s2diag_wiggle_step4">Fällt das Tempo auf 0, obwohl das Rad dreht, vibriert das Handy, piept und setzt eine Marke mit Uhrzeit. Eine Marke direkt nachdem jemand das Rad berührt hat, zählt nicht.</string>
+    <string name="s2diag_wiggle_step4">Fällt das Tempo auf 0, obwohl das Laufrad dreht, vibriert das Handy, piept und setzt eine Marke mit Uhrzeit. Eine Marke direkt nachdem jemand das Laufrad berührt hat, zählt nicht.</string>
     <string name="s2diag_wiggle_steps_show">Ablauf zeigen</string>
     <string name="s2diag_wiggle_zero_hint">Bleibt das Tempo beim Drehen auf 0\u00A0km/h, misst das Bike es wahrscheinlich nur bei laufendem Motor. Dann hilft die Fahrt mit GPS weiter.</string>
     <string name="s2diag_wiggle_spot">Stelle am Kabel</string>
@@ -58,7 +58,6 @@
         <item quantity="other">%1$d Statusblöcke mit unmöglichen Werten übersprungen; das kommt meist von einem falschen Schlüssel.</item>
     </plurals>
     <string name="s2diag_catch_none">Bisher kein Fehlercode.</string>
-    <string name="s2diag_hit_title">Fehler\u00A0%1$d: %2$s</string>
     <plurals name="s2diag_hit_group">
         <item quantity="one">Fehler\u00A0%1$d, %2$d×, um %3$s\u00A0Uhr</item>
         <item quantity="other">Fehler\u00A0%1$d, %2$d×, zuletzt %3$s\u00A0Uhr</item>

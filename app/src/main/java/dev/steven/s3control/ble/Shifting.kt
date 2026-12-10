@@ -258,11 +258,11 @@ enum class ShiftCheck {
             else -> OK
         }
 
-        /** "5538 = 2 · 5537 = 100 190 240 80 170 220": the raw answer, the same in every language. */
+        /** "5538 = 2, 5537 = 100 190 240 80 170 220": the raw answer, the same in every language. */
         fun detail(mode: ByteArray?, points: ByteArray?): String {
             val m = mode?.firstOrNull()?.let { "${it.toInt() and 0xFF}" } ?: "–"
             val p = points?.takeIf { it.size >= 6 }?.let { b -> (0 until 6).joinToString(" ") { "${b[it].toInt() and 0xFF}" } } ?: "–"
-            return "5538 = $m · 5537 = $p"
+            return "5538 = $m, 5537 = $p"
         }
     }
 }
